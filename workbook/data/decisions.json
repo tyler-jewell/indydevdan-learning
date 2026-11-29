@@ -12,7 +12,18 @@
    "mark": "use",
    "decidedBy": "tyler",
    "introducedIn": 0,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 6,
+     "note": "The team's task list sits in a Durable Object. D-001 already puts state on Cloudflare; this names the object type, not a new platform.",
+     "challenge": false
+    },
+    {
+     "n": 9,
+     "note": "Workers are a service, so the API-key rule applies to anything they run.",
+     "challenge": false
+    }
+   ],
    "proof": "A deployed Worker answers a health request and starts a Workflow run you can see in the dashboard.",
    "check": null,
    "built": null,
@@ -48,7 +59,13 @@
    "mark": "use",
    "decidedBy": "tyler",
    "introducedIn": 0,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 9,
+     "note": "Model calls go through AI Gateway with an API key. The subscription token does not pass through the gateway.",
+     "challenge": false
+    }
+   ],
    "proof": "A request through the gateway returns and appears in the gateway log.",
    "check": null,
    "built": null,
@@ -148,6 +165,21 @@
      "n": 3,
      "note": "Install is a script plus an agent that reports.",
      "challenge": false
+    },
+    {
+     "n": 5,
+     "note": "Subagents run one per file in parallel, each with its own check. This is a run structure, not a single agent.",
+     "challenge": false
+    },
+    {
+     "n": 6,
+     "note": "A code gate between the planner and the builders is a code step in an agents-plus-code run. It does not settle the gate's form.",
+     "challenge": false
+    },
+    {
+     "n": 7,
+     "note": "Big threads are agents that prompt agents, with code around them that fixes the steps.",
+     "challenge": false
     }
    ],
    "proof": "One Workflow run has a code step and a model step, both in its run history.",
@@ -172,6 +204,31 @@
      "n": 3,
      "note": "Skipping permissions is only allowed inside a sandbox.",
      "challenge": false
+    },
+    {
+     "n": 4,
+     "note": "Each agent gets its own sandbox, and results are pulled only at merge.",
+     "challenge": false
+    },
+    {
+     "n": 6,
+     "note": "The builder writes code, so its writes belong in the agent's own sandbox, not the host.",
+     "challenge": false
+    },
+    {
+     "n": 7,
+     "note": "Parallel threads each get their own terminal, worktree, or sandbox.",
+     "challenge": false
+    },
+    {
+     "n": 8,
+     "note": "A base rule set in every sandbox image refines D-009's one sandbox per agent. It does not change the sandbox rule.",
+     "challenge": false
+    },
+    {
+     "n": 10,
+     "note": "Dan's sandboxes limit what a bad command can touch. The harness keeps one sandbox per agent, and the tool list sits inside it.",
+     "challenge": false
     }
    ],
    "proof": "Two runs in separate sandboxes at once; deleting files in one leaves the other untouched.",
@@ -191,7 +248,38 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 1,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 4,
+     "note": "Some work moves out-loop over time, and Tyler stays in the loop for review.",
+     "challenge": false
+    },
+    {
+     "n": 5,
+     "note": "Dan says engineers must read the docs of what their agents do. This keeps Tyler in the loop on what each agent touches.",
+     "challenge": false
+    },
+    {
+     "n": 6,
+     "note": "The plan file is written for Tyler to read before any builder runs. He stays in the loop at the plan.",
+     "challenge": false
+    },
+    {
+     "n": 7,
+     "note": "D-010 keeps Tyler at the prompt and the review, not in the middle. A pause at each phase boundary puts him in the middle for high-risk work. Tyler decides whether D-010 gets that exception.",
+     "challenge": true
+    },
+    {
+     "n": 8,
+     "note": "An ask tier pauses the run for Tyler mid-run. D-010 says not in the middle, the same conflict as video 7's phase pause. Tyler decides.",
+     "challenge": true
+    },
+    {
+     "n": 10,
+     "note": "Dan says the engineer owns the guard list. Tyler is the one who decides each run's tools.",
+     "challenge": false
+    }
+   ],
    "proof": "A task goes from one message to a reviewable change with no human input in between.",
    "check": null,
    "built": null,
@@ -213,6 +301,31 @@
     {
      "n": 3,
      "note": "The install report is SUCCESS or FAILED.",
+     "challenge": false
+    },
+    {
+     "n": 4,
+     "note": "Trust is how long an agent runs before a fix is needed. The eval is the check inside the loop.",
+     "challenge": false
+    },
+    {
+     "n": 5,
+     "note": "Validation after each write is the tighter timing of D-011's check before review. This video answers yes for write steps.",
+     "challenge": false
+    },
+    {
+     "n": 6,
+     "note": "Per-write lint and type checks are D-011 checks, already answered yes in video 5. Which tools run in the sandbox is left to the sandbox choice.",
+     "challenge": false
+    },
+    {
+     "n": 7,
+     "note": "A deterministic check before a run can finish is D-011's check, with a failure sending the run back. The round cap stays open under D-012.",
+     "challenge": false
+    },
+    {
+     "n": 10,
+     "note": "Dan checks each guard by whether target/ survives the attack catalog. The harness should check its tool boundary the same way.",
      "challenge": false
     }
    ],
@@ -251,7 +364,13 @@
    "mark": "open",
    "decidedBy": "agent",
    "introducedIn": 1,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 5,
+     "note": "Hooks can now be declared per command, subagent, and skill. That answers the scoping question for hooks, not for rules files. Left open.",
+     "challenge": false
+    }
+   ],
    "proof": null,
    "check": null,
    "built": null,
@@ -287,7 +406,13 @@
    "mark": "open",
    "decidedBy": "agent",
    "introducedIn": 1,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 4,
+     "note": "The draft asks whether the harness's own interface is a prompt over agents. That is the entry-point question D-015 holds open; this video only adds an option.",
+     "challenge": false
+    }
+   ],
    "proof": null,
    "check": null,
    "built": null,
@@ -310,6 +435,21 @@
      "n": 2,
      "note": "Pillar one.",
      "challenge": false
+    },
+    {
+     "n": 4,
+     "note": "The out-loop system should be your own, not an external cloud service.",
+     "challenge": false
+    },
+    {
+     "n": 6,
+     "note": "The task list is Claude Code's built-in feature. The harness owns its own task list on Cloudflare, so the feature is a pattern to copy, not a dependency.",
+     "challenge": false
+    },
+    {
+     "n": 9,
+     "note": "Dan runs his own harness on an API key. Owning the harness does not change the credential rule.",
+     "challenge": false
     }
    ],
    "proof": "Changing the model or adding a step needs no change outside Tyler's own repos.",
@@ -329,7 +469,28 @@
    "mark": "refuse",
    "decidedBy": "agent",
    "introducedIn": 1,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 4,
+     "note": "Dan calls prompt to production with no review the endgame of trust. The harness refuses it, so this is a challenge to note, not a change.",
+     "challenge": false
+    },
+    {
+     "n": 7,
+     "note": "The video's zero-touch thread removes the review step, which the registry refuses; the video calls it the endgame, so the refusal stays visible.",
+     "challenge": false
+    },
+    {
+     "n": 8,
+     "note": "Guards cut the risk of a bad command, but they do not replace human review of what reaches production.",
+     "challenge": false
+    },
+    {
+     "n": 10,
+     "note": "Runs hold no production binding. This is how D-017's human review before production is enforced.",
+     "challenge": false
+    }
+   ],
    "proof": null,
    "check": null,
    "built": null,
@@ -347,7 +508,13 @@
    "mark": "open",
    "decidedBy": "agent",
    "introducedIn": 2,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 5,
+     "note": "Whether validators run through Claude Code hooks or the harness's own loop depends on the harness base, which D-018 holds open.",
+     "challenge": false
+    }
+   ],
    "proof": null,
    "check": null,
    "built": null,
@@ -443,7 +610,23 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 2,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 4,
+     "note": "Tool calls are the measure of impact. Agents act through tools, so tool access is the surface to watch.",
+     "challenge": false
+    },
+    {
+     "n": 8,
+     "note": "Zero access, read-only, and no-delete are the file-level form of D-023's locked destructive actions.",
+     "challenge": false
+    },
+    {
+     "n": 10,
+     "note": "D-023 says agents act through a CLI or API. This video removes the shell a CLI needs, so CLIs run only as named tools. Tyler decides whether D-023 is amended.",
+     "challenge": true
+    }
+   ],
    "proof": "Every action in a run is an API or CLI call, and a deny list blocks the destructive ones.",
    "check": null,
    "built": null,
@@ -461,7 +644,13 @@
    "mark": "open",
    "decidedBy": "agent",
    "introducedIn": 2,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 4,
+     "note": "Cost per token falls, per the video. That is context for the bill KPI, which stays open.",
+     "challenge": false
+    }
+   ],
    "proof": null,
    "check": null,
    "built": null,
@@ -479,7 +668,13 @@
    "mark": "refuse",
    "decidedBy": "agent",
    "introducedIn": 2,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 7,
+     "note": "The video measures progress by tool-call count and says to scale compute to scale impact, which reads as token maxing.",
+     "challenge": false
+    }
+   ],
    "proof": null,
    "check": null,
    "built": null,
@@ -515,7 +710,13 @@
    "mark": "open",
    "decidedBy": "agent",
    "introducedIn": 3,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 8,
+     "note": "The install skill asks scope and language by ask-user questions before it writes anything.",
+     "challenge": false
+    }
+   ],
    "proof": null,
    "check": null,
    "built": null,
@@ -569,6 +770,316 @@
    "mark": "refuse",
    "decidedBy": "agent",
    "introducedIn": 3,
+   "touchedBy": [
+    {
+     "n": 7,
+     "note": "Dan sets scoped permissions rather than running with a skip flag, which matches the refusal.",
+     "challenge": false
+    },
+    {
+     "n": 8,
+     "note": "Dan runs agents in YOLO mode and then adds guards. The harness keeps permission checks and adds its own guards, so this matches D-030.",
+     "challenge": false
+    },
+    {
+     "n": 10,
+     "note": "Dan's rule for a reachable production asset is the same as the harness rule: no agent skips the guard on Tyler's machine.",
+     "challenge": false
+    }
+   ],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-031",
+   "key": "custom-agent-per-job",
+   "slot": null,
+   "area": "agents",
+   "short": "Custom agent per job",
+   "question": "Does each job get its own custom agent with a small prompt and few tools?",
+   "answer": "Yes. A job is one agent file: a system prompt, a short tool list, and a model name.",
+   "why": "The value is in custom problems, and one tuned agent beats a general one on a single job.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 4,
+   "touchedBy": [
+    {
+     "n": 5,
+     "note": "One purpose per agent is the same decision as video 4's custom agent per job.",
+     "challenge": false
+    }
+   ],
+   "proof": "A run loads one agent file by name and completes its job using only the tools listed in that file.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-032",
+   "key": "private-evals",
+   "slot": null,
+   "area": "evals",
+   "short": "Private evals per use case",
+   "question": "Does the harness judge models on its own evals, not public benchmarks?",
+   "answer": "Yes. Each agent ships with an eval file of cases it must pass.",
+   "why": "Public benchmarks saturate, so only the harness's own cases show whether a model fits Tyler's work.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 4,
+   "touchedBy": [],
+   "proof": "An eval command runs at least 5 cases against the agent and prints a pass count.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-033",
+   "key": "lead-agent-orchestration",
+   "slot": null,
+   "area": "agents",
+   "short": "Lead agent over workers",
+   "question": "Does one lead agent delegate to and check worker agents?",
+   "answer": "Not decided. The video names the pattern but not the runtime. The multi-agent videos decide it.",
+   "why": "It multiplies runs, but it needs the sandbox and trust pieces first.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 4,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-034",
+   "key": "validator-log-per-check",
+   "slot": null,
+   "area": "observe",
+   "short": "Each validator keeps a log",
+   "question": "Does each validator keep its own log of every check it ran?",
+   "answer": "Yes. Each validator appends a timestamped line for each check, and the harness stores those lines with the run.",
+   "why": "The log lets Tyler see what an agent checked without rerunning it. It feeds the observability work in later videos.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 5,
+   "touchedBy": [],
+   "proof": "After a run, the stored log for each validator lists every check with a timestamp and a pass or block result, and the entries match the run's trace.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-035",
+   "key": "team-builder-validator",
+   "slot": null,
+   "area": "team",
+   "short": "Builder and read-only validator",
+   "question": "Does each builder task get a separate read-only validator?",
+   "answer": "Yes. A builder writes, and a validator with no write tools checks the result against the task's acceptance criteria before the task is marked done.",
+   "why": "Self-checking by the same agent is weak. A second agent with fewer permissions catches a wrong result the builder missed, and it is a cheap rule to enforce on Cloudflare.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 6,
+   "touchedBy": [],
+   "proof": "A builder result that fails one acceptance check is rejected by the validator and the task stays open with the failure written to it.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-036",
+   "key": "thread-run-record",
+   "slot": null,
+   "area": "observability",
+   "short": "Run record per thread",
+   "question": "Is each prompt-to-review run stored as one record?",
+   "answer": "Yes. One run is one thread: the prompt, the tool-call count, start and end times, and the reviewer's verdict.",
+   "why": "Progress has to be measured to be improved. Tool calls are a fact to store, not the goal.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 7,
+   "touchedBy": [],
+   "proof": "A finished run has one stored record with prompt, tool-call count, start, end, and verdict, and it appears in the run list.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-037",
+   "key": "fusion-selection",
+   "slot": null,
+   "area": "workflow",
+   "short": "Fusion across agents",
+   "question": "Does the harness run one task on several agents and merge or pick the result?",
+   "answer": "Open. Dan uses it for prototyping. The harness decides after a run's cost is measured.",
+   "why": "More agents buy confidence with more compute, which runs against the no-token-maxing refusal unless cost is visible.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 7,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-038",
+   "key": "rules-before-run",
+   "slot": null,
+   "area": "guard",
+   "short": "Rules before each command",
+   "question": "Does the harness check every agent command against a rule file before the sandbox runs it?",
+   "answer": "Yes. Deny rules stop a command before it runs, and each newly caught command is added to the rule file.",
+   "why": "Rules are deterministic and cheap. They are the first line of defense for Tyler's runs on Cloudflare.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 8,
+   "touchedBy": [],
+   "proof": "A command matching a deny rule does not run, and the run log records it as blocked before execution.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-039",
+   "key": "model-judged-guard",
+   "slot": null,
+   "area": "guard",
+   "short": "Model judges unknown commands",
+   "question": "Does a model judge commands that no rule covers?",
+   "answer": "Not decided. Dan uses a model hook as a last layer, and it is slow on every command.",
+   "why": "The decision model should come through the tunnel to Tyler's local hosts, which is decided. Whether this guard runs on every command or only on the unmatched ones is open.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 8,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-040",
+   "key": "harness-credential",
+   "slot": null,
+   "area": "model-access",
+   "short": "Harness credential",
+   "question": "Which Anthropic credential does the deployed harness hold?",
+   "answer": "An API key, stored as a Worker secret and called through AI Gateway. No subscription token is stored in Cloudflare.",
+   "why": "The deployed harness is a service, so the API-key rule applies. Keeping the key in one place stops an OAuth token from reaching the Workers.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 9,
+   "touchedBy": [],
+   "proof": "A deployed run calls the model with a Worker-secret API key, and no CLAUDE_CODE_OAUTH_TOKEN exists in the Worker's bindings.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-041",
+   "key": "no-shared-subscription",
+   "slot": null,
+   "area": "model-access",
+   "short": "No shared subscription",
+   "question": "May the harness route another person's request through the subscription token?",
+   "answer": "No. Any run serving a product, a team, or another user uses an API key.",
+   "why": "Dan's bannable list names exactly these cases. The harness is not worth an account ban.",
+   "mark": "refuse",
+   "decidedBy": "agent",
+   "introducedIn": 9,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-042",
+   "key": "local-subscription-runs",
+   "slot": null,
+   "area": "model-access",
+   "short": "Local subscription runs",
+   "question": "May Tyler's own local runs of the harness use the subscription token?",
+   "answer": "Not decided. The rule allows it when Tyler is the only human. Whether a local Claude Code path lands in the harness is still open.",
+   "why": "The rule allows it, but the harness is Cloudflare-first, so the local path may never be needed.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 9,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-043",
+   "key": "record-credential-per-run",
+   "slot": null,
+   "area": "observability",
+   "short": "Record credential per run",
+   "question": "Does each run record which credential it used?",
+   "answer": "Yes. Each run record stores the credential label, and the harness checks it against the config for that run.",
+   "why": "Dan's proof is the stream output. A stored label lets Tyler check the rule after the fact.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 9,
+   "touchedBy": [],
+   "proof": "Each run record shows a credential label, and a run whose label does not match its config is marked failed.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-044",
+   "key": "blacklist-as-guard",
+   "slot": null,
+   "area": "tools",
+   "short": "Blacklist as the guard",
+   "question": "Is a list of blocked commands enough to guard the harness?",
+   "answer": "No. A blocklist is at most a floor for local work. The harness guard is the tool boundary.",
+   "why": "The video shows agents route around any list of bad commands with scripts and unlisted CLIs.",
+   "mark": "refuse",
+   "decidedBy": "agent",
+   "introducedIn": 10,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-045",
+   "key": "reversible-writes",
+   "slot": null,
+   "area": "tools",
+   "short": "Writes go to a run branch",
+   "question": "Do agent writes land on a branch that a revert can undo?",
+   "answer": "Yes. Each run writes to its own git branch in its sandbox, so a bad overwrite is a revert and not a loss.",
+   "why": "Dan's point is that overwrites are reversible and deletes are not. A branch keeps writes on the reversible side.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 10,
+   "touchedBy": [],
+   "proof": "A run overwrites a tracked file on its branch, and a git revert of that run's commit restores the file byte for byte.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-046",
+   "key": "tool-list-per-role",
+   "slot": null,
+   "area": "tools",
+   "short": "Tool list per agent role",
+   "question": "Does each agent role get its own tool list?",
+   "answer": "Not decided. Build the first two roles with one list, and split it only if one role needs a tool the other must not have.",
+   "why": "Per-role lists are tighter, but they add config. Dan's ladder does not settle it.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 10,
    "touchedBy": [],
    "proof": null,
    "check": null,
