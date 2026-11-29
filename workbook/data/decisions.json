@@ -22,6 +22,16 @@
      "n": 9,
      "note": "Workers are a service, so the API-key rule applies to anything they run.",
      "challenge": false
+    },
+    {
+     "n": 21,
+     "note": "Agents run in Cloudflare sandboxes, so local tmux panes are out. Consistent with Cloudflare carrying the infra.",
+     "challenge": false
+    },
+    {
+     "n": 23,
+     "note": "Cloudflare carries the sandboxes, so E2B and exe.dev are not used. Same as D-001's infra decision.",
+     "challenge": false
     }
    ],
    "proof": "A deployed Worker answers a health request and starts a Workflow run you can see in the dashboard.",
@@ -217,6 +227,21 @@
      "n": 16,
      "note": "The verifier is an agent step next to plain code steps in the run's workflow.",
      "challenge": false
+    },
+    {
+     "n": 20,
+     "note": "The expert's plan, build, and self-improve steps are agents plus code in one fixed sequence.",
+     "challenge": false
+    },
+    {
+     "n": 22,
+     "note": "The orchestrator, leads, and workers are agents placed inside a coded run, not free agents.",
+     "challenge": false
+    },
+    {
+     "n": 23,
+     "note": "The message room is code, and the agents act inside it. That is agents plus code.",
+     "challenge": false
     }
    ],
    "proof": "One Workflow run has a code step and a model step, both in its run history.",
@@ -286,6 +311,21 @@
      "n": 16,
      "note": "The video calls its one-script bash limit fully blocked. The repo says the enforcement is prompt-only, so the harness needs a sandbox for real limits.",
      "challenge": false
+    },
+    {
+     "n": 21,
+     "note": "Dan gives every agent its own sandbox and its own setup. The video shows the same rule the registry sets.",
+     "challenge": false
+    },
+    {
+     "n": 22,
+     "note": "Domain locks narrow writes inside a run. The sandbox per agent is still the isolation boundary.",
+     "challenge": false
+    },
+    {
+     "n": 23,
+     "note": "Each agent runs in its own sandbox. Messages cross between sandboxes, never shared state.",
+     "challenge": false
     }
    ],
    "proof": "Two runs in separate sandboxes at once; deleting files in one leaves the other untouched.",
@@ -344,6 +384,26 @@
     {
      "n": 16,
      "note": "The verifier fires on its own, so Tyler is at the prompt and the review, not in each turn.",
+     "challenge": false
+    },
+    {
+     "n": 18,
+     "note": "The open-question gate stops the build at a decision point the plan lists, with the flag off by default. Same boundary as the phase pauses under D-010.",
+     "challenge": false
+    },
+    {
+     "n": 19,
+     "note": "Out-loop runs need the agent to manage its own context. No person is there to clear it.",
+     "challenge": false
+    },
+    {
+     "n": 21,
+     "note": "Dan steps into the middle of a run, stopping and redirecting the primary agent. The registry keeps Tyler at the two ends, so that stays as decided.",
+     "challenge": false
+    },
+    {
+     "n": 22,
+     "note": "The user talks only to the orchestrator, which fits Tyler at the prompt and review.",
      "challenge": false
     }
    ],
@@ -409,6 +469,21 @@
      "n": 16,
      "note": "The verifier is a second, independent check on each run's work. It adds to the run's own lint and tests.",
      "challenge": false
+    },
+    {
+     "n": 18,
+     "note": "Each phase loops on its own tests before it is marked done.",
+     "challenge": false
+    },
+    {
+     "n": 20,
+     "note": "The self-improve step is the record update, and the run still has to check its own work first.",
+     "challenge": false
+    },
+    {
+     "n": 21,
+     "note": "Dan checks the apps by eye and finds two broken. The run needs its own tests so the check is not left to a person looking.",
+     "challenge": false
     }
    ],
    "proof": "A run that breaks a test reports FAILED on its own.",
@@ -433,6 +508,11 @@
      "n": 16,
      "note": "A failed check sends a corrective prompt back to the builder, with a cap of three tries before escalating to Tyler. The loop is the case; the number of rounds stays open under D-012.",
      "challenge": false
+    },
+    {
+     "n": 18,
+     "note": "The build loops on each phase's tests with no round cap. This video does not settle the cap, so D-012 stays open.",
+     "challenge": false
     }
    ],
    "proof": null,
@@ -456,6 +536,16 @@
     {
      "n": 5,
      "note": "Hooks can now be declared per command, subagent, and skill. That answers the scoping question for hooks, not for rules files. Left open.",
+     "challenge": false
+    },
+    {
+     "n": 20,
+     "note": "A record per area is a scoped rule by directory, which D-013 leaves open. This video makes the case for it without deciding how rules load.",
+     "challenge": false
+    },
+    {
+     "n": 22,
+     "note": "Domain blocks scope what an agent may read and write per agent. Whether rules load per directory is still open.",
      "challenge": false
     }
    ],
@@ -563,6 +653,21 @@
      "n": 15,
      "note": "Dan builds his own harness from composable slices. Capture and the store are parts Tyler owns.",
      "challenge": false
+    },
+    {
+     "n": 19,
+     "note": "The compaction prompt, the thresholds, and the tool gate are all parts of the harness Tyler controls.",
+     "challenge": false
+    },
+    {
+     "n": 22,
+     "note": "The whole team setup is a customized Pi harness, which fits owning the harness.",
+     "challenge": false
+    },
+    {
+     "n": 23,
+     "note": "The hub and its routing are parts of the harness that Tyler owns.",
+     "challenge": false
     }
    ],
    "proof": "Changing the model or adding a step needs no change outside Tyler's own repos.",
@@ -612,6 +717,11 @@
      "n": 13,
      "note": "The agent stopped before the final purchase click, so a human still makes the last call.",
      "challenge": false
+    },
+    {
+     "n": 18,
+     "note": "The questions flag is a way to keep a human in the loop on open decisions. The build still runs with the flag off.",
+     "challenge": false
     }
    ],
    "proof": null,
@@ -645,6 +755,16 @@
     {
      "n": 16,
      "note": "The verifier runs on Pi, and the harness base is still open.",
+     "challenge": false
+    },
+    {
+     "n": 19,
+     "note": "The video is built on Pi. This does not decide the harness base; it is still open.",
+     "challenge": false
+    },
+    {
+     "n": 22,
+     "note": "Dan builds this team system on Pi. The harness base is still open until video 14.",
      "challenge": false
     }
    ],
@@ -688,6 +808,16 @@
      "n": 13,
      "note": "Orchestration commands are the factory layer: many stories through one repeatable prompt.",
      "challenge": false
+    },
+    {
+     "n": 18,
+     "note": "The plan step is the first stage of a factory. The build stage consumes the plan it writes.",
+     "challenge": false
+    },
+    {
+     "n": 22,
+     "note": "A reusable plan, engineer, validate workflow run by a team is a factory.",
+     "challenge": false
     }
    ],
    "proof": "One prompt produces a planned, built, and validated change through the factory.",
@@ -726,6 +856,26 @@
     {
      "n": 17,
      "note": "The prompt is added as a file after the default. The core harness is not edited to change behavior.",
+     "challenge": false
+    },
+    {
+     "n": 18,
+     "note": "Each workflow is its own file. A new workflow does not change the entry point.",
+     "challenge": false
+    },
+    {
+     "n": 19,
+     "note": "Compaction is added as an extension, not by editing the core loop.",
+     "challenge": false
+    },
+    {
+     "n": 20,
+     "note": "A new area expert is added as a new record and step, and the core workflow is not edited.",
+     "challenge": false
+    },
+    {
+     "n": 22,
+     "note": "Teams are added or pruned by editing one config file, not the core.",
      "challenge": false
     }
    ],
@@ -810,6 +960,16 @@
      "n": 14,
      "note": "Tools can be registered inside a live run, which is one form of agentic access to the harness.",
      "challenge": false
+    },
+    {
+     "n": 21,
+     "note": "Agents reach the sandboxes through a CLI wrapped in a skill. That matches the agentic-access rule.",
+     "challenge": false
+    },
+    {
+     "n": 23,
+     "note": "Agents reach the room through an HTTP API, not a hidden channel.",
+     "challenge": false
     }
    ],
    "proof": "Every action in a run is an API or CLI call, and a deny list blocks the destructive ones.",
@@ -838,6 +998,16 @@
     {
      "n": 15,
      "note": "The video reads a rising spend against output quality, not the bill alone. That supports keeping the question open until runs are measured.",
+     "challenge": false
+    },
+    {
+     "n": 21,
+     "note": "Dan switches to API billing mid-run and jokes about it. The bill is a cost to track, not a productivity number.",
+     "challenge": false
+    },
+    {
+     "n": 22,
+     "note": "The video treats higher token spend as good. The registry leaves the bill as a measure open.",
      "challenge": false
     }
    ],
@@ -872,6 +1042,21 @@
     {
      "n": 17,
      "note": "The video cuts output tokens per answer. Fewer tokens for the same result is good. Spending more tokens for its own sake is still not a goal.",
+     "challenge": false
+    },
+    {
+     "n": 18,
+     "note": "The video spends tokens for performance. The harness does not treat spend as a goal, so only the plan step pays for that.",
+     "challenge": false
+    },
+    {
+     "n": 20,
+     "note": "The video spends about 80k tokens on a plan and fans out to three agents. The harness refuses token maxing, so the fan-out stays open in C2.",
+     "challenge": false
+    },
+    {
+     "n": 22,
+     "note": "Dan urges spending far more tokens. The harness refuses token maxing, so this is a challenge to the advice, not to the specialist pattern.",
      "challenge": false
     }
    ],
@@ -1035,6 +1220,11 @@
      "n": 17,
      "note": "Each job's agent file carries a system prompt. This video adds that the harness's standing rules are one versioned file appended to every run. Same per-agent prompt decision, wider scope.",
      "challenge": false
+    },
+    {
+     "n": 23,
+     "note": "One job per agent with only its own skill loaded is the same rule as D-031: a job is one agent file with a short prompt and tool list. This video adds a context-size check per agent.",
+     "challenge": false
     }
    ],
    "proof": "A run loads one agent file by name and completes its job using only the tools listed in that file.",
@@ -1077,6 +1267,11 @@
      "n": 13,
      "note": "An orchestrator starts one worker per story in parallel and gathers results. This is the delegation half of D-033. The checking half, and the runtime, stay open.",
      "challenge": false
+    },
+    {
+     "n": 22,
+     "note": "Work reaches a worker only through its lead, and a lead only through the orchestrator. D-033 was open on whether one lead delegates to and checks workers; this video answers yes. The team videos were meant to decide it, so this is the decision.",
+     "challenge": false
     }
    ],
    "proof": null,
@@ -1118,6 +1313,11 @@
     {
      "n": 16,
      "note": "The verifier has read and search tools only, with no write or edit tools. D-035 already requires a validator with no write tools.",
+     "challenge": false
+    },
+    {
+     "n": 21,
+     "note": "A builder writes and a read-only validator with no write tools checks each task. Same rule as D-035, and the draft answer agrees.",
      "challenge": false
     }
    ],
@@ -1167,7 +1367,13 @@
    "mark": "open",
    "decidedBy": "agent",
    "introducedIn": 7,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 20,
+     "note": "One question sent to several agents, answers compared. D-037 is the open fusion decision (run on several agents, merge or pick). Draft says not decided only where a wrong answer costs more than tokens, which agrees with D-037.",
+     "challenge": false
+    }
+   ],
    "proof": null,
    "check": null,
    "built": null,
@@ -1509,7 +1715,13 @@
    "mark": "open",
    "decidedBy": "agent",
    "introducedIn": 15,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 18,
+     "note": "HTML versus markdown is the plan-format question D-055 already leaves open. The draft is open too, so no challenge.",
+     "challenge": false
+    }
+   ],
    "proof": null,
    "check": null,
    "built": null,
@@ -1545,7 +1757,13 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 16,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 23,
+     "note": "A second agent checks the first agent's claims before review. D-057 already decides that the verifier splits each claim into facts to prove or disprove. The draft is open, so no challenge.",
+     "challenge": false
+    }
+   ],
    "proof": "A claim with three facts produces three report lines, each with its own evidence, and one fact that is false shows as FAIL.",
    "check": null,
    "built": null,
@@ -1581,7 +1799,13 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 17,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 19,
+     "note": "The compaction prompt is a prompt a person writes and commits as a versioned file, and the harness only loads it. Same rule as D-059 applied to a second prompt.",
+     "challenge": false
+    }
+   ],
    "proof": "Every change to the prompt file is a commit by Tyler, and no harness code path writes to the file.",
    "check": null,
    "built": null,
@@ -1619,6 +1843,300 @@
    "introducedIn": 17,
    "touchedBy": [],
    "proof": "A prompt change produces one run record that holds both outputs and both output token counts.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-062",
+   "key": "plan-status-markers",
+   "slot": null,
+   "area": "plan",
+   "short": "Status markers in the plan",
+   "question": "Does the build run write its progress into the plan file?",
+   "answer": "Yes. Each task is marked idle, in progress, done, or failed in the plan file itself.",
+   "why": "A second run can start where the first stopped, and the plan shows what is left without reading a log.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 18,
+   "touchedBy": [],
+   "proof": "After a build run on a stored plan, every task has a done or failed marker, and a second run starts at the first unmarked task.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-063",
+   "key": "plan-append-only-metadata",
+   "slot": null,
+   "area": "plan",
+   "short": "Append-only plan metadata",
+   "question": "Are the plan's run, commit, and modified lists only ever appended to?",
+   "answer": "Yes. Each run adds one entry to each list, and no earlier entry is changed.",
+   "why": "The plan keeps a history that a later agent can read, and a bad run cannot erase an earlier one.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 18,
+   "touchedBy": [],
+   "proof": "After two build runs, the plan's run list has two entries, and the first entry is byte-identical to what the first run wrote.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-064",
+   "key": "self-compact-tool",
+   "slot": null,
+   "area": "agent",
+   "short": "Agent can compact itself",
+   "question": "Does the agent get a tool to compact its own context?",
+   "answer": "Yes. A self_compact tool the agent calls when it chooses. Past the hard cutoff it is the only tool that runs.",
+   "why": "Out-loop runs last for hours. The compaction step runs as a Cloudflare Workflow step, so the run survives the reset.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 19,
+   "touchedBy": [],
+   "proof": "In a scripted run that crosses the hard cutoff, every tool except self_compact is refused, self_compact runs, and the next model call starts from the saved note.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-065",
+   "key": "compaction-thresholds",
+   "slot": null,
+   "area": "context",
+   "short": "Three compaction thresholds",
+   "question": "Are the notice, warning, and hard cutoff set in tokens or as a percent of the window?",
+   "answer": "Not decided. Tyler sets them after a cost test on the first model he runs.",
+   "why": "Price tiers on large models decide where the cutoff belongs. The harness should not hard-code one number for every model.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 19,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-066",
+   "key": "note-to-self-handoff",
+   "slot": null,
+   "area": "context",
+   "short": "Agent leaves a note to itself",
+   "question": "Does the agent write a note to itself before compacting, and get it back after?",
+   "answer": "Yes. The note is saved and returned verbatim as the first message after compaction.",
+   "why": "Lost intent is the failure of long runs. The note is the handoff from one context to the next.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 19,
+   "touchedBy": [],
+   "proof": "A run compacted once resumes at the NEXT ACTION line of its saved note, with no user message in between, and the note text matches what was saved.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-067",
+   "key": "area-expertise-record",
+   "slot": null,
+   "area": "memory",
+   "short": "Per-area expertise record",
+   "question": "Does each codebase area get a stored expertise record that the agent reads first?",
+   "answer": "Yes. Each area gets one record, read before planning and proposed for an update after a change.",
+   "why": "Agents forget between runs. A run should start from what the area already is, not from a cold search.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 20,
+   "touchedBy": [
+    {
+     "n": 22,
+     "note": "Dan lets each agent update its own expertise file unreviewed. Video 20 decided that a person approves a record update. The draft leaves it to Tyler, so this is a revisit of the same decision, not a new one. Tyler must pick one.",
+     "challenge": false
+    }
+   ],
+   "proof": "A question run on one area reads that area's stored record first, and its answer names the record it used.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-068",
+   "key": "code-beats-record",
+   "slot": null,
+   "area": "memory",
+   "short": "Code beats the record",
+   "question": "Can a stored expertise record override what the code does?",
+   "answer": "No. A disagreement is reported, and the code's version is the answer.",
+   "why": "Records go stale. The code is what runs and what ships, so it decides.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 20,
+   "touchedBy": [],
+   "proof": "A planted false claim in a stored record is reported as disagreeing with the code, and the answer follows the code.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-069",
+   "key": "step-context-handoff",
+   "slot": null,
+   "area": "agents",
+   "short": "Steps hand back summaries",
+   "question": "Does each step pass only its returned summary to the next step?",
+   "answer": "Yes. Each step runs in its own agent and returns a short result to the workflow.",
+   "why": "It keeps the top-level run small, so Tyler's review at the two ends stays readable.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 20,
+   "touchedBy": [],
+   "proof": "On a three-step run the next step receives only the prior step's summary, and the top-level transcript omits that step's tool calls.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-070",
+   "key": "team-lifecycle",
+   "slot": null,
+   "area": "orchestration",
+   "short": "Teams live for one run",
+   "question": "Does each run create its agents, do its work, and delete them before it ends?",
+   "answer": "Yes. A run creates its agent team, does the work, shuts each agent down, and deletes the team. No agent outlives its run.",
+   "why": "Each run starts with a fresh context and no leftover state, so one run cannot leak into the next.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 21,
+   "touchedBy": [],
+   "proof": "After a run ends, the running-agent and running-sandbox list for that run is empty, and the run record shows each agent's shutdown.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-071",
+   "key": "task-list-hub",
+   "slot": null,
+   "area": "orchestration",
+   "short": "One task list drives the run",
+   "question": "Is one shared task list the only place that says what work is open?",
+   "answer": "Yes. Every agent claims and updates work through the run's task list, and no agent takes work from outside it.",
+   "why": "It keeps the run's state in one place the harness can read and show Tyler at the review.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 21,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-072",
+   "key": "parallel-agent-cap",
+   "slot": null,
+   "area": "scale",
+   "short": "How many agents run at once",
+   "question": "How many agents may one run start in parallel?",
+   "answer": "Not decided. It depends on what the API bill and the free tier allow.",
+   "why": "Dan runs eight at once and then 24 sandboxes pile up. Tyler's cap has to come from cost data the harness does not have yet.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 21,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-073",
+   "key": "observability-store",
+   "slot": "observability-store",
+   "area": "observability",
+   "short": "Where event logs are stored",
+   "question": "Which store holds the harness's agent event log?",
+   "answer": "Not decided. The options are Cloudflare D1, a Durable Object, or Workers Analytics Engine.",
+   "why": "Dan sends every hook event to one server. Tyler's harness needs one store for every run, queryable from the workbook.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 21,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-074",
+   "key": "domain-locked-writes",
+   "slot": null,
+   "area": "agents",
+   "short": "Writes limited by domain",
+   "question": "Does the harness, not the agent's prompt, enforce what each agent may write?",
+   "answer": "Yes. Each agent has a write scope, and every write passes a check against it before it lands.",
+   "why": "A prompt can be ignored. A check in the Worker that writes the file cannot be talked around, and it gives Tyler a log of refusals.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 22,
+   "touchedBy": [],
+   "proof": "A write by one agent outside its scope is refused and logged, and the same write inside its scope is saved.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-075",
+   "key": "route-by-prompt-complexity",
+   "slot": null,
+   "area": "models",
+   "short": "Route prompts by complexity",
+   "question": "Does a classifier pick the model tier for each prompt?",
+   "answer": "Not decided. Tyler decides after a head-to-head eval of his own prompts through AI Gateway shows cost and quality per tier.",
+   "why": "Routing can cut cost, but a wrong low-tier pick costs more in a bad result. The harness needs measured numbers first.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 22,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-076",
+   "key": "peer-agent-messages",
+   "slot": null,
+   "area": "agents",
+   "short": "Peer messages, no parent",
+   "question": "Can agents message each other as equals, with no parent agent?",
+   "answer": "Not decided. Decide it when a run needs two agents to check each other's work.",
+   "why": "Flat messages can carry the best idea up. Each bounce costs tokens, and loops are a risk on Tyler's budget.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 23,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-077",
+   "key": "agent-message-bus",
+   "slot": "agent-message-bus",
+   "area": "messaging",
+   "short": "Message substrate",
+   "question": "What carries messages between agents: a Durable Object room, a Queue, or the tunnel to a local hub?",
+   "answer": "Not decided. A Durable Object room is the first candidate, because it runs on Cloudflare.",
+   "why": "Messages must reach agents in sandboxes and on local hosts. The choice sets how the reply is awaited.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 23,
+   "touchedBy": [],
+   "proof": null,
    "check": null,
    "built": null,
    "tried": []
