@@ -1,0 +1,201 @@
+// Renders the core: overall progress, the build order, conflicts, the decision ledger, and the implementation chain.
+(() => {
+  const { WB, pad, D, V, C, phaseOf, AGENT_STEPS, OUR_STEPS, progress, impls, implsFor, rung, el, GLYPH, MARK, svg, verdict, note, bar, stepDots, copyButton } = window.WBX;
+  const RUNGS = [
+    { name: 'Heard', text: 'A video or Tyler named it.' },
+    { name: 'Decided', text: 'Marked will use, will not use, or not decided. An agent may propose; only Tyler confirms.' },
+    { name: 'Built', text: 'An implementation that builds it exists, and its check passes.' },
+    { name: 'Tried', text: 'Tyler ran the check himself and saw it work.' },
+    { name: 'Trusted', text: 'The check has passed on three separate days.' }
+  ];
+  const sheet = document.getElementById('sheet');
+  const page = n => `videos/${pad(n)}.html`;
+  const P = progress();
+  const decisions = WB.decisions;
+  const waiting = decisions.filter(d => d.decidedBy === 'agent');
+  const challenges = decisions.flatMap(d => (d.touchedBy || []).filter(t => t.challenge).map(t => ({ d, t })));
+  const updated = WB.builtAt || '';
+
+  // Title block
+  const tb = el('dl', { class: 'title-block' });
+  [['Sheet', 'The core'], ['Done', `${P.oursPct}%`], ['Agent prep', `${P.agentPct}%`], ['Decisions', decisions.length], ['Waiting for Tyler', waiting.length]]
+    .forEach(([k, v]) => tb.append(el('div', {}, el('dt', {}, k), el('dd', {}, String(v)))));
+  sheet.append(tb);
+
+  sheet.append(el('header', { class: 'intro' },
+    el('h1', {}, 'The core'),
+    el('p', { class: 'lede' }, 'What the harness stands on. Each video adds decisions and one small implementation that builds on the last. Videos 1 to 10 build the core, 11 to 36 extend it, and 37 to 50 scale it. When all 50 are done, this sheet is the system.'),
+    el('p', { class: 'lede' }, `Each decision is made once, in the video that raises it. Later videos revisit it or challenge it, never re-decide it. ${waiting.length} of ${decisions.length} decisions were proposed by an agent and count only when Tyler confirms them.`)));
+
+  // Progress
+  sheet.append(note('Progress', 'Done counts what Tyler and the system have finished. Agent prep counts what an agent has made ready for him.'));
+  const prow = (label, pct, n, total, help) => el('div', { class: 'prow' },
+    el('div', { class: 'prow-head' }, el('span', { class: 'prow-label' }, label), el('span', { class: 'prow-pct' }, `${pct}%`)),
+    bar(pct, label), el('p', { class: 'prow-help' }, `${n} of ${total} steps. ${help}`));
+  const phaseRows = WB.curriculum.phases.map(ph => {
+    const ns = []; for (let n = ph.videos[0]; n <= ph.videos[1]; n++) ns.push(n);
+    const p = progress(ns);
+    return el('tr', {},
+      el('th', { scope: 'row' }, `${ph.name}`, el('span', { class: 'feeds' }, `Videos ${ph.videos[0]}–${ph.videos[1]}`)),
+      el('td', {}, `${p.oursPct}%`), el('td', {}, `${p.agentPct}%`));
+  });
+  sheet.append(el('section', { class: 'block', 'aria-labelledby': 'h-progress' },
+    el('h2', { id: 'h-progress' }, 'How far along'),
+    el('div', { class: 'progress' },
+      prow('Done', P.oursPct, P.ours, P.oursTotal, `Per video: ${OUR_STEPS.map(s => s.name.toLowerCase()).join(', ')}.`),
+      prow('Agent prep', P.agentPct, P.agent, P.agentTotal, `Per video: ${AGENT_STEPS.map(s => s.name.toLowerCase()).join(', ')}.`)),
+    el('table', { class: 'index phases' },
+      el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Phase'), el('th', { scope: 'col' }, 'Done'), el('th', { scope: 'col' }, 'Agent prep'))),
+      el('tbody', {}, phaseRows))));
+
+  // Build order
+  sheet.append(note('Build order', 'Every video in watch order. Each implementation builds on earlier ones. The first three dots are agent prep, the last four are Tyler and the system.'));
+  const map = el('div', { class: 'phase-map' });
+  WB.curriculum.phases.forEach(ph => {
+    const cells = [];
+    for (let n = ph.videos[0]; n <= ph.videos[1]; n++) {
+      const v = V(n), c = C[n];
+      cells.push(el('li', {}, el('a', { href: page(n), class: 'cell' + (v?.readByAgent ? ' filled' : '') },
+        el('span', { class: 'cell-n' }, n),
+        el('span', { class: 'cell-name' }, v?.name || c.title),
+        v?.implementation ? el('span', { class: 'cell-impl' }, `${v.implementation.id} ${v.implementation.title}`) : null,
+        stepDots(v))));
+    }
+    map.append(el('div', { class: 'phase' }, el('h3', {}, ph.name, el('span', { class: 'feeds' }, `Videos ${ph.videos[0]}–${ph.videos[1]}`)), el('ol', { class: 'cells' }, cells)));
+  });
+  sheet.append(el('section', { class: 'block', 'aria-labelledby': 'h-order' }, el('h2', { id: 'h-order' }, 'Build order'), map));
+
+  // Conflicts
+  sheet.append(note('Conflicts', 'A later video that disagrees with an earlier decision records a challenge here instead of deciding again.'));
+  const openSlots = Object.entries(decisions.reduce((a, d) => { if (d.slot) (a[d.slot] ||= []).push(d); return a; }, {}))
+    .filter(([, ds]) => !ds.some(d => d.mark === 'use') && ds.length > 1);
+  sheet.append(el('section', { class: 'block', 'aria-labelledby': 'h-conflicts' },
+    el('h2', { id: 'h-conflicts' }, 'To resolve'),
+    challenges.length || openSlots.length
+      ? el('ul', { class: 'code-refs' },
+          challenges.map(({ d, t }) => el('li', {}, el('a', { href: '#' + d.id }, `${d.id} ${d.short}`), el('p', {}, `Challenged by `, el('a', { href: page(t.n) }, `video ${t.n}`), `: ${t.note}`))),
+          openSlots.map(([slot, ds]) => el('li', {}, el('strong', {}, `Open choice: ${slot}`), el('p', {}, 'Candidates: ', ds.map((d, i) => [i ? ', ' : '', el('a', { href: '#' + d.id }, `${d.id} ${d.short}`)])))))
+      : el('p', {}, 'Nothing to resolve. No video has challenged an earlier decision.')));
+
+  // Decision ledger
+  sheet.append(note('Decision ledger', 'One row per decision, grouped by the video that raised it. Select a row for the full decision.'));
+  const filters = [
+    ['all', 'All', () => true], ['waiting', 'Waiting for Tyler', d => d.decidedBy === 'agent'],
+    ['use', 'Will use', d => d.mark === 'use'], ['refuse', 'Will not use', d => d.mark === 'refuse'],
+    ['open', 'Not decided', d => d.mark === 'open'], ['challenged', 'Challenged', d => (d.touchedBy || []).some(t => t.challenge)]
+  ];
+  const filterBar = el('div', { class: 'filters', role: 'group', 'aria-label': 'Filter decisions' });
+  const table = el('table', { class: 'chart' });
+  table.append(el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Decision'), RUNGS.map(r => el('th', { scope: 'col' }, r.name)))));
+  const PROPOSED_RING = '<circle cx="11" cy="11" r="10" fill="none" stroke="var(--blue)" stroke-width="1.2" stroke-dasharray="2.5 2"/>';
+  let delay = 0;
+  const cell = (d, i) => {
+    const r = rung(d), closed = d.mark !== 'use', agent = d.decidedBy === 'agent', lab = RUNGS[i].name + ': ';
+    if (i === 1) {
+      const ring = agent ? PROPOSED_RING : '';
+      const why = agent ? ', proposed by an agent' : '';
+      if (d.mark === 'refuse') return svg(ring + GLYPH.refuse, lab + 'will not use' + why);
+      if (d.mark === 'open') return svg(ring + GLYPH.open, lab + 'not decided' + why);
+      return svg(ring + `<circle class="ink" style="--d:${(delay += 12)}ms" cx="11" cy="11" r="${agent ? 4.5 : 7}" fill="var(--blue)"/>`, lab + 'reached' + why);
+    }
+    if (i === 0 || i <= r) return svg(`<circle class="ink" style="--d:${(delay += 12)}ms" cx="11" cy="11" r="7" fill="var(--blue)"/>`, lab + 'reached');
+    if (closed) return svg('<path d="M8 11h6" stroke="var(--ink-faint)" stroke-width="1.5"/>', lab + 'not applicable');
+    if (i === r + 1) return svg('<circle cx="11" cy="11" r="7" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 2.5"/>', lab + 'next to earn');
+    return svg('<circle cx="11" cy="11" r="7" fill="none" stroke="var(--ink-faint)" stroke-width="1.2"/>', lab + 'not yet');
+  };
+  const detail = d => {
+    const by = implsFor(d.id);
+    const box = el('div', { class: 'ddetail' },
+      el('p', { class: 'dq' }, d.question),
+      el('p', { class: 'da' }, d.answer),
+      el('p', {}, d.why),
+      el('dl', { class: 'facts' },
+        el('div', {}, el('dt', {}, 'Mark'), el('dd', { class: d.mark }, MARK[d.mark])),
+        el('div', {}, el('dt', {}, 'Decided by'), el('dd', { class: d.decidedBy === 'agent' ? 'proposed' : null }, d.decidedBy === 'agent' ? 'An agent, waiting for Tyler' : 'Tyler')),
+        el('div', {}, el('dt', {}, 'Raised in'), el('dd', {}, d.introducedIn ? el('a', { href: page(d.introducedIn) }, `Video ${d.introducedIn}`) : 'Before watching')),
+        d.slot ? el('div', {}, el('dt', {}, 'Choice'), el('dd', {}, d.slot)) : null,
+        el('div', {}, el('dt', {}, 'Area'), el('dd', {}, d.area))),
+      (d.touchedBy || []).length ? el('ul', { class: 'log' }, d.touchedBy.map(t => el('li', {},
+        el('span', {}, el('a', { href: page(t.n) }, `Video ${t.n}`)), el('span', { class: t.challenge ? 'fail' : null }, (t.challenge ? 'Challenge. ' : 'Revisited. ') + t.note)))) : null);
+    if (d.mark === 'use') {
+      const proof = el('div', { class: 'proof' + (rung(d) < 2 ? ' unbuilt' : '') },
+        el('h4', {}, rung(d) < 2 ? 'Not built yet' : 'Try it'), el('p', {}, d.proof),
+        by.length ? el('p', { class: 'prow-help' }, 'Built by ', by.map((i, k) => [k ? ', ' : '', el('a', { href: page(i.n) }, `${i.id} ${i.title}`)])) : el('p', { class: 'prow-help' }, 'No implementation builds this yet.'));
+      if (d.check) { const code = el('code', {}, d.check); proof.append(el('div', { class: 'cmd' }, code, copyButton(d.check, code))); }
+      box.append(proof);
+    }
+    return box;
+  };
+  const groups = {};
+  decisions.forEach(d => (groups[d.introducedIn] ||= []).push(d));
+  const rows = [];
+  Object.keys(groups).map(Number).sort((a, b) => a - b).forEach(n => {
+    const tbody = el('tbody', { class: 'group', 'data-group': n });
+    tbody.append(el('tr', {}, el('th', { scope: 'rowgroup', colspan: 6 },
+      n === 0 ? 'Decided before watching' : el('a', { href: page(n) }, `Video ${n}: ${V(n)?.name || C[n].title}`),
+      n ? el('span', { class: 'group-phase' }, ` ${phaseOf(n).name}`) : null)));
+    groups[n].forEach(d => {
+      const tr = el('tr', { class: 'row' + (d.mark === 'refuse' ? ' refused' : ''), id: d.id },
+        el('th', { scope: 'row' }, el('button', { class: 'rowbtn', type: 'button', 'aria-expanded': 'false', 'aria-controls': d.id + '-x' }, el('span', { class: 'did' }, d.id), d.short)),
+        RUNGS.map((_, i) => el('td', {}, cell(d, i))));
+      const xr = el('tr', { class: 'xrow', id: d.id + '-x', hidden: true }, el('td', { colspan: 6 }, detail(d)));
+      tr.querySelector('.rowbtn').addEventListener('click', e => {
+        const open = xr.hidden; xr.hidden = !open; e.currentTarget.setAttribute('aria-expanded', String(open));
+      });
+      tbody.append(tr, xr);
+      rows.push({ d, tr, xr, tbody });
+    });
+    table.append(tbody);
+  });
+  const applyFilter = key => {
+    const test = filters.find(f => f[0] === key)[2];
+    rows.forEach(r => { const show = test(r.d); r.tr.hidden = !show; if (!show) r.xr.hidden = true; });
+    table.querySelectorAll('tbody.group').forEach(tb => { tb.hidden = !rows.some(r => r.tbody === tb && !r.tr.hidden); });
+    filterBar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === key)));
+  };
+  filters.forEach(([key, label, test]) => {
+    const b = el('button', { type: 'button', 'data-f': key, 'aria-pressed': key === 'all' ? 'true' : 'false' }, `${label} `, el('span', { class: 'count' }, decisions.filter(test).length));
+    b.addEventListener('click', () => applyFilter(key));
+    filterBar.append(b);
+  });
+  const key = el('div', { class: 'key' },
+    el('span', {}, svg(GLYPH.use), 'Reached'),
+    el('span', {}, svg(PROPOSED_RING + '<circle cx="11" cy="11" r="4.5" fill="var(--blue)"/>'), 'Proposed by an agent'),
+    el('span', {}, svg('<circle cx="11" cy="11" r="7" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 2.5"/>'), 'Next to earn'),
+    el('span', {}, svg(GLYPH.open), 'Not decided'),
+    el('span', {}, svg(GLYPH.refuse), 'Will not use'));
+  sheet.append(el('section', { class: 'block', 'aria-labelledby': 'h-ledger' },
+    el('h2', { id: 'h-ledger' }, 'Decisions'), filterBar, el('div', { class: 'chart-wrap' }, table), key));
+
+  // Open a decision named in the URL hash.
+  const openHash = () => {
+    const r = rows.find(r => r.d.id === location.hash.slice(1));
+    if (r) { applyFilter('all'); r.xr.hidden = false; r.tr.querySelector('.rowbtn').setAttribute('aria-expanded', 'true'); r.tr.scrollIntoView({ block: 'start' }); }
+  };
+  addEventListener('hashchange', openHash);
+
+  // Ladder
+  sheet.append(note('How trust is earned', 'The same five steps for every decision. Nothing skips a step.'));
+  sheet.append(el('section', { class: 'block' },
+    el('h2', {}, 'The ladder'),
+    el('ol', { class: 'ladder' }, RUNGS.map(r => el('li', {}, el('b', {}, r.name), el('p', {}, r.text)))),
+    el('p', { class: 'prow-help', style: 'margin-top:16px;max-width:40em' }, 'A decision marked will not use or not decided stops at Decided. It stays on the sheet so the reason is not lost.')));
+
+  // Implementation chain
+  sheet.append(note('Implementations', 'One per video. Each names what it builds on, so the system grows in order.'));
+  sheet.append(el('section', { class: 'block', 'aria-labelledby': 'h-impl' },
+    el('h2', { id: 'h-impl' }, 'What gets built'),
+    impls.length ? el('table', { class: 'index' },
+      el('thead', {}, el('tr', {}, ['Id', 'Implementation', 'Builds on', 'Status'].map(h => el('th', { scope: 'col' }, h)))),
+      el('tbody', {}, impls.sort((a, b) => a.n - b.n).map(i => el('tr', {},
+        el('td', { class: 'at' }, el('a', { href: page(i.n) }, i.id)),
+        el('td', { class: 'item' }, i.title, el('span', { class: 'feeds' }, phaseOf(i.n).name)),
+        el('td', { class: 'why' }, (i.dependsOn || []).length ? i.dependsOn.join(', ') : 'Nothing. This is the start.'),
+        el('td', {}, i.status === 'specified' ? 'Specified' : i.status === 'built' ? 'Built' : 'Tried')))))
+      : el('p', {}, 'No implementations specified yet.')));
+
+  sheet.append(el('footer', { class: 'main-col' },
+    el('p', {}, 'Rendered from ', el('code', {}, 'workbook/data/'), ' through ', el('code', {}, 'workbook/build.mjs'), ', which refuses to build when a decision is made twice, two will-use answers fill the same choice, or an implementation builds on a later one.')));
+
+  if (location.hash) openHash();
+})();
