@@ -185,6 +185,7 @@ window.WBX.ready.then(() => {
         el('div', {}, el('dt', {}, 'Principle'), el('dd', {}, d.principle ? el('a', { href: '#' + d.principle }, `${d.principle} ${WB.principles.principles.find(p => p.id === d.principle).name}`) : 'Not placed yet')),
         d.parent ? el('div', {}, el('dt', {}, 'Depends on'), el('dd', {}, el('a', { href: '#' + d.parent }, d.parent), ` (${d.relation})`)) : null,
         d.difficulty ? el('div', {}, el('dt', {}, 'Difficulty'), el('dd', {}, d.difficulty)) : null),
+      (d.merged || []).length ? el('div', {}, el('p', { class: 'dq' }, 'Includes'), el('ul', { class: 'dcard-incl' }, d.merged.map(m => el('li', {}, el('b', {}, m.short + '. '), m.answer || m.question, el('span', { class: 'feeds' }, `Was ${m.id}, raised in video ${m.introducedIn}`))))) : null,
       (d.touchedBy || []).length ? el('ul', { class: 'log' }, d.touchedBy.map(t => el('li', {},
         el('span', {}, el('a', { href: page(t.n) }, `Video ${t.n}`)), el('span', { class: t.challenge ? 'fail' : null }, (t.challenge ? 'Challenge. ' : 'Revisited. ') + t.note)))) : null);
     if (d.what) box.insertBefore(el('p', {}, d.what), box.children[1]);
@@ -255,7 +256,8 @@ window.WBX.ready.then(() => {
 
   // Open a decision named in the URL hash.
   const openHash = () => {
-    const r = rows.find(r => r.d.id === location.hash.slice(1));
+    const want = location.hash.slice(1), id = (WB.aliases || {})[want] || want;
+    const r = rows.find(r => r.d.id === id);
     if (r) { applyFilter('all'); r.xr.hidden = false; r.tr.querySelector('.rowbtn').setAttribute('aria-expanded', 'true'); r.tr.scrollIntoView({ block: 'start' }); }
   };
   addEventListener('hashchange', openHash);
