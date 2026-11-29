@@ -236,6 +236,7 @@ const shell = n => `<!doctype html>
 <link rel="stylesheet" href="../workbook.css">
 </head>
 <body data-video="${n}">
+<nav class="tabs" aria-label="Workbook sections"><a href="../core.html" aria-current="page">Workbook</a><a href="../harness.html">Harness</a></nav>
 <main class="sheet" id="sheet"></main>
 <script src="../data.js"></script>
 <script src="../watch.js"></script>

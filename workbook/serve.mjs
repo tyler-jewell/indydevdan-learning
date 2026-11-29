@@ -2,7 +2,7 @@
 // sibling disler mirror) and saves Tyler's decision choices to workbook/data/choices.json.
 // Run through portless, from the workspaces root:
 //   cd /Users/mbp/workspaces && portless workbook /opt/homebrew/bin/bun indydevdan-learning/workbook/serve.mjs
-import { readFileSync, writeFileSync, existsSync, statSync, renameSync, mkdirSync, appendFileSync, watch } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, statSync, renameSync, mkdirSync, appendFileSync, watch, readdirSync } from 'node:fs';
 import { join, normalize, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,6 +11,7 @@ const ROOT = normalize(join(W, '..', '..'));
 const CHOICES = join(W, 'data', 'choices.json');
 const API = '/indydevdan-learning/workbook/api/choices';
 const CHAT = '/indydevdan-learning/workbook/api/chat/';
+const HARNESS = '/indydevdan-learning/workbook/api/harness';
 const EVENTS = '/indydevdan-learning/workbook/api/events';
 const PORT = Number(process.env.PORT || 4316);
 const BUN = process.execPath;
@@ -20,7 +21,7 @@ const clients = new Set();
 const enc = new TextEncoder();
 const send = (event, data) => { const msg = enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`); for (const c of clients) { try { c.enqueue(msg); } catch { clients.delete(c); } } };
 // Generated or local-only files never trigger a reload: the build writes them, and choices and chat are saved from the page.
-const QUIET = [/^data\.js$/, /^videos\/\d\d\.html$/, /^data\/(chat|runs|reviews)\//, /^data\/choices\.json/, /\.tmp$/, /(^|\/)\./];
+const QUIET = [/^data\.js$/, /^videos\/\d\d\.html$/, /^data\/(chat|runs|reviews|evals)\//, /^data\/choices\.json/, /\.tmp$/, /(^|\/)\./];
 let timer = null, building = false, again = false, needsBuild = false;
 async function rebuild() {
   if (building) { again = true; return; }
@@ -76,6 +77,18 @@ Bun.serve({
       writeFileSync(tmp, JSON.stringify(data, null, 1) + '\n');
       renameSync(tmp, CHOICES);
       return json({ saved: data.choices[id] || null });
+    }
+    if (url.pathname === HARNESS) {
+      // The harness tab's data: the component list plus the latest eval records. Nothing is hand-set.
+      const harness = JSON.parse(readFileSync(join(W, 'data', 'harness.json'), 'utf8'));
+      const models = existsSync(join(W, 'data', 'models.json')) ? JSON.parse(readFileSync(join(W, 'data', 'models.json'), 'utf8')).models : [];
+      const latest = {};
+      const dir = join(W, 'data', 'evals');
+      if (existsSync(dir)) for (const f of readdirSync(dir).filter(f => f.endsWith('.jsonl'))) {
+        const recs = readFileSync(join(dir, f), 'utf8').split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+        latest[f.slice(0, -6)] = { probe: recs.filter(r => r.kind === 'probe').at(-1) || null, lastVerify: recs.filter(r => r.kind === 'verify').at(-1) || null, runs: recs.length };
+      }
+      return json({ harness, models, latest });
     }
     if (url.pathname === EVENTS) {
       let ctl;

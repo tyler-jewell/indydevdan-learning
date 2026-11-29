@@ -448,3 +448,43 @@ ul.dcard-incl li { margin: 0 0 6px; }
 .chat-status { font: 400 13px var(--display); color: var(--ink-soft); }
 .build-banner { position: sticky; top: 0; z-index: 30; background: var(--red); color: var(--paper); font: 600 14px var(--display); padding: 10px 16px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .build-banner { color: var(--paper); } }
+
+/* ---------- Tabs ---------- */
+.tabs { display: flex; gap: 4px; max-width: 1120px; margin: 0 auto; padding: 14px 16px 0; font-family: var(--display); border-bottom: 1.5px solid var(--ink); }
+.tabs a { padding: 8px 14px; color: var(--ink-soft); text-decoration: none; border: 1.5px solid transparent; border-bottom: 0; }
+.tabs a[aria-current="page"] { color: var(--ink); background: var(--panel); border-color: var(--ink); font-weight: 600; }
+.tabs a:hover { color: var(--ink); }
+@media (min-width: 900px) { .tabs { padding-left: 32px; } }
+
+/* ---------- Harness tab ---------- */
+.hlist { display: grid; gap: 18px; max-width: 56em; }
+.hcard { background: var(--panel); border-left: 3px solid var(--ink-faint); padding: 16px 18px; scroll-margin-top: 24px; }
+.hcard-head { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 14px; align-items: start; }
+.hn { font: 750 30px/1 var(--display); color: var(--blue); }
+.hcard h3 { font: 600 19px/1.3 var(--display); margin: 0; }
+.hphase { margin: 2px 0 0; font: 400 13px var(--display); color: var(--ink-soft); }
+.hproves { margin: 10px 0; font-size: 16px; }
+.hfacts { margin: 0 0 10px; display: grid; gap: 6px; font-size: 15px; }
+.hfacts div { display: grid; grid-template-columns: minmax(0, 8em) 1fr; gap: 10px; }
+.hfacts dt { font: 600 13px/1.6 var(--display); color: var(--ink-soft); }
+.hfacts dd { margin: 0; }
+.hlast { margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); }
+.pill { font: 600 12px var(--display); padding: 3px 8px; border: 1.5px solid; white-space: nowrap; }
+.pill.ok { color: var(--blue); border-color: var(--blue); }
+.pill.blocked, .pill.fail { color: var(--red); border-color: var(--red); }
+.pill.none { color: var(--ink-soft); border-color: var(--ink-faint); border-style: dashed; }
+.hgraphic { margin: 8px 0 12px; background: var(--paper); border: 1px solid var(--grid-major); padding: 10px; }
+svg.stack { width: 100%; height: auto; display: block; font-family: var(--display); }
+.stack-name { font: 600 14px var(--display); fill: var(--ink); }
+.stack-cell rect { stroke-width: 1.5; }
+.stack-cell .cell-label { font: 600 13px var(--display); fill: var(--ink); }
+.stack-cell .cell-status { font: 600 11px var(--display); text-transform: uppercase; fill: var(--ink-soft); }
+.stack-cell .cell-detail { font: 400 11px var(--display); fill: var(--ink-soft); }
+.st-works rect { fill: var(--blue-wash); stroke: var(--blue); }
+.st-works .cell-status { fill: var(--blue); }
+.st-flaky rect { fill: var(--panel); stroke: #b07a12; stroke-dasharray: 5 3; }
+.st-broken rect { fill: color-mix(in srgb, var(--red) 14%, var(--paper)); stroke: var(--red); }
+.st-broken .cell-status { fill: var(--red); }
+.st-missing rect { fill: var(--paper); stroke: var(--ink-faint); stroke-dasharray: 4 3; }
+.st-unprobed rect { fill: none; stroke: var(--ink-faint); }
+ol.ladder li p { margin: 4px 0 0; }
