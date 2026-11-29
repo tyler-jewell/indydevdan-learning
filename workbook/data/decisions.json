@@ -41,7 +41,18 @@
    "mark": "use",
    "decidedBy": "tyler",
    "introducedIn": 0,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 11,
+     "note": "A Mac host would be reached through the tunnel, so this video is the reason the tunnel matters for devices as well as models.",
+     "challenge": false
+    },
+    {
+     "n": 14,
+     "note": "Pi skipped MCP and uses scripts or CLI for tools. The harness keeps MCP servers behind the tunnel, so the two differ here.",
+     "challenge": false
+    }
+   ],
    "proof": "A Worker calls a local model through the tunnel and gets an answer back.",
    "check": null,
    "built": null,
@@ -63,6 +74,11 @@
     {
      "n": 9,
      "note": "Model calls go through AI Gateway with an API key. The subscription token does not pass through the gateway.",
+     "challenge": false
+    },
+    {
+     "n": 14,
+     "note": "Pi takes any model provider. The harness routes through AI Gateway, which fits the same idea.",
      "challenge": false
     }
    ],
@@ -119,7 +135,13 @@
    "mark": "use",
    "decidedBy": "tyler",
    "introducedIn": 0,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 17,
+     "note": "Tyler writes the prompt by hand before any agent runs on it. The video agrees with the human-first order.",
+     "challenge": false
+    }
+   ],
    "proof": "Every video records a watched date before its implementation is built.",
    "check": null,
    "built": null,
@@ -180,6 +202,21 @@
      "n": 7,
      "note": "Big threads are agents that prompt agents, with code around them that fixes the steps.",
      "challenge": false
+    },
+    {
+     "n": 13,
+     "note": "The skill, subagent, and orchestrator split is a run shape of agents plus code, with a fixed workflow around the agent.",
+     "challenge": false
+    },
+    {
+     "n": 14,
+     "note": "Dispatcher, chain, and team roles are agents plus code. The chain is a pipeline of agents.",
+     "challenge": false
+    },
+    {
+     "n": 16,
+     "note": "The verifier is an agent step next to plain code steps in the run's workflow.",
+     "challenge": false
     }
    ],
    "proof": "One Workflow run has a code step and a model step, both in its run history.",
@@ -228,6 +265,26 @@
     {
      "n": 10,
      "note": "Dan's sandboxes limit what a bad command can touch. The harness keeps one sandbox per agent, and the tool list sits inside it.",
+     "challenge": false
+    },
+    {
+     "n": 11,
+     "note": "A run stops every process and session it opened, so the sandbox is clean for the next run. Part of the one-sandbox-per-agent rule.",
+     "challenge": false
+    },
+    {
+     "n": 12,
+     "note": "The skill edits files inside its own environment with destructive commands blocked. Tyler's runs keep that boundary per sandbox.",
+     "challenge": false
+    },
+    {
+     "n": 13,
+     "note": "Named sessions and isolated headless browsers mean each agent works in its own place. The sandbox is that place.",
+     "challenge": false
+    },
+    {
+     "n": 16,
+     "note": "The video calls its one-script bash limit fully blocked. The repo says the enforcement is prompt-only, so the harness needs a sandbox for real limits.",
      "challenge": false
     }
    ],
@@ -278,6 +335,16 @@
      "n": 10,
      "note": "Dan says the engineer owns the guard list. Tyler is the one who decides each run's tools.",
      "challenge": false
+    },
+    {
+     "n": 11,
+     "note": "Dan stays out of the device during a run and reads the proof afterward. Tyler stays near the loop through review.",
+     "challenge": false
+    },
+    {
+     "n": 16,
+     "note": "The verifier fires on its own, so Tyler is at the prompt and the review, not in each turn.",
+     "challenge": false
     }
    ],
    "proof": "A task goes from one message to a reviewable change with no human input in between.",
@@ -327,6 +394,21 @@
      "n": 10,
      "note": "Dan checks each guard by whether target/ survives the attack catalog. The harness should check its tool boundary the same way.",
      "challenge": false
+    },
+    {
+     "n": 11,
+     "note": "Dan treats a run as trusted only when it shows proof. That is the validate-in-loop rule in practice.",
+     "challenge": false
+    },
+    {
+     "n": 13,
+     "note": "UI stories with screenshots are how a run knows it worked. The check runs in the loop, not after it.",
+     "challenge": false
+    },
+    {
+     "n": 16,
+     "note": "The verifier is a second, independent check on each run's work. It adds to the run's own lint and tests.",
+     "challenge": false
     }
    ],
    "proof": "A run that breaks a test reports FAILED on its own.",
@@ -346,7 +428,13 @@
    "mark": "open",
    "decidedBy": "agent",
    "introducedIn": 1,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 16,
+     "note": "A failed check sends a corrective prompt back to the builder, with a cap of three tries before escalating to Tyler. The loop is the case; the number of rounds stays open under D-012.",
+     "challenge": false
+    }
+   ],
    "proof": null,
    "check": null,
    "built": null,
@@ -411,6 +499,11 @@
      "n": 4,
      "note": "The draft asks whether the harness's own interface is a prompt over agents. That is the entry-point question D-015 holds open; this video only adds an option.",
      "challenge": false
+    },
+    {
+     "n": 11,
+     "note": "Dan starts runs over HTTP from a small server. The harness picks its entry points later; this shows one that works.",
+     "challenge": false
     }
    ],
    "proof": null,
@@ -449,6 +542,26 @@
     {
      "n": 9,
      "note": "Dan runs his own harness on an API key. Owning the harness does not change the credential rule.",
+     "challenge": false
+    },
+    {
+     "n": 12,
+     "note": "The catalog is a file Tyler can read and change, and it lives in his own account, not in a vendor marketplace.",
+     "challenge": false
+    },
+    {
+     "n": 13,
+     "note": "Dan builds his own skills and agents and says not to outsource that learning. Same position as owning the harness.",
+     "challenge": false
+    },
+    {
+     "n": 14,
+     "note": "Pi is the clearest case of owning the loop: the harness is the thing you change.",
+     "challenge": false
+    },
+    {
+     "n": 15,
+     "note": "Dan builds his own harness from composable slices. Capture and the store are parts Tyler owns.",
      "challenge": false
     }
    ],
@@ -489,6 +602,16 @@
      "n": 10,
      "note": "Runs hold no production binding. This is how D-017's human review before production is enforced.",
      "challenge": false
+    },
+    {
+     "n": 12,
+     "note": "An agent may not push a changed skill straight to a shared source. It opens a change a person merges. Same no-change-without-review line as D-017.",
+     "challenge": false
+    },
+    {
+     "n": 13,
+     "note": "The agent stopped before the final purchase click, so a human still makes the last call.",
+     "challenge": false
     }
    ],
    "proof": null,
@@ -512,6 +635,16 @@
     {
      "n": 5,
      "note": "Whether validators run through Claude Code hooks or the harness's own loop depends on the harness base, which D-018 holds open.",
+     "challenge": false
+    },
+    {
+     "n": 14,
+     "note": "Does the harness start from Pi? Same question as D-018. Still open; video 14 makes the full case for Pi as the base.",
+     "challenge": false
+    },
+    {
+     "n": 16,
+     "note": "The verifier runs on Pi, and the harness base is still open.",
      "challenge": false
     }
    ],
@@ -550,7 +683,13 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 2,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 13,
+     "note": "Orchestration commands are the factory layer: many stories through one repeatable prompt.",
+     "challenge": false
+    }
+   ],
    "proof": "One prompt produces a planned, built, and validated change through the factory.",
    "check": null,
    "built": null,
@@ -568,7 +707,28 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 2,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 12,
+     "note": "A new capability is a new catalog row. The harness code does not change for each skill.",
+     "challenge": false
+    },
+    {
+     "n": 14,
+     "note": "Each capability is one extension file stacked on the loop. That is the extension model the harness wants.",
+     "challenge": false
+    },
+    {
+     "n": 15,
+     "note": "Capture is an extension loaded into the agent, so the agent's code does not change. Same add-don't-modify rule as D-021.",
+     "challenge": false
+    },
+    {
+     "n": 17,
+     "note": "The prompt is added as a file after the default. The core harness is not edited to change behavior.",
+     "challenge": false
+    }
+   ],
    "proof": "Swapping a model or adding a step is a new file; the core is untouched.",
    "check": null,
    "built": null,
@@ -590,6 +750,11 @@
     {
      "n": 3,
      "note": "Scheduled maintenance falls under this gate.",
+     "challenge": false
+    },
+    {
+     "n": 15,
+     "note": "Spend, make useful, capture value, then always on. Measurement sits before any scheduled run.",
      "challenge": false
     }
    ],
@@ -625,6 +790,26 @@
      "n": 10,
      "note": "D-023 says agents act through a CLI or API. This video removes the shell a CLI needs, so CLIs run only as named tools. Tyler decides whether D-023 is amended.",
      "challenge": true
+    },
+    {
+     "n": 11,
+     "note": "Steer and Drive give agents programmatic reach into a Mac GUI and terminals. The harness reaches systems through its own tools.",
+     "challenge": false
+    },
+    {
+     "n": 12,
+     "note": "Agents on other devices reach the same sources through the catalog. That is programmatic access to a system the agent does not own.",
+     "challenge": false
+    },
+    {
+     "n": 13,
+     "note": "CLI first, MCP as fallback. D-023 already says CLI or API. This only sharpens which one wins when a tool offers both; still open per tool.",
+     "challenge": false
+    },
+    {
+     "n": 14,
+     "note": "Tools can be registered inside a live run, which is one form of agentic access to the harness.",
+     "challenge": false
     }
    ],
    "proof": "Every action in a run is an API or CLI call, and a deny list blocks the destructive ones.",
@@ -649,6 +834,11 @@
      "n": 4,
      "note": "Cost per token falls, per the video. That is context for the bill KPI, which stays open.",
      "challenge": false
+    },
+    {
+     "n": 15,
+     "note": "The video reads a rising spend against output quality, not the bill alone. That supports keeping the question open until runs are measured.",
+     "challenge": false
     }
    ],
    "proof": null,
@@ -672,6 +862,16 @@
     {
      "n": 7,
      "note": "The video measures progress by tool-call count and says to scale compute to scale impact, which reads as token maxing.",
+     "challenge": false
+    },
+    {
+     "n": 15,
+     "note": "Spend tokens that are valuable, then capture the value. This agrees with refusing token maxing.",
+     "challenge": false
+    },
+    {
+     "n": 17,
+     "note": "The video cuts output tokens per answer. Fewer tokens for the same result is good. Spending more tokens for its own sake is still not a goal.",
      "challenge": false
     }
    ],
@@ -752,7 +952,18 @@
    "mark": "open",
    "decidedBy": "agent",
    "introducedIn": 3,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 13,
+     "note": "A workflow prompt that takes another prompt as its argument. It is a command shape and waits on the command runner.",
+     "challenge": false
+    },
+    {
+     "n": 17,
+     "note": "Short aliases that expand into standing instructions need a place to be typed. The command runner decides that.",
+     "challenge": false
+    }
+   ],
    "proof": null,
    "check": null,
    "built": null,
@@ -785,6 +996,16 @@
      "n": 10,
      "note": "Dan's rule for a reachable production asset is the same as the harness rule: no agent skips the guard on Tyler's machine.",
      "challenge": false
+    },
+    {
+     "n": 11,
+     "note": "Skipped permission checks are allowed only inside a disposable sandbox, never on Tyler's machine. D-030 already says exactly that.",
+     "challenge": false
+    },
+    {
+     "n": 14,
+     "note": "Pi runs in full-access mode by default. The harness refuses that default on Tyler's machine.",
+     "challenge": false
     }
    ],
    "proof": null,
@@ -808,6 +1029,11 @@
     {
      "n": 5,
      "note": "One purpose per agent is the same decision as video 4's custom agent per job.",
+     "challenge": false
+    },
+    {
+     "n": 17,
+     "note": "Each job's agent file carries a system prompt. This video adds that the harness's standing rules are one versioned file appended to every run. Same per-agent prompt decision, wider scope.",
      "challenge": false
     }
    ],
@@ -846,7 +1072,13 @@
    "mark": "open",
    "decidedBy": "agent",
    "introducedIn": 4,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 13,
+     "note": "An orchestrator starts one worker per story in parallel and gathers results. This is the delegation half of D-033. The checking half, and the runtime, stay open.",
+     "challenge": false
+    }
+   ],
    "proof": null,
    "check": null,
    "built": null,
@@ -882,7 +1114,13 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 6,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 16,
+     "note": "The verifier has read and search tools only, with no write or edit tools. D-035 already requires a validator with no write tools.",
+     "challenge": false
+    }
+   ],
    "proof": "A builder result that fails one acceptance check is rejected by the validator and the task stays open with the failure written to it.",
    "check": null,
    "built": null,
@@ -900,7 +1138,18 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 7,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 11,
+     "note": "Each run keeps one record of its own status, progress lines, and summary, in a Durable Object. Same one-record-per-run decision as D-036, with richer contents.",
+     "challenge": false
+    },
+    {
+     "n": 15,
+     "note": "Run events land in D1, keyed by run and sequence, so a run reads back in order. D-036 keeps one record per run; this stores that run as an ordered event stream. Not contradictory, but a stretch of D-036's wording.",
+     "challenge": false
+    }
+   ],
    "proof": "A finished run has one stored record with prompt, tool-call count, start, end, and verdict, and it appears in the run list.",
    "check": null,
    "built": null,
@@ -936,7 +1185,13 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 8,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 14,
+     "note": "Every tool call is checked against a rules file before it runs, and blocks are logged with a reason. Same decision as D-038, which covers agent commands; this extends it to all tool calls.",
+     "challenge": false
+    }
+   ],
    "proof": "A command matching a deny rule does not run, and the run log records it as blocked before execution.",
    "check": null,
    "built": null,
@@ -1080,8 +1335,290 @@
    "mark": "open",
    "decidedBy": "agent",
    "introducedIn": 10,
+   "touchedBy": [
+    {
+     "n": 14,
+     "note": "Pi runs four built-in tools plus one task tool. Whether each agent role gets a small tool list is still open, as D-046 is.",
+     "challenge": false
+    }
+   ],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-047",
+   "key": "proof-bundle-per-run",
+   "slot": null,
+   "area": "evidence",
+   "short": "Proof bundle per run",
+   "question": "How does a finished run show its work?",
+   "answer": "Each run stores its evidence, such as screenshots, logs, and a list of changed files, in R2 under its job id. The summary links to each file.",
+   "why": "Tyler checks the proof, not the agent's word. This is how a run earns trust without him reading every line.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 11,
+   "touchedBy": [
+    {
+     "n": 13,
+     "note": "Every browser step writes one screenshot to R2 under the run id. The same proof-per-run decision as video 11's C2, applied per step.",
+     "challenge": false
+    }
+   ],
+   "proof": "The finished job's R2 prefix holds at least one file for each changed item, and the job summary links to every one.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-048",
+   "key": "gui-control-on-host",
+   "slot": null,
+   "area": "hosts",
+   "short": "Desktop control on a host",
+   "question": "Does an agent drive a desktop GUI through the harness?",
+   "answer": "Not decided. Screen control needs a real Mac, so it would reach the harness through the tunnel to a local host (D-002).",
+   "why": "Worth building only if a task truly needs a screen. Terminal and API access come first.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 11,
    "touchedBy": [],
    "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-049",
+   "key": "pointer-catalog",
+   "slot": null,
+   "area": "catalog",
+   "short": "Catalog of pointers",
+   "question": "Does the harness keep a catalog of pointers to agent capabilities, not copies?",
+   "answer": "Yes. A catalog row names a capability and its source path. Nothing is copied into the catalog. A run fetches the source only when it asks for it.",
+   "why": "Agent runs on Workers and in sandboxes need the same capabilities. One catalog avoids copies that drift apart across devices and teammates.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 12,
+   "touchedBy": [],
+   "proof": "A catalog row for one SKILL.md resolves by name. A run that uses it gets the file from its source repo, and the row holds no file body.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-050",
+   "key": "markdown-only-runtime",
+   "slot": null,
+   "area": "runtime",
+   "short": "Prose-only catalog runtime",
+   "question": "Is the catalog's runtime only markdown that an agent reads, with no code?",
+   "answer": "Open. It is decided when the first run loop exists. Until then the catalog is data the harness reads, and the harness keeps its code path.",
+   "why": "Dan's library has no code and runs in any agent. Tyler's harness runs on Cloudflare Workers, so the catalog needs a clear owner before a prose-only layer is chosen.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 12,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-051",
+   "key": "private-source-token",
+   "slot": null,
+   "area": "secrets",
+   "short": "Private repo token as secret",
+   "question": "Do pulls from private repos use a token held as a Cloudflare secret, not stored in the catalog?",
+   "answer": "Yes. The catalog holds repo and path only. The token lives in the Worker's secret store.",
+   "why": "The library reads GITHUB_TOKEN or SSH keys on each device. On Cloudflare the same access needs one secret, kept out of the catalog and the repo.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 12,
+   "touchedBy": [],
+   "proof": "A run pulls a private-repo row with no token in the row, and the token is read from a Worker secret. Searching the catalog and repo for the token finds nothing.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-052",
+   "key": "browser-driver",
+   "slot": "browser-driver",
+   "area": "browser",
+   "short": "Headless Playwright CLI in a sandbox",
+   "question": "Which browser driver does a run use for web steps?",
+   "answer": "Headless Playwright CLI, run inside a Cloudflare Sandbox, one named session per story.",
+   "why": "Each run gets its own sandbox (D-009). A headless browser runs in parallel. Claude in Chrome shares one logged-in browser on a laptop and cannot run that way.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 13,
+   "touchedBy": [],
+   "proof": "A story run in a Cloudflare Sandbox opens a headless Playwright session, clicks through the story, and closes the session with no local browser.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-053",
+   "key": "stories-as-files",
+   "slot": null,
+   "area": "tests",
+   "short": "Stories are plain files, not test code",
+   "question": "Are UI stories plain files that anyone can add without writing code?",
+   "answer": "Yes. A story is a file with a name, a URL, and steps.",
+   "why": "Tyler can add a check by writing a file. The harness reads it the same way it reads any other run input.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 13,
+   "touchedBy": [],
+   "proof": "Adding a new story file and running the suite again runs that story with no code change.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-054",
+   "key": "teams-as-config",
+   "slot": null,
+   "area": "agents",
+   "short": "Teams as config files",
+   "question": "Are agent teams defined in a config file, not in code?",
+   "answer": "Yes. A team is a named list of agent roles in a config file. Adding a team does not change the orchestrator.",
+   "why": "Factories need a new team to be a file change, so a run can repeat with a different team.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 14,
+   "touchedBy": [],
+   "proof": "A new team entry in the config file is picked up by the next run with no code change, and the run dispatches its roles in the listed order.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-055",
+   "key": "spec-format-trials",
+   "slot": null,
+   "area": "planning",
+   "short": "Plan format per task",
+   "question": "Which plan format does a run use: markdown, HTML, or HTML with images?",
+   "answer": "Not decided. Measure each format on the same prompt first. The eval comes after the observability work.",
+   "why": "The format trade-off is a cost and speed question, and the harness has no data yet.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 15,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-056",
+   "key": "cost-per-call",
+   "slot": null,
+   "area": "observability",
+   "short": "Cost on every model call",
+   "question": "Does each model call, image calls included, record its cost?",
+   "answer": "Yes. Each call logs its tokens or units and cost, and the run total sums them.",
+   "why": "The video's tool missed image cost, so the harness must not repeat that gap.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 15,
+   "touchedBy": [],
+   "proof": "A run that calls a text model and an image model shows two cost lines, and the run total equals their sum.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-057",
+   "key": "atomic-claims",
+   "slot": null,
+   "area": "review",
+   "short": "Claims split into facts",
+   "question": "Does the verifier split each builder claim into facts it can prove or disprove?",
+   "answer": "Yes. A claim such as added a table becomes separate facts: the table exists, the columns match, the migration ran.",
+   "why": "A PASS that hides unchecked facts is worse than explicit FAILs. Atomic facts make the review honest.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 16,
+   "touchedBy": [],
+   "proof": "A claim with three facts produces three report lines, each with its own evidence, and one fact that is false shows as FAIL.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-058",
+   "key": "verifier-report-gaps",
+   "slot": null,
+   "area": "review",
+   "short": "Report what was not verified",
+   "question": "Does each verifier report list what it could not verify, and what it needs to verify it?",
+   "answer": "Yes. Each report has a section for unverified claims and the input that would close each gap.",
+   "why": "The gaps show where the harness is weak. Tyler turns them into the next check, not into a silent pass.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 16,
+   "touchedBy": [],
+   "proof": "A claim with no check available shows as UNSURE in the report, with the missing input named in that section.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-059",
+   "key": "hand-written-system-prompt",
+   "slot": null,
+   "area": "prompt",
+   "short": "Write the prompt by hand",
+   "question": "Does a person write the system prompt, or does the harness?",
+   "answer": "A person writes and commits it. The harness never edits it.",
+   "why": "The prompt applies to every run, so each rule should be typed and reviewed. This matches the human-first rule and the no-zero-touch refusal.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 17,
+   "touchedBy": [],
+   "proof": "Every change to the prompt file is a commit by Tyler, and no harness code path writes to the file.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-060",
+   "key": "system-prompt-mode",
+   "slot": "system-prompt-mode",
+   "area": "prompt",
+   "short": "Append, not replace",
+   "question": "Does the harness append its prompt to the agent default, or replace the default?",
+   "answer": "Append. The default stays, and the harness file is added after it.",
+   "why": "Replacing the default drops behavior the model needs. Appending keeps the base and adds Tyler's rules.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 17,
+   "touchedBy": [],
+   "proof": "The run passes the default prompt through unchanged and adds the harness file after it. An empty harness file gives stock output.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-061",
+   "key": "prompt-compare-loop",
+   "slot": null,
+   "area": "prompt",
+   "short": "Compare before and after",
+   "question": "Does each prompt change get a side-by-side run on the same task?",
+   "answer": "Yes. Each change runs the same task on the old and new prompt, and both results are kept.",
+   "why": "Without a comparison a prompt change is a guess. The comparison also shows the token cost of each version.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 17,
+   "touchedBy": [],
+   "proof": "A prompt change produces one run record that holds both outputs and both output token counts.",
    "check": null,
    "built": null,
    "tried": []
