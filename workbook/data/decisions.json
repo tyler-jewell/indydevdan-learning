@@ -42,6 +42,11 @@
      "n": 42,
      "note": "A run lives in a Workflow or Durable Object on Cloudflare, so it keeps going after the client leaves. The workflow part of D-001.",
      "challenge": false
+    },
+    {
+     "n": 47,
+     "note": "Dan keeps run state in SQLite on each device. Tyler's version keeps it in Durable Objects on Cloudflare, which is the same idea on the platform.",
+     "challenge": false
     }
    ],
    "proof": "A deployed Worker answers a health request and starts a Workflow run you can see in the dashboard.",
@@ -90,6 +95,21 @@
     {
      "n": 36,
      "note": "Host for IP-tagged calls: an open-weight model through the tunnel, or a trusted model cloud. Open, and settled with the local runtime question (31 C3).",
+     "challenge": false
+    },
+    {
+     "n": 46,
+     "note": "Decision models run on a hosted API or behind the tunnel on a local host. Host is still open.",
+     "challenge": false
+    },
+    {
+     "n": 48,
+     "note": "The clients reach the agent over an API, which is the same shape as the tunnel to local hosts.",
+     "challenge": false
+    },
+    {
+     "n": 50,
+     "note": "MCP servers are one tool form. If the harness uses them, the tunnel is how they are reached.",
      "challenge": false
     }
    ],
@@ -159,6 +179,11 @@
     {
      "n": 40,
      "note": "Dan's runs call models through a key-provisioned router. The harness calls through AI Gateway, so the same per-run key idea applies there.",
+     "challenge": false
+    },
+    {
+     "n": 46,
+     "note": "The decision call goes through AI Gateway in development, as C1 proposes.",
      "challenge": false
     }
    ],
@@ -362,6 +387,21 @@
      "n": 43,
      "note": "The coordinator and reviewers are agents; routing, retries, and cost checks are code. A single tool that runs the whole pipeline is refused, so the workflow stays in code.",
      "challenge": false
+    },
+    {
+     "n": 44,
+     "note": "Each factory is agents plus code. The meta factory's job runs are a repeatable workflow with agent steps and plain steps.",
+     "challenge": false
+    },
+    {
+     "n": 46,
+     "note": "Dan's 'think in ands': code for numbers, decision models for bounded judgments, agents for open work.",
+     "challenge": false
+    },
+    {
+     "n": 48,
+     "note": "The sweep is fixed steps in code, with agent judgment only at the render step.",
+     "challenge": false
     }
    ],
    "proof": "One Workflow run has a code step and a model step, both in its run history.",
@@ -480,6 +520,31 @@
     {
      "n": 40,
      "note": "Dan puts a whole run, with several agents, in one sandbox. D-009 says one sandbox per agent. Decide whether the unit is the agent or the run.",
+     "challenge": false
+    },
+    {
+     "n": 45,
+     "note": "The video puts each agent in its own sandbox with its own compute, which the decision already says.",
+     "challenge": false
+    },
+    {
+     "n": 46,
+     "note": "The gate runs in the agent's own sandbox, and the agent acts freely only inside it.",
+     "challenge": false
+    },
+    {
+     "n": 47,
+     "note": "Dan runs each device as its own sandbox for agents.",
+     "challenge": false
+    },
+    {
+     "n": 48,
+     "note": "A proactive agent runs inside its own sandbox, here a machine that stays on.",
+     "challenge": false
+    },
+    {
+     "n": 49,
+     "note": "Per-agent sandboxes may make the single-writer question moot. This is the link to candidate C5.",
      "challenge": false
     }
    ],
@@ -625,6 +690,31 @@
      "n": 43,
      "note": "Dan credits the factory with approving most clean merges. Tyler still keeps the approval edge, and the factory only blocks on critical findings.",
      "challenge": false
+    },
+    {
+     "n": 44,
+     "note": "The human is at the two ends: the request to build a factory, and the approval of the change.",
+     "challenge": false
+    },
+    {
+     "n": 45,
+     "note": "The near-loop stance matches Tyler at the two ends. The video's out-loop end state is not taken.",
+     "challenge": false
+    },
+    {
+     "n": 47,
+     "note": "A deploy approval pauses the run and resumes on Tyler's decision. Tyler is at the review, not in the middle.",
+     "challenge": false
+    },
+    {
+     "n": 48,
+     "note": "The video puts the person near the loop, not in it.",
+     "challenge": false
+    },
+    {
+     "n": 49,
+     "note": "Dan's out-loop factories fit the two-ends rule. Tyler stays at the prompt and the review.",
+     "challenge": false
     }
    ],
    "proof": "A task goes from one message to a reviewable change with no human input in between.",
@@ -743,6 +833,21 @@
     {
      "n": 40,
      "note": "Dan puts deterministic gate checks around each agent phase, which is the validate-before-review pattern.",
+     "challenge": false
+    },
+    {
+     "n": 45,
+     "note": "Runs check their own work before review, as the video's detect-to-verify flow does.",
+     "challenge": false
+    },
+    {
+     "n": 49,
+     "note": "The architect runs final validation before the work is shown. This is the same idea as runs checking their own work.",
+     "challenge": false
+    },
+    {
+     "n": 50,
+     "note": "Closed loops with self-review are the same idea as lint and tests inside each run. This video adds review as the step after the checks.",
      "challenge": false
     }
    ],
@@ -899,6 +1004,21 @@
      "n": 37,
      "note": "A ticket as intake is one way a run starts. Whether a ticket can start a run with no rewrite is part of the entry-point question, which stays open.",
      "challenge": false
+    },
+    {
+     "n": 45,
+     "note": "Cron, webhook, or log-event starts are another way a run is started. Still open; the video defers triggers.",
+     "challenge": false
+    },
+    {
+     "n": 47,
+     "note": "One Worker endpoint serving web, terminal, and curl is an answer to the entry-point question, which is open. The video says use.",
+     "challenge": true
+    },
+    {
+     "n": 48,
+     "note": "Browser, terminal, and CLI are clients of one API.",
+     "challenge": false
     }
    ],
    "proof": null,
@@ -1028,6 +1148,21 @@
      "n": 43,
      "note": "Cloudflare owns its harness by building on OpenCode with an SDK, which is the owned-harness pattern Tyler wants.",
      "challenge": false
+    },
+    {
+     "n": 44,
+     "note": "The meta factory is the owned part of the harness. Templates and logs are Tyler's own data.",
+     "challenge": false
+    },
+    {
+     "n": 47,
+     "note": "Dan's main argument is that the agent and harness must be owned.",
+     "challenge": false
+    },
+    {
+     "n": 49,
+     "note": "Dan argues for owning the harness so that model changes do not break it. This supports the owned-harness decision.",
+     "challenge": false
     }
    ],
    "proof": "Changing the model or adding a step needs no change outside Tyler's own repos.",
@@ -1122,6 +1257,31 @@
      "n": 43,
      "note": "Dan calls zero-touch the North Star and says no one has reached it. The factory still needs a human to approve, so the refusal stands.",
      "challenge": false
+    },
+    {
+     "n": 44,
+     "note": "A template change waits for Tyler's accept before it applies, so no change reaches the template or new factories without review.",
+     "challenge": false
+    },
+    {
+     "n": 45,
+     "note": "The video names zero-touch engineering as the phase three target. A change still reaches production only after a human review.",
+     "challenge": false
+    },
+    {
+     "n": 46,
+     "note": "A gate can block a change. It does not approve one with no review (C3).",
+     "challenge": false
+    },
+    {
+     "n": 47,
+     "note": "The deploy approval is the gate that keeps this rule true.",
+     "challenge": false
+    },
+    {
+     "n": 50,
+     "note": "The video's end goal is agents that ship to production with no review. The harness refuses that, so this is a challenge to the goal.",
+     "challenge": false
     }
    ],
    "proof": null,
@@ -1185,6 +1345,21 @@
     {
      "n": 39,
      "note": "The factory runs Pi as its only coding agent in v1. Video 14 is still the case for Pi as a harness base.",
+     "challenge": false
+    },
+    {
+     "n": 47,
+     "note": "Dan's run model is built into Pi Durable. The harness base is still open, so this video does not settle it.",
+     "challenge": false
+    },
+    {
+     "n": 48,
+     "note": "The video runs on Pi. The base decision stays open until video 14.",
+     "challenge": false
+    },
+    {
+     "n": 49,
+     "note": "The fusion-harness is a Pi extension. The video does not decide the harness base, so D-018 stays open.",
      "challenge": false
     }
    ],
@@ -1284,6 +1459,11 @@
      "n": 43,
      "note": "The whole video is about one factory that builds review for 5,000 repos, not a review feature in each repo.",
      "challenge": false
+    },
+    {
+     "n": 44,
+     "note": "Pillar of the video: the meta factory builds the factories, so the work goes into the system.",
+     "challenge": false
     }
    ],
    "proof": "One prompt produces a planned, built, and validated change through the factory.",
@@ -1378,6 +1558,21 @@
      "n": 43,
      "note": "Reviewers are plugins with lifecycle hooks, so a new reviewer is a new file and the core is not edited.",
      "challenge": false
+    },
+    {
+     "n": 44,
+     "note": "Backporting adds a feature to the template as a new part. The template is not rewritten for each factory.",
+     "challenge": false
+    },
+    {
+     "n": 49,
+     "note": "Dan's flexible-system point. A new model or pattern is added as a new step, and the core is left alone.",
+     "challenge": false
+    },
+    {
+     "n": 50,
+     "note": "Each layer is added, checked, and only then the next. This is how the harness grows, so it is the add-don't-modify rule.",
+     "challenge": false
     }
    ],
    "proof": "Swapping a model or adding a step is a new file; the core is untouched.",
@@ -1441,6 +1636,26 @@
     {
      "n": 43,
      "note": "The factory runs on a CI trigger or a slash command, not always on. Dan puts always-on in a lower tier.",
+     "challenge": false
+    },
+    {
+     "n": 44,
+     "note": "The lead agent runs a cron job to catch up on work. Owner agents should wait until their runs are worth their cost.",
+     "challenge": false
+    },
+    {
+     "n": 45,
+     "note": "The always-on example runs for over a week. The harness allows always-on only after runs show their worth.",
+     "challenge": false
+    },
+    {
+     "n": 47,
+     "note": "Dan says proactive agents should only start once they are shown to be worth their cost.",
+     "challenge": false
+    },
+    {
+     "n": 48,
+     "note": "The video runs the sweep every minute only after it has been useful, which matches the rule.",
      "challenge": false
     }
    ],
@@ -1536,6 +1751,26 @@
      "n": 42,
      "note": "Full agent access parity: every UI control has an agent tool.",
      "challenge": false
+    },
+    {
+     "n": 44,
+     "note": "Agentic access parity: anything the UI does, the agent can do through its tools.",
+     "challenge": false
+    },
+    {
+     "n": 46,
+     "note": "A decision model may block or flag, but a destructive action waits for a person. Destructive actions stay locked.",
+     "challenge": false
+    },
+    {
+     "n": 48,
+     "note": "The agent acts only through its own narrow tools, which are APIs.",
+     "challenge": false
+    },
+    {
+     "n": 50,
+     "note": "A script behind a CLI, MCP server, or skill is the tool-form choice. Registry says access goes through a CLI or API; the tool form is still open.",
+     "challenge": false
     }
    ],
    "proof": "Every action in a run is an API or CLI call, and a deny list blocks the destructive ones.",
@@ -1614,6 +1849,11 @@
     {
      "n": 43,
      "note": "Cloudflare measures cost per review and per agent and tier. That is the data the open API bill question would need.",
+     "challenge": false
+    },
+    {
+     "n": 49,
+     "note": "Dan judges models by agent hours per token cost. This gives a measure for the open API-bill question, but does not answer it.",
      "challenge": false
     }
    ],
@@ -1728,6 +1968,26 @@
     {
      "n": 42,
      "note": "Thinking set to max and a per-minute cron both spend tokens. Dan does not name spend as a goal, but the demo does not weigh it.",
+     "challenge": false
+    },
+    {
+     "n": 45,
+     "note": "Counting busy agents as success leans toward token maxing. Same refusal.",
+     "challenge": false
+    },
+    {
+     "n": 46,
+     "note": "Dan frames the cheap call as a way to save context tokens, not as a token goal.",
+     "challenge": false
+    },
+    {
+     "n": 48,
+     "note": "The video tracks cost and says cheap models carry the gate. Spend is measured, not maximized.",
+     "challenge": false
+    },
+    {
+     "n": 49,
+     "note": "Fan-out multiplies cost. The harness must report value per result, which is consistent with refusing token maxing.",
      "challenge": false
     }
    ],
@@ -1888,6 +2148,16 @@
      "n": 40,
      "note": "The inside orchestrator runs with permission checks skipped, but only inside the sandbox. That is the case D-030 allows.",
      "challenge": false
+    },
+    {
+     "n": 44,
+     "note": "Dan runs one factory on the host, not in a sandbox, and says most should be sandboxed. The harness keeps agents off the host outside a sandbox.",
+     "challenge": false
+    },
+    {
+     "n": 47,
+     "note": "Dan's damage-control check blocks destructive commands inside the agent's own sandbox. It does not skip permissions on the host.",
+     "challenge": false
     }
    ],
    "proof": null,
@@ -1994,6 +2264,11 @@
     {
      "n": 30,
      "note": "A routing-only lead is the lead-role question D-033 leaves open. The no-edit part is D-074's write scope.",
+     "challenge": false
+    },
+    {
+     "n": 44,
+     "note": "One lead agent fronting every factory is the lead-over-workers question. Still open; depends on D-015.",
      "challenge": false
     }
    ],
@@ -2121,6 +2396,11 @@
      "n": 40,
      "note": "One prompt starts one isolated run per named config so results can be compared. The draft's use maps onto the open fusion question: cost and result per run is the measurement D-037 waits for.",
      "challenge": true
+    },
+    {
+     "n": 49,
+     "note": "An architect step merges every model's plan into one checked task list. This is the merge half of the fusion question, which is open.",
+     "challenge": true
     }
    ],
    "proof": null,
@@ -2169,7 +2449,13 @@
    "mark": "open",
    "decidedBy": "agent",
    "introducedIn": 8,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 46,
+     "note": "This video has a decision model judge each bash and write call before it runs. Registry leaves a model-judged guard open, so this is a real decision for Tyler.",
+     "challenge": true
+    }
+   ],
    "proof": null,
    "check": null,
    "built": null,
@@ -2311,6 +2597,11 @@
      "n": 14,
      "note": "Pi runs four built-in tools plus one task tool. Whether each agent role gets a small tool list is still open, as D-046 is.",
      "challenge": false
+    },
+    {
+     "n": 50,
+     "note": "Each step declares its tools and gets only those. Registry leaves a tool list per agent role open, so Tyler should see it.",
+     "challenge": true
     }
    ],
    "proof": null,
@@ -2668,7 +2959,13 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 18,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 44,
+     "note": "Each template and factory change appends one row with its reason and diff, and rows are never edited. Same append-only rule as plan metadata.",
+     "challenge": false
+    }
+   ],
    "proof": "After two build runs, the plan's run list has two entries, and the first entry is byte-identical to what the first run wrote.",
    "check": null,
    "built": null,
@@ -2750,6 +3047,11 @@
      "n": 24,
      "note": "A per-role expertise file is the same idea as D-067's per-area record. Dan's claim is unmeasured, so the video keeps it open until a run with the file beats one without it. D-067 stands for codebase areas.",
      "challenge": false
+    },
+    {
+     "n": 50,
+     "note": "The agentic layer, memory and commands, lives as files in each repo. This is the per-area record question. Same decision; storage in the repo is consistent with it.",
+     "challenge": false
     }
    ],
    "proof": "A question run on one area reads that area's stored record first, and its answer names the record it used.",
@@ -2787,7 +3089,13 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 20,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 50,
+     "note": "A review writes a file in the repo that the fix step reads. Registry says each step passes only its returned summary, so this is a real tension.",
+     "challenge": true
+    }
+   ],
    "proof": "On a three-step run the next step receives only the prior step's summary, and the top-level transcript omits that step's tool calls.",
    "check": null,
    "built": null,
@@ -2929,6 +3237,11 @@
      "n": 35,
      "note": "A classifier picks each step's model. Still open; judge it once slots and run records exist, as this video says.",
      "challenge": false
+    },
+    {
+     "n": 48,
+     "note": "A cheap judge runs first on every item and only survivors reach the larger model. Same topic as a classifier choosing the tier, but the video uses it as a filter. Open decision.",
+     "challenge": true
     }
    ],
    "proof": null,
@@ -2952,6 +3265,11 @@
     {
      "n": 26,
      "note": "Refuses any-to-any direct messages, which D-076 leaves open. Messages go through the run's workflow. Recorded as input to D-076, not a decision on peer messages.",
+     "challenge": false
+    },
+    {
+     "n": 44,
+     "note": "Factory-to-factory messaging is the peer-message question at factory level. Still open.",
      "challenge": false
     }
    ],
@@ -3144,6 +3462,11 @@
      "n": 29,
      "note": "Video 29 answers this with use: one write lease per repo. Same question as video 27's file claims: can two agents write the same repo at once? Video 29 answers with a Durable Object write lease per repo. 27:C4 is open in the registry, so Tyler must decide whether this is use.",
      "challenge": true
+    },
+    {
+     "n": 49,
+     "note": "One writer per working tree is the claim-files question for parallel agents. Still open.",
+     "challenge": false
     }
    ],
    "proof": null,
@@ -3271,7 +3594,13 @@
    "mark": "open",
    "decidedBy": "agent",
    "introducedIn": 30,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 49,
+     "note": "Models debating in rounds is the debate question. Still open; the video defers it until models disagree usefully.",
+     "challenge": false
+    }
+   ],
    "proof": null,
    "check": null,
    "built": null,
@@ -3519,6 +3848,179 @@
    "introducedIn": 43,
    "touchedBy": [],
    "proof": "Each reviewer's input is a file path to its own slice, and its token count is below the count for the whole diff.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-104",
+   "key": "factory-template-backport",
+   "slot": null,
+   "area": "factory",
+   "short": "Templates take backported features",
+   "question": "Do new factories start from one template that running factories feed back into?",
+   "answer": "Yes. A feature that proves itself in a running factory is backported into the template, and new factories start from the template.",
+   "why": "Tyler should not rebuild the same harness per factory. Each new factory starts ahead of the last.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 44,
+   "touchedBy": [],
+   "proof": "A feature added to a running factory is backported to the template, and a factory created afterward has it with no manual step.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-105",
+   "key": "durable-run-state",
+   "slot": null,
+   "area": "runs",
+   "short": "Runs outlive the laptop",
+   "question": "Does a run keep its state and resume when the laptop closes or the process restarts?",
+   "answer": "Yes. A run's state lives on Cloudflare, in a Workflow or Durable Object, so it survives restarts and needs no open terminal.",
+   "why": "The harness runs on Cloudflare, and Tyler's machine is not always on. A near-loop run only helps if it survives the machine going to sleep.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 45,
+   "touchedBy": [
+    {
+     "n": 47,
+     "note": "Durable run state: each step is committed to the run's own storage before it streams, same decision as video 45.",
+     "challenge": false
+    },
+    {
+     "n": 48,
+     "note": "Sweep resumes from its last finished step. Same durable run state decision as video 45.",
+     "challenge": false
+    }
+   ],
+   "proof": "Start a run, close the browser and laptop, reopen the workbook: the run shows its status and its last completed step.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-106",
+   "key": "ui-mock-match-loop",
+   "slot": null,
+   "area": "ui",
+   "short": "Mock-match loop for UI",
+   "question": "Does the harness run a loop that rebuilds a UI until it matches a mock?",
+   "answer": "Open. It may be useful later, but it needs a visual compare step and a similarity threshold before it is built.",
+   "why": "The loop is a real pattern, but the compare method and the stop rule are not decided.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 45,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-107",
+   "key": "decision-model-calls",
+   "slot": null,
+   "area": "harness",
+   "short": "Decision model calls",
+   "question": "Does the harness call a small decision model for yes or no, pick, and score questions?",
+   "answer": "Yes. Judgments go to a decision model that returns typed answers with probabilities. Code owns the thresholds.",
+   "why": "The harness is agents plus code. A cheap typed call keeps gates and routing off the large model.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 46,
+   "touchedBy": [],
+   "proof": "A workflow step sends a state and one yes or no question through AI Gateway, branches on a probability against a threshold set in code, and logs the probability.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-108",
+   "key": "injection-screen-signal",
+   "slot": null,
+   "area": "safety",
+   "short": "Screen tool results for injection",
+   "question": "Are tool results screened for injected instructions before the model reads them?",
+   "answer": "Not decided. A screen gives a flag and a banner. Dan calls it one signal, not the only control.",
+   "why": "The harness must not treat a screen as its only defense. Decide after the gate runs.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 46,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-109",
+   "key": "run-once-side-effects",
+   "slot": null,
+   "area": "safety",
+   "short": "Mark side effects that run once",
+   "question": "Are side effects marked so a retry cannot repeat them?",
+   "answer": "Yes. A step that may have partly run comes back as interrupted. The run decides what to do next and does not repeat it.",
+   "why": "A retried deploy or a repeated write can do harm twice. Tyler's harness must treat those steps differently from safe reads.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 47,
+   "touchedBy": [],
+   "proof": "Interrupt a deploy step with a restart. The run reports it as interrupted and does not call the deploy again on resume.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-110",
+   "key": "feedback-moves-ranking",
+   "slot": null,
+   "area": "feedback",
+   "short": "Votes change the next ranking",
+   "question": "Does a user's vote change how later runs rank items?",
+   "answer": "Yes. A thumbs up or down moves the topic and source weights that the next run reads.",
+   "why": "This is the human near the loop. Tyler's taste is the signal, and the system has to keep it.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 48,
+   "touchedBy": [],
+   "proof": "Downvote a card from a source. The stored weight for that source drops, and the next sweep ranks that source lower.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-111",
+   "key": "multi-axis-scoring",
+   "slot": null,
+   "area": "scoring",
+   "short": "Score items on several axes",
+   "question": "Does the harness score an item on several axes instead of one label?",
+   "answer": "Not decided. The video scores hype, facts, and signal separately because real items mix them.",
+   "why": "A single label hides mixed items. Whether the harness needs several axes depends on how Tyler reads the first real sweeps.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 48,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-112",
+   "key": "model-alias-hiding",
+   "slot": null,
+   "area": "models",
+   "short": "Hide model names from peers",
+   "question": "Does each model see only a slot alias, never another model's real name?",
+   "answer": "Yes. Slot aliases are used in every prompt and peer message, and real model ids stay in the harness config.",
+   "why": "Dan reports that models act strangely when they learn another model's name. The harness keeps the names out of peer prompts.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 49,
+   "touchedBy": [],
+   "proof": "A test confirms that no slot's prompt or peer text contains another slot's real model id.",
    "check": null,
    "built": null,
    "tried": []
