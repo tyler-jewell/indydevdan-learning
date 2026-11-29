@@ -1,0 +1,7 @@
+# Local only: chat is private (this repo is public), runs and reviews belong to this Mac.
+workbook/data/chat/
+workbook/data/runs/
+workbook/data/reviews/
+.claude/settings.local.json
+.playwright-mcp/
+*.tmp

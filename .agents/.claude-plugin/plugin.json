@@ -1,0 +1,6 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "tyler-harness",
+  "version": "0.1.0",
+  "description": "Tyler's agentic harness: the one place its skills, agents, MCP servers, LSP servers, and rules live. Harnesses read it through their own config."
+}

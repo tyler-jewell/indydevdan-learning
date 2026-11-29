@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "tyler-local",
+  "owner": {
+    "name": "Tyler"
+  },
+  "plugins": [
+    {
+      "name": "tyler-harness",
+      "source": "./",
+      "description": "The harness layout in .agents/."
+    }
+  ],
+  "description": "Tyler's local harness marketplace: the harness layout in .agents/."
+}

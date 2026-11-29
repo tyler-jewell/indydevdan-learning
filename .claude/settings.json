@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "tyler-local": {
+      "source": {
+        "source": "directory",
+        "path": "./.agents"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "tyler-harness@tyler-local": true
+  }
+}
