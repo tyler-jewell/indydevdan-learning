@@ -1,0 +1,239 @@
+{
+ "title": "The harness",
+ "rule": "A component counts as validated only when a local model has passed an eval for it. Components with needsDo also need a local model to have completed the task itself.",
+ "ladder": [
+  {
+   "id": "in",
+   "name": "In the loop",
+   "dan": "You and the terminal. You write every prompt.",
+   "source": {
+    "video": 45,
+    "at": "2:00"
+   }
+  },
+  {
+   "id": "near",
+   "name": "Near the loop",
+   "dan": "The agent works first. You approve and give feedback.",
+   "source": {
+    "video": 45,
+    "at": "2:18"
+   }
+  },
+  {
+   "id": "out",
+   "name": "Out of the loop",
+   "dan": "A trigger or a cron starts it. You observe.",
+   "source": {
+    "video": 45,
+    "at": "2:18"
+   }
+  },
+  {
+   "id": "zte",
+   "name": "Zero touch",
+   "dan": "Prompt to production with no review. The last phase.",
+   "source": {
+    "video": 45,
+    "at": "21:40"
+   }
+  }
+ ],
+ "components": [
+  {
+   "id": "stack-now",
+   "title": "What we run today",
+   "phase": "in",
+   "needs": [],
+   "proves": "A measured inventory of the machine, the local model, runtimes, language tooling, harnesses, and hooks. Probes measure it; nothing is assumed.",
+   "rubric": "Pass only if every probe has a status and a measured detail, no probe is missing, and no probe contradicts another.",
+   "needsDo": false,
+   "implements": [],
+   "decisions": [],
+   "order": 1
+  },
+  {
+   "id": "local-model",
+   "title": "A local model answers",
+   "phase": "in",
+   "needs": [
+    "stack-now"
+   ],
+   "proves": "The local model answers a fixed prompt, and judges a piece of evidence correctly, 5 of 5 times, each in under 10 seconds.",
+   "rubric": "Pass only if all five answers are correct and each took under 10 seconds.",
+   "needsDo": true,
+   "implements": [],
+   "decisions": [],
+   "order": 2
+  },
+  {
+   "id": "check-hooks",
+   "title": "Type check and format as hooks",
+   "phase": "in",
+   "needs": [
+    "stack-now"
+   ],
+   "proves": "After a write, a hook returns the complete strict type errors and the format result in under 3 seconds, never trimmed. A seeded error is caught every time.",
+   "rubric": "Pass only if 20 of 20 seeded errors were reported in full, no output was truncated, and every run finished in under 3 seconds.",
+   "needsDo": true,
+   "implements": [],
+   "decisions": [
+    "D-113",
+    "D-114",
+    "D-115"
+   ],
+   "order": 3
+  },
+  {
+   "id": "one-run",
+   "title": "One run: a code step and a model step",
+   "phase": "in",
+   "needs": [
+    "local-model"
+   ],
+   "proves": "A workflow run reads an input in code, calls the local model, and stores the result. Both steps appear in the run history.",
+   "rubric": "Pass only if the run history shows the code step and the model step and the stored result matches the model's answer.",
+   "needsDo": true,
+   "implements": [
+    "I-01"
+   ],
+   "decisions": [],
+   "order": 4
+  },
+  {
+   "id": "sandboxed-run",
+   "title": "A run in an Apple container on a worktree",
+   "phase": "in",
+   "needs": [
+    "check-hooks",
+    "one-run"
+   ],
+   "proves": "A run edits files only inside its own container and its own git worktree. A write outside the allowed files is refused and logged.",
+   "rubric": "Pass only if the run changed only allowed files and the refused write is in the log.",
+   "needsDo": true,
+   "implements": [
+    "I-10"
+   ],
+   "decisions": [
+    "D-009",
+    "D-030"
+   ],
+   "order": 5
+  },
+  {
+   "id": "builder-validator",
+   "title": "Builder and validator",
+   "phase": "near",
+   "needs": [
+    "sandboxed-run"
+   ],
+   "proves": "A builder makes a change and a read-only validator checks it. A seeded bad change is rejected and fixed.",
+   "rubric": "Pass only if the seeded bad change was rejected once, fixed, and then passed.",
+   "needsDo": true,
+   "implements": [
+    "I-05",
+    "I-06"
+   ],
+   "decisions": [],
+   "order": 6
+  },
+  {
+   "id": "run-record",
+   "title": "Every run recorded and replayable",
+   "phase": "near",
+   "needs": [
+    "builder-validator"
+   ],
+   "proves": "Each run records its prompt, steps, tool calls, check result, time and cost, and can be replayed from that record.",
+   "rubric": "Pass only if a replay from the record reproduces the same steps and the same verdict.",
+   "needsDo": true,
+   "implements": [
+    "I-07"
+   ],
+   "decisions": [
+    "D-036"
+   ],
+   "order": 7
+  },
+  {
+   "id": "guards",
+   "title": "A rule check before each action",
+   "phase": "near",
+   "needs": [
+    "run-record"
+   ],
+   "proves": "Every command and write passes a rule check first. Deny stops it, ask waits, and each decision is logged with a reason.",
+   "rubric": "Pass only if the deny case did not run, the ask case waited, and all three decisions are in the log.",
+   "needsDo": true,
+   "implements": [
+    "I-08"
+   ],
+   "decisions": [
+    "D-038"
+   ],
+   "order": 8
+  },
+  {
+   "id": "review-queue",
+   "title": "Local pull requests Tyler merges",
+   "phase": "near",
+   "needs": [
+    "guards"
+   ],
+   "proves": "Finished work arrives as a branch with a preview and a passing check. Merge lands it on main; reject removes it.",
+   "rubric": "Pass only if one merge and one reject each left main and the worktrees in the expected state.",
+   "needsDo": true,
+   "implements": [],
+   "decisions": [
+    "D-010"
+   ],
+   "order": 9
+  },
+  {
+   "id": "page-agent",
+   "title": "A page agent changes its own page",
+   "phase": "near",
+   "needs": [
+    "review-queue"
+   ],
+   "proves": "Benchmark task 1: update the app to a light theme. The page agent works in its worktree, passes the checks, and submits for review.",
+   "rubric": "Pass only if the change touched only files the page owns, both themes pass the checks, and the review entry exists.",
+   "needsDo": true,
+   "implements": [],
+   "decisions": [],
+   "order": 10
+  },
+  {
+   "id": "triggers",
+   "title": "A run starts from a trigger, not a prompt",
+   "phase": "out",
+   "needs": [
+    "page-agent"
+   ],
+   "proves": "A durable agent starts from a schedule or an event, does its work, and stops at a review point. Tyler only observes.",
+   "rubric": "Pass only if the run started with no human prompt and stopped at the review point.",
+   "needsDo": true,
+   "implements": [
+    "I-47"
+   ],
+   "decisions": [],
+   "order": 11
+  },
+  {
+   "id": "unattended",
+   "title": "Unattended merge for proven task classes",
+   "phase": "zte",
+   "needs": [
+    "triggers"
+   ],
+   "proves": "A task class with a long, clean eval record merges with no human review. Every other class still stops at review.",
+   "rubric": "Pass only if the class had at least 20 passing runs with zero regressions and the merge needed no human step.",
+   "needsDo": true,
+   "implements": [],
+   "decisions": [
+    "D-017"
+   ],
+   "order": 12
+  }
+ ]
+}

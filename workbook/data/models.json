@@ -1,0 +1,26 @@
+{
+ "models": [
+  {
+   "id": "granite-4.0-h-micro-Q4_K_M",
+   "host": "this Mac",
+   "url": "http://127.0.0.1:8080/v1",
+   "local": true,
+   "roles": [
+    "verify",
+    "do"
+   ],
+   "note": "llama.cpp router run by launchd (com.dpi.llama-server). Loads one model at a time and sleeps after 10 idle minutes."
+  },
+  {
+   "id": "studio",
+   "host": "the studio machine",
+   "url": null,
+   "local": true,
+   "roles": [
+    "verify",
+    "do"
+   ],
+   "note": "Tyler's best local model, reached through the tunnel (D-002). The address is not set yet."
+  }
+ ]
+}

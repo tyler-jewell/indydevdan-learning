@@ -5,3 +5,4 @@ workbook/data/reviews/
 .claude/settings.local.json
 .playwright-mcp/
 *.tmp
+workbook/data/evals/
