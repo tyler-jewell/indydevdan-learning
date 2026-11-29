@@ -54,7 +54,7 @@ for (const d of decisions) {
     else slots[d.slot] = d.id;
   }
   if (d.principle != null && !PIDS.has(d.principle)) err(w, `principle ${d.principle} is not one of P1 to P10`);
-  if (d.principle == null) warn(w, 'not yet placed under a core principle');
+  if (d.principle == null) err(w, 'not placed under a core principle: every decision rolls up to exactly one');
   if (d.difficulty != null && !['hard', 'medium', 'easy'].includes(d.difficulty)) err(w, 'difficulty must be hard, medium, or easy');
   if (d.relation != null && !['settles', 'moots', 'refines'].includes(d.relation)) err(w, 'relation must be settles, moots, or refines');
   for (const t of d.touchedBy || []) {
