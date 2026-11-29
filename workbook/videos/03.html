@@ -3,146 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Video 3: Install and maintain</title>
+<title>Video 3: One Prompt Every AGENTIC Codebase Should Have (For Engineering Teams)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,750&family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../workbook.css">
 </head>
-<body>
+<body data-video="3">
 <main class="sheet" id="sheet"></main>
-<script type="application/json" id="video-data">
-{
-  "n": 3,
-  "id": "3_mwKbYvbUg",
-  "title": "One Prompt Every AGENTIC Codebase Should Have (For Engineering Teams)",
-  "url": "https://www.youtube.com/watch?v=3_mwKbYvbUg",
-  "published": "2026-01-26",
-  "length": "23 min",
-  "section": "Basics",
-  "prev": {
-    "n": 2,
-    "href": "02.html"
-  },
-  "next": {
-    "n": 4,
-    "href": null
-  },
-  "watchedByTyler": null,
-  "readByAgent": "2026-11-28",
-  "name": "Install and maintain",
-  "concept": [
-    "A codebase should install and maintain itself with one command. The script is the source of truth and does the work. An agent prompt runs after it, reads the log, checks the result, and reports what worked and what failed.",
-    "There are three modes on the same script: deterministic for CI, agentic for a supervised run with a report, and interactive, where the agent asks a few questions first. When a failure keeps recurring, its fix is written back into the prompt as a problem and a solution.",
-    "He calls the result a living document that executes. A README describes setup. This runs it and says whether it worked."
-  ],
-  "frames": [
-    {
-      "t": "1:50",
-      "file": "frames/000108.876.jpg",
-      "alt": "A justfile shown as the launchpad",
-      "caption": "The justfile as a launchpad: every command you, your team, and your agents run."
-    },
-    {
-      "t": "3:00",
-      "file": "frames/000178.161.jpg",
-      "alt": "settings.json with Setup hooks for init and maintenance",
-      "caption": "The Setup hook runs the script before the session starts."
-    },
-    {
-      "t": "8:30",
-      "file": "frames/000494.891.jpg",
-      "alt": "The install.md prompt",
-      "caption": "The install prompt: prime, branch on interactive mode, read the log, report."
-    }
-  ],
-  "code": [
-    {
-      "path": "/Users/mbp/workspaces/disler/install-and-maintain/.claude/hooks/setup_init.py",
-      "note": "The deterministic part. Installs, sets up the database, and appends everything to a log."
-    },
-    {
-      "path": "/Users/mbp/workspaces/disler/install-and-maintain/.claude/commands/install.md",
-      "note": "The agentic part. Six steps, ending in a status of SUCCESS or FAILED with what worked, what failed, and next steps."
-    },
-    {
-      "path": "/Users/mbp/workspaces/disler/install-and-maintain/justfile",
-      "note": "The launchpad. Note that every agent recipe passes --dangerously-skip-permissions on the host."
-    }
-  ],
-  "items": [
-    {
-      "item": "Script first, then an agent that reads the log and reports",
-      "at": "6:52",
-      "mark": "use",
-      "feeds": "install-and-maintain",
-      "why": "The same shape as a blueprint from video 1, at the scale of one repo. A report is something Tyler can check."
-    },
-    {
-      "item": "Interactive install with questions",
-      "at": "9:05",
-      "mark": "open",
-      "why": "Useful for onboarding a person. Tyler is the only person, so this waits."
-    },
-    {
-      "item": "Problem and solution list inside the prompt",
-      "at": "16:44",
-      "mark": "use",
-      "feeds": "install-and-maintain",
-      "why": "Each failure fixed once becomes a step the agent knows next time."
-    },
-    {
-      "item": "Maintenance on a schedule",
-      "at": "15:06",
-      "mark": "use",
-      "feeds": "install-and-maintain",
-      "why": "Dependency updates and cleanup, run on a schedule and reported. It falls under the always-on gate from video 2."
-    },
-    {
-      "item": "Claude Code Setup hook (--init, --maintenance)",
-      "at": "2:34",
-      "mark": "open",
-      "why": "Tied to one client. The harness may not run Claude Code, so the pattern is kept and the hook is not decided."
-    },
-    {
-      "item": "just as the command runner",
-      "at": "1:36",
-      "mark": "open",
-      "why": "Small and clear. It competes with package scripts and Wrangler, which the Cloudflare side needs anyway."
-    },
-    {
-      "item": "Agents with permissions skipped on the host machine",
-      "at": "1:36",
-      "mark": "refuse",
-      "feeds": "no-skip-on-host",
-      "why": "Every agent recipe in the justfile skips permissions on the host. Here, that is allowed only inside a sandbox."
-    },
-    {
-      "item": "Raising trust in agents is the theme for 2026",
-      "at": "17:32",
-      "mark": "use",
-      "why": "It's the same reason the workbook exists."
-    }
-  ],
-  "repos": [
-    {
-      "name": "install-and-maintain",
-      "href": "https://github.com/disler/install-and-maintain",
-      "local": "/Users/mbp/workspaces/disler/install-and-maintain",
-      "mark": "use",
-      "why": "The pattern, not the code. The harness writes its own install script and report prompt for its own stack."
-    },
-    {
-      "name": "casey/just",
-      "href": "https://github.com/casey/just",
-      "local": null,
-      "mark": "open",
-      "why": "See the item above."
-    }
-  ],
-  "try": null
-}
-</script>
+<script src="../data.js"></script>
+<script src="../common.js"></script>
 <script src="../video.js"></script>
 </body>
 </html>
