@@ -1,6 +1,6 @@
 # IndyDevDan learning
 
-The goal of this repo is Tyler's. He is a full-stack developer and an agentic-system developer. He watches IndyDevDan to learn the system, then slowly builds his own. The result stays tightly coupled to IndyDevDan's principles and is tailored to Tyler: a personal agentic system he uses to build and maintain Flag Seeker, his production app, and to work on other ideas. It leans hard on local models.
+Tyler watches IndyDevDan, human first. An agent helps after that. This repo is where he documents that learning and develops his own system: software that builds software.
 
 This README is the watch order. [AGENTS.md](AGENTS.md) is how an agent studies the matching code and refreshes the video metadata. Dan's repos are not copied here.
 
@@ -8,22 +8,44 @@ The order is a curriculum. The Published column is when Dan uploaded the video. 
 
 The private YouTube playlist **Self-hosted next 10** on Tyler's account holds these 50 videos in this same order. The videos themselves are public on [IndyDevDan](https://www.youtube.com/@indydevdan) (channel `UC_x36zCEGilGpB1m-V4gmjg`).
 
+## Objective
+
+1. Document IndyDevDan and learn him. Tyler watches the video. An agent then helps develop the system from what he watched.
+2. Decide what Tyler's harness will be and what it will use, and what it will not. Each video page indexes the transcript items and the repos. A thing can be real, indexed, and known, and still be something the harness will not do.
+3. Give every video a page in the workbook. The workbook is the frontend Tyler flips through while he learns. A page shows frames for the high-level concept. Once that concept is implemented, the page is where he tries it. The pages change as the harness changes. He uses them to track the learning and to grow confidence in the system.
+
+## Harness
+
+Decided:
+
+- Cloudflare carries almost all of the infra, the workflows, and the model serving.
+- A tunnel reaches the hosts that serve local LLMs, MCPs, and decision models.
+- Cloudflare AI Gateway models are welcome, especially on the free tier, and especially during development.
+
+Everything else stays open until a video page marks it. The mark is one of: the harness will use this, the harness will not use this, or not yet decided.
+
+## Workbook
+
+One page per video. The page shows frames from the mirror cache for the high-level concepts, and it holds the repos and transcript items with the harness mark above. When a concept is implemented, the page is where Tyler tries it. He moves back and forth across the pages.
+
+Pages are added when he asks, as he watches. Frames and transcripts stay in the mirror. A page points at them.
+
 ## Where this stands
 
 Done:
 
 - The mirror index at `/Users/mbp/workspaces/disler` has 76 IndyDevDan videos: his uploads over 4 minutes in the indexed window, plus older videos cited from the checkout READMEs.
 - The last 50 uploads over 15 minutes are the path below, from 2025-12-15 through 2026-11-23. 50 of those 50 have storyboard frames cached beside the mirror. The cache is a JPEG when the picture changes, not a downloaded video.
-- 26 of the 50 have a local checkout. Other GitHub repos named in a description are linked in the Code column and marked "not cloned".
+- 27 of the 50 have a local checkout. Other GitHub repos named in a description are linked in the Code column and marked "not cloned".
 - 38 of his public repos are cloned under `/Users/mbp/workspaces/disler`, each tracking `origin/main`. That directory is not a git repo. Nothing gets committed there.
 - The private playlist contains each of the 50 once, sorted by hand to match this page.
 
 Next:
 
 - Tyler watches from the top. Basics, then a footing, then the model slots, then software factories with the human near the loop.
-- When a video has code, an agent reads that checkout and keeps the principle that should survive in Tyler's system.
-- Those principles become small skills in `.agents/skills` in this repo. A skill lands here after the video has been watched and the code has been read, and only when it helps Flag Seeker, another idea of Tyler's, or a local model.
-- The earlier catalog at the bottom stays reference material. It is not the next thing to watch.
+- A workbook page is added for a video when Tyler asks. The page holds the concept, the frames, and the harness mark.
+- Skills wait. The harness adds one when it is mature enough, and it adds it in this repo.
+- The earlier catalog stays reference. Whether any of it joins the path waits until these 50 are done.
 
 ## Basics
 
@@ -90,7 +112,7 @@ The stance first, then the smallest factory, then scale, then living beside the 
 |---|---|---|---|---|
 | 37 | [FORGET Loop Engineering. Agentic Engineering is about THIS](https://www.youtube.com/watch?v=VQy50fuxI34) | 2026-07-13 | 34 min | — |
 | 38 | [Agentic Engineering Operating Level: WHERE to FOCUS your AGENTS?](https://www.youtube.com/watch?v=rPWCYB62wvI) | 2026-08-31 | 37 min | — |
-| 39 | [My Super Simple Software Factory (For Agentic Engineers)](https://www.youtube.com/watch?v=haUfb1ievTE) | 2026-08-03 | 30 min | [disler/super-simple-software-factory](https://github.com/disler/super-simple-software-factory) (not cloned) |
+| 39 | [My Super Simple Software Factory (For Agentic Engineers)](https://www.youtube.com/watch?v=haUfb1ievTE) | 2026-08-03 | 30 min | [inkwell-agent-sandboxes-and-software-factory](https://github.com/disler/inkwell-agent-sandboxes-and-software-factory) (`.claude/skills/sssf`), [super-simple-software-factory](https://github.com/disler/super-simple-software-factory) (not cloned) |
 | 40 | [Engineers… Your Software Factory NEEDS Agent Sandboxes to SCALE (exe.dev)](https://www.youtube.com/watch?v=SEI_qIW4o2c) | 2026-08-10 | 37 min | [inkwell-agent-sandboxes-and-software-factory](https://github.com/disler/inkwell-agent-sandboxes-and-software-factory) |
 | 41 | [ZERO to RUNNING Software Factory In 16 Minutes (LIQUID Software)](https://www.youtube.com/watch?v=GRlcm3wmOqs) | 2026-11-09 | 17 min | — |
 | 42 | [Tiny Software Factories: Agentic Engineering DONE WRONG](https://www.youtube.com/watch?v=1v7ldJiyH-Y) | 2026-11-02 | 19 min | — |
@@ -105,7 +127,7 @@ The stance first, then the smallest factory, then scale, then living beside the 
 
 ## Earlier catalog
 
-These 26 videos are in the mirror index and are not on the current path. Newest first. Frames are not cached for them. Several are model-of-the-week videos from before this curriculum.
+These 26 videos are in the mirror index and are not on the current path. Newest first. Frames are not cached for them. Several are model-of-the-week videos from before this curriculum. Whether any of them join the path waits until the 50 above are done.
 
 | | Video | Published | Length | Code |
 |---|---|---|---|---|
@@ -140,11 +162,8 @@ These 26 videos are in the mirror index and are not on the current path. Newest 
 
 His public code is [`github.com/disler`](https://github.com/disler). On Tyler's Mac the read-only mirrors are `/Users/mbp/workspaces/disler/<repo>`.
 
-Two checkouts are easy to mix up:
+`super-simple-software-factory` is not cloned. Read the factory in the inkwell checkout at `.claude/skills/sssf`. The standalone repo remains [`disler/super-simple-software-factory`](https://github.com/disler/super-simple-software-factory).
 
-- `/Users/mbp/workspaces/disler/durable-pi` is his public repo.
-- `/Users/mbp/workspaces/durable-pi` is Tyler's fork. It is far ahead of his `main` and has local edits. Do not reset it onto the mirror.
+`claude-code-damage-control` is not cloned. It stays uncloned until Tyler has watched that video and asks for the checkout.
 
-`super-simple-software-factory` is not cloned. The factory skill tree is vendored inside [`inkwell-agent-sandboxes-and-software-factory`](https://github.com/disler/inkwell-agent-sandboxes-and-software-factory). The standalone repo remains [`disler/super-simple-software-factory`](https://github.com/disler/super-simple-software-factory).
-
-Flag Seeker, the production app this system has to serve, is [`Flag-Seeker/flagseeker`](https://github.com/Flag-Seeker/flagseeker), checked out at `/Users/mbp/workspaces/flagseeker`.
+`durable-pi` in the mirror is Dan's public repo, for the video that names it. Tyler's fork is archived. Do not clone it and do not look for a second checkout.

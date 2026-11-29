@@ -1,14 +1,32 @@
 # Agents
 
-The goal of this repo is Tyler's. He is a full-stack developer and an agentic-system developer. He watches IndyDevDan to learn the system, then slowly builds his own. The result stays tightly coupled to IndyDevDan's principles and is tailored to Tyler: a personal agentic system he uses to build and maintain Flag Seeker, his production app, and to work on other ideas. It leans hard on local models.
+Tyler watches IndyDevDan, human first. An agent helps after that. This repo is where he documents that learning and develops his own system: software that builds software.
 
-Read [README.md](README.md) before you fetch anything. The README is the curriculum. This file is how you work.
+Read [README.md](README.md) before you fetch anything. The README is the curriculum and the objective. This file is how you work.
 
 ## What this repo is
 
-This repo holds the learning index and, as they are earned, the skills in `.agents/skills`. It does not vendor IndyDevDan's source and it does not store video files.
+Three jobs, all in this repo:
 
-His code stays in the mirrors. His videos stay on YouTube. A skill in this repo is Tyler's extraction of a principle, written so an agent can apply it to Flag Seeker or to another idea of his, preferably with a local model.
+1. Document IndyDevDan and learn him. Tyler watches the video. Then an agent helps develop the system from what he watched.
+2. Decide what Tyler's harness will be and what it will use, and what it will not. Index the transcript items and the repos on that video's workbook page. A thing can be real and indexed, and still be something the harness will not do.
+3. Keep a workbook page for every video. The page shows frames for the high-level concepts. Once a concept is implemented, the page is where Tyler tries it. He flips back and forth. The workbook is the frontend he uses to track the learning and to grow confidence in the system. Pages are added when he asks. The workbook changes as the harness changes.
+
+Decided for the harness:
+
+- Cloudflare carries almost all of the infra, the workflows, and the model serving.
+- A tunnel reaches the hosts that serve local LLMs, MCPs, and decision models.
+- Cloudflare AI Gateway models are welcome, especially on the free tier, and especially during development.
+
+Any other tool, model, or pattern from a video stays unmarked until that video's page says the harness will use it, will not use it, or has not decided.
+
+His code stays in the mirrors. His videos stay on YouTube. This repo does not vendor his source and does not store video files. Frames and transcripts stay in the mirror. A workbook page points at them. The index on a page names the item. It does not paste the transcript.
+
+Edits for this learning stay in this repo.
+
+## Commits
+
+Commit often. Each commit covers one or two files. When this repo has checks, run them, then commit. Push the commit to `main`, and keep `main` even with what is committed.
 
 ## Finding his repos
 
@@ -28,12 +46,7 @@ Match a video to code in this order:
 
 The disler root is not a git repository. Each child checkout tracks `origin/main`. Pull inside the child to update it. Do not commit, branch, or push there.
 
-Do not confuse the two durable-pi trees:
-
-- `/Users/mbp/workspaces/disler/durable-pi` is his public repo.
-- `/Users/mbp/workspaces/durable-pi` is Tyler's fork, hundreds of commits ahead, with local edits. Leave it alone unless the task is explicitly about that fork.
-
-Flag Seeker is `/Users/mbp/workspaces/flagseeker` (`github.com/Flag-Seeker/flagseeker`). That is the production app. Study Dan's code to serve it. Do not copy a pattern across until you can say which Flag Seeker path it changes.
+`durable-pi` under the mirror is Dan's public repo, for the video that names it. Tyler's fork is archived. Do not clone it and do not look for a second checkout.
 
 Repos with no indexed video, still useful as code: `agentic-coding-tool-eval`, `aider-mcp-server`, `quick-data-mcp`.
 
@@ -43,15 +56,15 @@ Stay read-only in the mirror.
 
 Read the README, then the skill or agent entrypoint the video is about, then the smallest example that runs. Prefer his `SKILL.md`, prompts, hooks, and sandbox setup over a model comparison.
 
-Write down, for this repo, only what transfers:
+When Tyler asks for that video's workbook page, write:
 
-- the principle, in a few sentences
+- the concept, in a few sentences
 - the file in his repo that shows it
-- what Tyler would change for Flag Seeker, for another idea, or for a local model
+- the repos and transcript items, each marked will use, will not use, or not yet decided
 
 Keep model-of-the-week rankings and tokenomics as a note on which slot a model occupies. The "Know the slots" chapter in the README is that note. The architecture is the basics, the footing, and the factories.
 
-Do not open a pull request on `disler` unless Tyler asks. Do not paste his skill trees into `.agents/skills`. A skill here is a new, short contract for Tyler's system.
+Do not open a pull request on `disler` unless Tyler asks. Do not paste his skill trees into this repo.
 
 ## YouTube metadata and frames
 
@@ -112,30 +125,25 @@ An id that starts with `-` is a normal argument. Pass it as its own argv element
 
 After a refresh, update facts in this repo's README (a new repo link, a corrected date) without reshuffling the learning order. Tyler owns the order. The mirror README stays the date-ordered catalog. Do not copy transcripts or JPEGs into this repo.
 
-There is no YouTube skill in `.agents/skills` yet. Until one exists, the command above is the contract. The first skill to add is a thin wrapper around this extractor: cache metadata, cache frames, search, and refuse a full video download.
+The commands above are the contract. A skill that wraps the extractor waits until the harness is mature enough to add it. The harness adds it, in this repo. Do not add that skill before then.
 
-## Skills in this repo
+## Skills
 
-Each skill is a directory:
+Do not add a skill yet. `.agents/skills` stays empty until the harness is mature enough to add one itself, in this repo.
+
+When a skill lands, it is a directory:
 
 ```
 .agents/skills/<skill-name>/SKILL.md
 ```
 
-`SKILL.md` starts with `name` and `description`. The description says when to use it. The body is the steps an agent can run.
-
-A skill earns that directory only when all three are true:
-
-1. Tyler has watched the source video, or has asked you to prepare the skill from a video he named.
-2. You have read the matching checkout, when one exists.
-3. The skill helps him build or maintain Flag Seeker, pursue another idea, or run the work on a local model.
-
-Keep the skill specific. Name the IndyDevDan repo and video it came from. Say what was changed so it fits his system. Local models are the default compute. A hosted model is a slot you justify, not the starting point.
+`SKILL.md` starts with `name` and `description`. The description says when to use it. The body is the steps an agent can run. Name the IndyDevDan repo and video it came from. Say what was changed so it fits the harness.
 
 ## Leave alone
 
 - Commits, branches, and pushes inside `/Users/mbp/workspaces/disler`.
-- Resetting `/Users/mbp/workspaces/durable-pi` onto his public repo.
+- Tyler's archived `durable-pi` fork. Do not clone it.
 - Downloading video files. Frames and metadata are the cache.
 - Making the private playlist public, or adding his unrelated channel uploads to it.
-- Secrets, tokens, `.env` files, and Flag Seeker credentials. They do not belong in this repo.
+- Secrets, tokens, and `.env` files.
+- Edits outside this repo, unless Tyler asks.
