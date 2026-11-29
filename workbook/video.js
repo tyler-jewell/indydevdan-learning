@@ -1,16 +1,17 @@
 // Renders one video page from window.WORKBOOK. The video number is on <body data-video>.
 // Frames are read from the mirror cache; nothing is copied into this repo.
 (() => {
-  render();
+  window.WBX.ready.then(render);
 
   function render() {
-    const { WB, pad, D, V, C, phaseOf, AGENT_STEPS, OUR_STEPS, implsFor, el, MARK, verdict, note, stepDots } = window.WBX;
+    const { decisionControl, consequences, watchedPct, WB, pad, D, V, C, phaseOf, AGENT_STEPS, OUR_STEPS, implsFor, el, MARK, verdict, note, stepDots } = window.WBX;
     const n = Number(document.body.dataset.video);
     const c = C[n], v = V(n), ph = phaseOf(n);
     const MIRROR = '../../../disler/media/youtube/cache/';
     const page = m => `${pad(m)}.html`;
     const secs = t => String(t).split(':').reduce((a, x) => a * 60 + Number(x), 0);
-    const at = t => el('a', { href: `${c.url}&t=${secs(t)}s`, target: '_blank', rel: 'noopener', 'aria-label': `Open the video at ${t}` }, t);
+    let watcher = null;
+    const at = t => { const a = el('a', { href: `${c.url}&t=${secs(t)}s`, target: '_blank', rel: 'noopener', 'aria-label': `Play the video at ${t}` }, t); a.addEventListener('click', e => { if (watcher && watcher.seek(secs(t))) e.preventDefault(); }); return a; };
     const dlink = id => el('a', { href: `../core.html#${id}` }, id);
     const sheet = document.getElementById('sheet');
     document.title = `Video ${n}: ${v?.name || c.title}`;
@@ -22,7 +23,7 @@
     sheet.append(pager);
 
     const tb = el('dl', { class: 'title-block' });
-    [['Sheet', `Video ${n}`], ['Phase', ph.name], ['Published', c.published], ['Watched by Tyler', v?.watchedByTyler || 'Not yet'], ['Read by agent', v?.readByAgent || 'Not yet']]
+    [['Sheet', `Video ${n}`], ['Phase', ph.name], ['Published', c.published], ['Watched by Tyler', v?.watchedByTyler || (watchedPct(n) ? `${watchedPct(n)}% here` : 'Not yet')], ['Read by agent', v?.readByAgent || 'Not yet']]
       .forEach(([k, val]) => tb.append(el('div', {}, el('dt', {}, k), el('dd', {}, val))));
     sheet.append(tb);
 
@@ -32,10 +33,17 @@
       v ? el('div', { class: 'concept' }, (v.concept || []).map(p => el('p', {}, p))) : el('p', { class: 'lede' }, 'Not read yet. No decisions or implementation for this video so far.'),
       v && !v.watchedByTyler && v.readByAgent ? el('p', { class: 'lede provenance' }, 'An agent read this video from its transcript and frames. Every decision on this page is a proposal until Tyler watches it and confirms it.') : null));
 
+    // Watch inline
+    sheet.append(note('Watch', 'Plays here and tracks how much you have watched, in this browser.'));
+    const watchSec = el('section', { class: 'block', 'aria-labelledby': 'h-watch' }, el('h2', { id: 'h-watch' }, 'Watch'));
+    sheet.append(watchSec);
+    const watchDd = tb.querySelectorAll('dd')[3];
+    if (window.WBWatch) watcher = window.WBWatch.mount(watchSec, { id: c.id, duration: c.duration_s, onProgress: p => { if (!v?.watchedByTyler && watchDd) watchDd.textContent = p ? `${p}% here` : 'Not yet'; } });
+
     // Progress for this video
-    const steps = (list, who) => el('ol', { class: 'vsteps ' + who }, list.map(st => el('li', { class: st.test(v) ? 'on' : null }, st.name)));
+    const steps = (list, who) => el('ol', { class: 'vsteps ' + who }, list.map(st => el('li', { class: st.test(v, n) ? 'on' : null }, st.name)));
     sheet.append(note('Progress', 'The first three are agent prep. The last four are Tyler and the system.'));
-    sheet.append(el('section', { class: 'block', 'aria-label': 'Progress for this video' }, stepDots(v), steps(AGENT_STEPS, 'agent'), steps(OUR_STEPS, 'ours')));
+    sheet.append(el('section', { class: 'block', 'aria-label': 'Progress for this video' }, stepDots(v, n), steps(AGENT_STEPS, 'agent'), steps(OUR_STEPS, 'ours')));
     if (!v) { sheet.append(pager.cloneNode(true)); return; }
 
     // Decisions
@@ -43,14 +51,21 @@
     const touch = (v.decisions?.touches || []).map(id => D[id]);
     sheet.append(note('Decisions', `${intro.length} decided here, ${touch.length} revisited. A decision is made once, in the first video that raises it.`));
     const sec = el('section', { class: 'block', 'aria-labelledby': 'h-dec' }, el('h2', { id: 'h-dec' }, 'Decisions to make'));
-    if (intro.length) sec.append(el('table', { class: 'index' },
-      el('thead', {}, el('tr', {}, ['Id', 'Question', 'Proposed answer', 'Mark'].map(h => el('th', { scope: 'col' }, h)))),
-      el('tbody', {}, intro.map(d => el('tr', {},
-        el('td', { class: 'at' }, dlink(d.id)),
-        el('td', { class: 'item' }, d.question, d.slot ? el('span', { class: 'feeds' }, `Choice: ${d.slot}`) : null),
-        el('td', { class: 'why' }, d.answer, el('span', { class: 'feeds' }, d.decidedBy === 'agent' ? 'Proposed by an agent' : 'Confirmed by Tyler')),
-        el('td', {}, verdict(d.mark)))))));
-    else sec.append(el('p', {}, 'Nothing new is decided here. Everything this video raises was decided earlier.'));
+    const card = d => {
+      const markSpan = el('span', { class: 'dcard-mark' }, verdict(d.mark), d.decidedBy === 'agent' ? el('span', { class: 'feeds' }, 'Proposed by an agent') : el('span', { class: 'feeds' }, 'Your choice'));
+      const cons = consequences(d);
+      return el('article', { class: 'dcard', id: d.id },
+        el('header', { class: 'dcard-head' }, el('a', { class: 'did', href: `../core.html#${d.id}` }, d.id), el('h3', {}, d.question), markSpan),
+        el('p', { class: 'dcard-what' }, d.what || d.why),
+        el('dl', { class: 'dcard-facts' },
+          el('div', {}, el('dt', {}, 'Agent proposed'), el('dd', {}, `${MARK[d.proposal?.mark || d.mark]}. ${d.proposal?.answer || d.answer}`)),
+          el('div', {}, el('dt', {}, 'Why'), el('dd', {}, d.why)),
+          d.slot ? el('div', {}, el('dt', {}, 'Either-or choice'), el('dd', {}, `${d.slot}: only one decision in this choice can be Will use.`)) : null,
+          cons.map(([k, val]) => el('div', {}, el('dt', {}, k), el('dd', {}, val)))),
+        decisionControl(d, dd => { markSpan.replaceChildren(verdict(dd.mark), el('span', { class: 'feeds' }, dd.decidedBy === 'agent' ? 'Proposed by an agent' : 'Your choice')); }));
+    };
+    if (intro.length) sec.append(el('div', { class: 'dcards' }, intro.map(card)));
+    if (!intro.length) sec.append(el('p', {}, 'Nothing new is decided here. Everything this video raises was decided earlier.'));
     if (touch.length) {
       sec.append(el('h3', { class: 'sub' }, 'Revisited from earlier videos'));
       sec.append(el('ul', { class: 'code-refs' }, touch.map(d => {
@@ -75,6 +90,16 @@
         el('div', {}, el('dt', {}, 'Builds on'), el('dd', {}, (im.dependsOn || []).length ? im.dependsOn.map((id, i) => [i ? ', ' : '', el('a', { href: page(Number(id.slice(2))) }, id)]) : 'Nothing. This is the start.')),
         el('div', {}, el('dt', {}, 'Implements'), el('dd', {}, im.implements.map((id, i) => [i ? ', ' : '', dlink(id)]))),
         el('div', {}, el('dt', {}, 'Status'), el('dd', {}, im.status[0].toUpperCase() + im.status.slice(1))))));
+
+    sheet.append(note('Demo', im.status === 'specified' ? 'Simulated from the spec. Once built, this plays a recorded run.' : 'Plays a recorded run of the implementation.'));
+    const demo = el('section', { class: 'block', 'aria-labelledby': 'h-demo' }, el('h2', { id: 'h-demo' }, 'Demo'));
+    if (im.flow && window.WBFlow) {
+      window.WBFlow.render(demo, im.flow, { status: im.status === 'specified' ? 'Simulated from the spec' : 'Recorded run', decisionLink: dlink });
+    } else {
+      demo.append(el('div', { class: 'try-empty' }, el('p', {}, 'No demo flow yet for this implementation.')));
+    }
+    demo.append(el('p', { class: 'prow-help', style: 'margin-top:12px' }, im.status === 'specified' ? `Nothing to try for real yet. ${im.id} is specified, not built. ` : '', 'Track progress on ', el('a', { href: '../core.html' }, 'the core'), '.'));
+    sheet.append(demo);
 
     // Frames
     sheet.append(note('Frames', 'From the mirror cache. Each time opens the video there.'));
@@ -120,16 +145,6 @@
             el('td', {}, r.mark ? verdict(r.mark) : '—'),
             el('td', { class: 'why' }, r.why)))))));
     }
-
-    sheet.append(note('Demo', im.status === 'specified' ? 'Simulated from the spec. Once built, this plays a recorded run.' : 'Plays a recorded run of the implementation.'));
-    const demo = el('section', { class: 'block', 'aria-labelledby': 'h-demo' }, el('h2', { id: 'h-demo' }, 'Demo'));
-    if (im.flow && window.WBFlow) {
-      window.WBFlow.render(demo, im.flow, { status: im.status === 'specified' ? 'Simulated from the spec' : 'Recorded run', decisionLink: dlink });
-    } else {
-      demo.append(el('div', { class: 'try-empty' }, el('p', {}, 'No demo flow yet for this implementation.')));
-    }
-    demo.append(el('p', { class: 'prow-help', style: 'margin-top:12px' }, im.status === 'specified' ? `Nothing to try for real yet. ${im.id} is specified, not built. ` : '', 'Track progress on ', el('a', { href: '../core.html' }, 'the core'), '.'));
-    sheet.append(demo);
 
     sheet.append(pager.cloneNode(true));
   }
