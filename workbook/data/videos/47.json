@@ -1,0 +1,271 @@
+{
+ "n": 47,
+ "name": "Durable proactive agents",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "A durable agent keeps its work alive when the process, the client, or the machine goes away. Dan's Pi Durable release writes each step of a run to storage before anything is shown. Reopen the storage and the agent knows where it stopped.",
+  "A proactive agent starts from an event, not a person. In his demo a cheap classifier reads a log stream and opens an incident. An agent then investigates and prepares a fix, and stops at a deploy that waits for a human to approve. Tool calls that might have half run come back as interrupted, so they are not repeated by accident.",
+  "This matters for Tyler's harness because the run has to survive a closed laptop and a restart, and the human has to be able to stop at the deploy. Dan also says these agents cost real money, so they should run on a schedule only after their runs prove useful."
+ ],
+ "frames": [
+  {
+   "t": "3:00",
+   "file": "frames/000178.817.jpg",
+   "alt": "Proactive incident view in the demo UI with an agent run and its status rows highlighted",
+   "caption": "The agent prepared the work and is waiting for a person to review it."
+  },
+  {
+   "t": "10:30",
+   "file": "frames/000625.859.jpg",
+   "alt": "Durable jobs panel listing the phases of a release check with a step marked for approval",
+   "caption": "A repeatable job with phases. A step that needs a person waits for them."
+  },
+  {
+   "t": "16:00",
+   "file": "frames/000953.690.jpg",
+   "alt": "Terminal view attaching to a remote durable agent session, with the session list on screen",
+   "caption": "A second client reconnects to the same running agent."
+  },
+  {
+   "t": "21:00",
+   "file": "frames/001241.784.jpg",
+   "alt": "Agent chat view with the extension and tool controls shown beside the transcript",
+   "caption": "Extensions such as a command safety check are switched on per agent, without a restart."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/durable-pi/apps/proactive-dpi-demo/apps/proactive-dpi-be/src/watcher.ts",
+   "note": "Where the trigger lives. Per-row verdicts are counted by fingerprint, and a run starts only past a threshold within a time window."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/durable-pi/apps/proactive-dpi-demo/apps/proactive-dpi-be/src/ops.ts",
+   "note": "Around line 214 the incident waits for a deploy approval. Around line 305 the decision is written to the committed document, and the deploy's durable task picks it up from there."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/durable-pi/apps/dpi-backend/API.md",
+   "note": "The one API every client uses: streams, idempotent sends by requestId, and snapshots on reconnect."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "An event opens an incident run",
+   "at": "2:10",
+   "mark": "open",
+   "why": "The first real trigger for a run. Tyler's harness needs one entry point that a run can start from without a person typing.",
+   "decision": "D-015"
+  },
+  {
+   "item": "Deploy waits for a human decision",
+   "at": "4:35",
+   "mark": "use",
+   "why": "The approval gate. A run pauses at the deploy and resumes only after a person approves or declines. This is the human near the loop.",
+   "decision": "D-010"
+  },
+  {
+   "item": "A one-time production call is marked",
+   "at": "4:35",
+   "mark": "use",
+   "why": "A deploy can run once. A retry must not repeat it, so side effects need a marker the harness checks.",
+   "decision": "D-109"
+  },
+  {
+   "item": "One sandbox per device for agents",
+   "at": "7:34",
+   "mark": "use",
+   "why": "Agents run in their own isolated machine and are not run on the human's machine. This matches the one-sandbox-per-agent decision.",
+   "decision": "D-009"
+  },
+  {
+   "item": "Durable jobs with repeatable phases",
+   "at": "9:48",
+   "mark": "use",
+   "why": "A run is a set of phases. If one phase fails, it repeats from its committed checkpoint instead of starting over.",
+   "decision": "D-105"
+  },
+  {
+   "item": "Every model call and tool call is a task",
+   "at": "14:22",
+   "mark": "use",
+   "why": "Each step is a record that can be replayed or resumed. Cloudflare Durable Objects can hold this record per run.",
+   "decision": "D-105"
+  },
+  {
+   "item": "Disconnect the agent from the client",
+   "at": "15:57",
+   "mark": "use",
+   "why": "The browser, the terminal, and curl are all clients of one run. Closing one does not stop the run.",
+   "decision": "D-015"
+  },
+  {
+   "item": "Command safety check as an extension",
+   "at": "19:58",
+   "mark": null,
+   "why": "A classifier stops destructive shell commands. It is a safety layer, not a skipped permission, so it is compatible with the host rule.",
+   "decision": null
+  },
+  {
+   "item": "Fork an agent with its context",
+   "at": "22:00",
+   "mark": null,
+   "why": "Context can branch into a second run. Useful later, after single runs work.",
+   "decision": null
+  },
+  {
+   "item": "Useful before always on",
+   "at": "25:45",
+   "mark": "use",
+   "why": "Dan says proactive agents are the future, and he also warns they cost money. The harness follows the same order: prove a run is worth it, then schedule it.",
+   "decision": "D-022"
+  },
+  {
+   "item": "Human near the loop, not in it",
+   "at": "31:18",
+   "mark": "use",
+   "why": "Dan states the same two-ends rule Tyler has already decided: the human approves and reviews, and does not sit in the middle of the run.",
+   "decision": "D-010"
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/durable-pi",
+   "href": "https://github.com/disler/durable-pi",
+   "local": "/Users/mbp/workspaces/disler/durable-pi",
+   "mark": "open",
+   "why": "The reference for durable runs, the approval gate, and the multi-client API. Dan calls it experimental and says he would not deploy it to production as is. Whether the harness builds on it depends on D-018 (harness base).",
+   "decision": null
+  },
+  {
+   "name": "earendil-works/pi",
+   "href": "https://github.com/earendil-works/pi",
+   "local": null,
+   "mark": "open",
+   "why": "The Pi coding agent that Pi Durable runs on. Whether the harness uses Pi waits for D-018 and the video that makes the full case for it.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-109"
+  ],
+  "touches": [
+   "D-001",
+   "D-009",
+   "D-010",
+   "D-015",
+   "D-016",
+   "D-017",
+   "D-018",
+   "D-022",
+   "D-030",
+   "D-105"
+  ]
+ },
+ "implementation": {
+  "id": "I-47",
+  "title": "Approval-gated durable run",
+  "what": "A Durable Object holds one run and commits each step to its own storage before it streams. A Workflow step waits for an approval event before a deploy step runs, and the deploy step is marked run-once. One Worker endpoint starts runs, streams them, and sends the approval.",
+  "doneWhen": "A run waits at the deploy approval, the Worker restarts, the run still waits with its earlier steps intact, and approving it runs the deploy exactly once.",
+  "check": null,
+  "dependsOn": [
+   "I-11",
+   "I-26"
+  ],
+  "implements": [
+   "D-105",
+   "D-010",
+   "D-109"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start run through one endpoint",
+     "detail": "One Worker endpoint starts the run and streams it."
+    },
+    {
+     "id": "do",
+     "kind": "store",
+     "label": "Durable Object holds run",
+     "detail": "A Durable Object holds the run and commits each step to its own storage before it streams."
+    },
+    {
+     "id": "agent",
+     "kind": "agent",
+     "label": "Run steps, prepare deploy",
+     "detail": "The agent works through its steps. A tool call that was half run comes back as interrupted and is not repeated."
+    },
+    {
+     "id": "appr",
+     "kind": "human",
+     "label": "Tyler approves the deploy",
+     "detail": "A Workflow step waits for an approval event. The run keeps its earlier steps while it waits, even across a restart."
+    },
+    {
+     "id": "gate",
+     "kind": "gate",
+     "label": "Approved?",
+     "detail": "The deploy step runs only after an approval event."
+    },
+    {
+     "id": "deploy",
+     "kind": "code",
+     "label": "Deploy, run-once",
+     "detail": "The deploy step is marked run-once, so it cannot run twice by accident."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Deploy runs exactly once",
+     "detail": "A run waits at the deploy approval, keeps its earlier steps after a Worker restart, and approving it runs the deploy exactly once."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Rejected, run stops",
+     "detail": "A rejected run stops at the approval gate without deploying."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "do"
+    },
+    {
+     "from": "do",
+     "to": "agent"
+    },
+    {
+     "from": "agent",
+     "to": "appr"
+    },
+    {
+     "from": "appr",
+     "to": "gate"
+    },
+    {
+     "from": "gate",
+     "to": "deploy",
+     "label": "approve"
+    },
+    {
+     "from": "deploy",
+     "to": "done"
+    },
+    {
+     "from": "gate",
+     "to": "bad",
+     "kind": "fail",
+     "label": "reject"
+    }
+   ]
+  }
+ }
+}

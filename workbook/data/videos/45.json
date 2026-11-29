@@ -1,0 +1,229 @@
+{
+ "n": 45,
+ "name": "Near-loop proactive agents",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "IndyDevDan describes three stances toward an agent. In the loop, you sit in the terminal and write each prompt. Near the loop, the agent works first and asks you to approve or give feedback at a checkpoint. Out of the loop, the agent runs on a schedule or a trigger and you only observe. He argues that you, the person, are the bottleneck, and that the goal is to build systems that start work before you sit down.",
+  "The system he describes is a durable agent. It runs in its own sandbox with its own compute, so it keeps going when a laptop closes or a process restarts. A trigger starts it: a cron, a log event, a ticket, a UI action, or another CLI agent. It keeps memory between runs and waits at a review point. In his example, a run detects an incident, investigates, proposes a fix, and stops so a human can review and deploy it.",
+  "The point is leverage. Work that runs before you check in is work you do not have to watch. The video also says success should be measured by useful results, and it pushes toward a zero-touch end state. The harness keeps the first half of that idea, a run that works before Tyler arrives and stops at a review. It does not keep the zero-touch end state, because a change still reaches production only after a human review (D-017)."
+ ],
+ "frames": [
+  {
+   "t": "7:34",
+   "file": "frames/000416.231.jpg",
+   "alt": "Slide titled Near-loop core elements, with a list of triggers on the left feeding an agent sandbox that holds a durable agent.",
+   "caption": "The three parts of a near-loop system: triggers, a sandbox per agent, and a durable agent that persists."
+  },
+  {
+   "t": "12:42",
+   "file": "frames/000753.179.jpg",
+   "alt": "Screen of the deep UI replicator, showing a dashboard mock, a similarity score, and iteration bars.",
+   "caption": "A loop that compares a build to a mock and iterates until the similarity threshold is met."
+  },
+  {
+   "t": "23:04",
+   "file": "frames/001377.526.jpg",
+   "alt": "Slide listing In loop: you prompt, Near loop: you approve, Out loop: you observe, beside a black hole graphic.",
+   "caption": "The three-stage progression the video is built around, with the human role at each stage."
+  }
+ ],
+ "code": [],
+ "noCode": "No repo is listed for this video. The source is the video itself and the product page it links, which is a pre-sale pitch with no code in the mirror.",
+ "items": [
+  {
+   "item": "In, near, and out of the loop",
+   "at": "2:07",
+   "mark": "use",
+   "why": "Tyler sits at the prompt and at the review. That is the near-loop stance the harness already decides (D-010). Out of the loop is not the target.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Runs start from events and crons, not a prompt",
+   "at": "4:32",
+   "mark": "open",
+   "why": "The harness needs a trigger layer. Which triggers come first is still open.",
+   "decision": "D-015"
+  },
+  {
+   "item": "Detect, triage, patch, ask, apply, verify, save",
+   "at": "5:11",
+   "mark": "use",
+   "why": "A run has fixed steps and checks its own work before it asks for review, as the validate-in-loop decision says (D-011).",
+   "decision": "D-011"
+  },
+  {
+   "item": "One sandbox per agent, with its own compute",
+   "at": "5:59",
+   "mark": "use",
+   "why": "Each agent gets an isolated sandbox. The harness already decides that agents act freely only inside one (D-009).",
+   "decision": "D-009"
+  },
+  {
+   "item": "Durable agents survive crashes and closed laptops",
+   "at": "6:47",
+   "mark": "use",
+   "why": "The run state has to live on Cloudflare, not on Tyler's machine. This is the first thing a run needs.",
+   "decision": "D-105"
+  },
+  {
+   "item": "Durable agents keep memory across runs",
+   "at": "8:22",
+   "mark": null,
+   "why": "Memory between runs is a real need. The store and its shape are not chosen yet.",
+   "decision": null
+  },
+  {
+   "item": "Incident run: investigate and fix, then a human reviews",
+   "at": "8:42",
+   "mark": "use",
+   "why": "The run prepares the fix, and Tyler reviews and deploys it. That matches the two ends of a run.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Always-on agent kept running for over a week",
+   "at": "10:18",
+   "mark": "use",
+   "why": "The video keeps a durable agent on around the clock. The harness keeps that only after the runs show their worth and cost.",
+   "decision": "D-022"
+  },
+  {
+   "item": "A mock-to-UI loop that iterates to a threshold",
+   "at": "11:54",
+   "mark": "open",
+   "why": "A useful loop, but it needs a visual compare step and a threshold that are not chosen yet.",
+   "decision": "D-106"
+  },
+  {
+   "item": "Core four: context, model, prompt, tools",
+   "at": "15:39",
+   "mark": null,
+   "why": "A useful way to name what Tyler must understand. It is context, not a decision.",
+   "decision": null
+  },
+  {
+   "item": "Measure success by agents running right now",
+   "at": "20:28",
+   "mark": "refuse",
+   "why": "A count of running agents rewards volume. The harness measures finished, reviewed work instead.",
+   "decision": "D-025"
+  },
+  {
+   "item": "Zero-touch engineering as the phase three target",
+   "at": "22:07",
+   "mark": "refuse",
+   "why": "The video's end state is no review. The harness refuses that path, so this is the one point the video disagrees with.",
+   "decision": "D-017"
+  }
+ ],
+ "repos": [],
+ "decisions": {
+  "introduces": [
+   "D-105",
+   "D-106"
+  ],
+  "touches": [
+   "D-009",
+   "D-010",
+   "D-011",
+   "D-015",
+   "D-017",
+   "D-022",
+   "D-025"
+  ]
+ },
+ "implementation": {
+  "id": "I-45",
+  "title": "Cron-woken run with a parked review",
+  "what": "A Cloudflare Workflow is started by a plain request, stores each step in its own state, then parks at a review gate. Tyler approves or rejects from the workbook, and the run resumes or ends even after a restart.",
+  "doneWhen": "Kill the Worker mid-run, redeploy it, and the run resumes at its last saved step and waits at the review gate until Tyler records a decision.",
+  "check": null,
+  "dependsOn": [
+   "I-26",
+   "I-11"
+  ],
+  "implements": [
+   "D-105",
+   "D-010"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Plain request starts run",
+     "detail": "A plain request starts the Cloudflare Workflow. No person has to sit down first."
+    },
+    {
+     "id": "save",
+     "kind": "store",
+     "label": "Checkpoint each step",
+     "detail": "The Workflow stores each step in its own state before the next step starts, so a restart can resume from the last saved step."
+    },
+    {
+     "id": "work",
+     "kind": "agent",
+     "label": "Work up to review",
+     "detail": "The agent runs its steps and prepares the change for review."
+    },
+    {
+     "id": "park",
+     "kind": "human",
+     "label": "Parked for Tyler's decision",
+     "detail": "The run waits at the review gate. Tyler approves or rejects from the workbook, even if the Worker restarted."
+    },
+    {
+     "id": "gate",
+     "kind": "gate",
+     "label": "Approved?",
+     "detail": "The run resumes only on an approval."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Resumes and waits at review",
+     "detail": "After a kill and redeploy, the run resumes at its last saved step and waits at the review gate until Tyler records a decision."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Rejected, run ends",
+     "detail": "A rejected run ends at the review gate without a deploy."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "save"
+    },
+    {
+     "from": "save",
+     "to": "work"
+    },
+    {
+     "from": "work",
+     "to": "park"
+    },
+    {
+     "from": "park",
+     "to": "gate"
+    },
+    {
+     "from": "gate",
+     "to": "done",
+     "label": "approve"
+    },
+    {
+     "from": "gate",
+     "to": "bad",
+     "kind": "fail",
+     "label": "reject"
+    }
+   ]
+  }
+ }
+}

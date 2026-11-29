@@ -1,0 +1,230 @@
+{
+ "n": 50,
+ "name": "Agentic layer grades",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "The agentic layer is the ring of prompts, memory files, commands, skills, tools, and sub-agents that wraps the application code. Dan builds it up in grades inside classes. Grade one is a memory file and one prime command. Grade two adds planning prompts and sub-agents. Grade three adds skills, MCP servers, and tools. Grade four adds closed-loop prompts that review and fix their own work.",
+  "Each grade adds one capability, and the next grade is only worth reaching once the one below works. Dan says many engineers stall at grade three because they hand their agents too many tools. Tool count, not tool power, is the common failure. Scripts can stand in for MCP servers and skills, so the harness does not need either to start.",
+  "For Tyler, the layer belongs in the repo next to the code, so every run sees the same memory and commands. The grades give a checklist for what the harness has and what it still lacks. The video's end goal is agents that ship without review. The harness keeps a human at the review point, so that goal stops short of the harness."
+ ],
+ "frames": [
+  {
+   "t": "4:49",
+   "file": "frames/000285.693.jpg",
+   "alt": "Orchestrator log showing a plan, build, review, and fix workflow running",
+   "caption": "A plan, build, review, and fix run that an orchestrator starts from one prompt."
+  },
+  {
+   "t": "6:00",
+   "file": "frames/000344.802.jpg",
+   "alt": "Diagram of a small agentic layer of a few files around the application layer",
+   "caption": "Grade one: a memory file and a prime command ring the application."
+  },
+  {
+   "t": "9:52",
+   "file": "frames/000591.089.jpg",
+   "alt": "Diagram of the agentic layer with labelled files: MCP config, skills, prime commands, and AGENTS.md",
+   "caption": "Grade three adds skills, MCP config, and tool-bearing prompts to the layer."
+  },
+  {
+   "t": "15:01",
+   "file": "frames/000896.485.jpg",
+   "alt": "File tree of the agentic layer with commands and agents directories",
+   "caption": "A repo's agentic layer as plain files that a run can read."
+  },
+  {
+   "t": "16:13",
+   "file": "frames/000965.446.jpg",
+   "alt": "Large diagram of many agentic-layer files around the application layer",
+   "caption": "Grade five starts from many prompts, agents, and skills, which the video only previews."
+  }
+ ],
+ "code": [],
+ "noCode": "No repo is named for this video in the curriculum or in the mirror catalog, so there is no code to cite. The source is the video's own slides and examples, and the earlier Agentic Horizon lessons it builds on.",
+ "items": [
+  {
+   "item": "The codebase singularity: agents trusted to ship",
+   "at": "0:50",
+   "mark": "refuse",
+   "why": "This is the end goal Dan names. The harness keeps human review at the end of a run (D-017), so the goal is a challenge, not a plan.",
+   "decision": "D-017"
+  },
+  {
+   "item": "The agentic layer rings the application code",
+   "at": "2:11",
+   "mark": "use",
+   "why": "Tyler's harness puts the memory, commands, and skills next to the code they act on, in the same repo.",
+   "decision": "D-067"
+  },
+  {
+   "item": "One layer bundles several repos",
+   "at": "2:59",
+   "mark": null,
+   "why": "A layer above several repos lets one run see all of them. The harness does not decide this yet.",
+   "decision": null
+  },
+  {
+   "item": "Grade one: a memory file and a prime command",
+   "at": "6:00",
+   "mark": "use",
+   "why": "The smallest layer is an AGENTS.md file and one command that reads the repo. That is the first thing the harness must give any repo.",
+   "decision": "D-067"
+  },
+  {
+   "item": "Grade two: planning prompts and sub-agents",
+   "at": "8:07",
+   "mark": "use",
+   "why": "Each grade is added on top of the one below. The harness adds sub-agents only after the planning step runs on its own.",
+   "decision": "D-021"
+  },
+  {
+   "item": "Grade three: skills, MCP servers, and scripts as tools",
+   "at": "9:52",
+   "mark": "use",
+   "why": "Tool form is still open. A script behind a CLI fits D-023, and an MCP server reaches the tunnel (D-002).",
+   "decision": "D-023"
+  },
+  {
+   "item": "A script can replace a skill or an MCP server",
+   "at": "11:29",
+   "mark": "use",
+   "why": "A CLI or API is how the harness reaches systems (D-023), so a script is enough for many tools.",
+   "decision": "D-023"
+  },
+  {
+   "item": "Too many tools chew tokens and confuse agents",
+   "at": "12:17",
+   "mark": "use",
+   "why": "The harness gives each step only the tools it declares. Tool counts stay small by design.",
+   "decision": "D-046"
+  },
+  {
+   "item": "Grade four: closed-loop prompts that review and fix",
+   "at": "12:37",
+   "mark": "use",
+   "why": "A review writes a file and the fix step reads it. This is the loop the harness runs before asking Tyler to review.",
+   "decision": "D-069"
+  },
+  {
+   "item": "Self-correcting agents are a big win",
+   "at": "15:48",
+   "mark": "use",
+   "why": "The harness runs lint and tests inside each run (D-011), which is the check a closed loop needs.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Grade five: many agents, skills, and MCP servers",
+   "at": "16:13",
+   "mark": null,
+   "why": "The video stops before grade five is explained. The harness does not take a position on it yet.",
+   "decision": null
+  }
+ ],
+ "repos": [],
+ "decisions": {
+  "introduces": [],
+  "touches": [
+   "D-002",
+   "D-011",
+   "D-017",
+   "D-021",
+   "D-023",
+   "D-046",
+   "D-067",
+   "D-069"
+  ]
+ },
+ "implementation": {
+  "id": "I-50",
+  "title": "Grade report and review handoff",
+  "what": "A Cloudflare Workflow step opens a repo in a sandbox, reads its AGENTS.md and command files, and reports which grade-one to grade-four pieces it has. The review step then writes a review file in the repo, and a fix step reads that file and records its path in the run log.",
+  "doneWhen": "Given a repo with AGENTS.md, a plan command, and a review command, the workflow reports grade four with each piece listed, and the fix step's log names the review file the review step wrote.",
+  "check": null,
+  "dependsOn": [
+   "I-16",
+   "I-22"
+  ],
+  "implements": [
+   "D-067",
+   "D-021",
+   "D-069"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Point workflow at a repo",
+     "detail": "The workflow starts on a repo that has an AGENTS.md file."
+    },
+    {
+     "id": "open",
+     "kind": "code",
+     "label": "Open repo in sandbox",
+     "detail": "The workflow opens the repo in a sandbox and reads AGENTS.md and its command files."
+    },
+    {
+     "id": "grade",
+     "kind": "agent",
+     "label": "Report grades found",
+     "detail": "The agent reports which grade-one to grade-four pieces the repo has, each listed by name."
+    },
+    {
+     "id": "review",
+     "kind": "agent",
+     "label": "Write review file",
+     "detail": "The review step writes a review file into the repo."
+    },
+    {
+     "id": "fix",
+     "kind": "agent",
+     "label": "Fix from review file",
+     "detail": "The fix step reads the review file and works from it."
+    },
+    {
+     "id": "log",
+     "kind": "store",
+     "label": "Run log names review file",
+     "detail": "The fix step records the path of the review file in the run log."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Grade four, review handed off",
+     "detail": "With AGENTS.md, a plan command, and a review command, the workflow reports grade four with each piece listed, and the fix log names the review file the review step wrote."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "open"
+    },
+    {
+     "from": "open",
+     "to": "grade"
+    },
+    {
+     "from": "grade",
+     "to": "review"
+    },
+    {
+     "from": "review",
+     "to": "fix"
+    },
+    {
+     "from": "fix",
+     "to": "log"
+    },
+    {
+     "from": "log",
+     "to": "done"
+    }
+   ]
+  }
+ }
+}

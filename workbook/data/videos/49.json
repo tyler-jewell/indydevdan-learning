@@ -1,0 +1,284 @@
+{
+ "n": 49,
+ "name": "Combine compute, not select",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan's point is that you should run several models on the same job and combine what they return, instead of picking one winner. He calls the pattern AND, not OR. Each model answers the same prompt, and the answers sit side by side with their speed and cost. A fusion step then merges them or the engineer chooses.",
+  "The video shows four multi-agent patterns built into a Pi extension called fusion-harness. Opinion has every model answer read-only. Debate runs several rounds where each model sees the others' answers. Collaborate has every model plan, an architect merge the plans into one task list with dependencies, and tasks run in order. Each model is shown by an alias, so no model learns another model's real name.",
+  "It matters for Tyler's harness because model rankings change every month. A harness that can fan out, compare, and merge keeps working when the best model changes. Dan also says to measure the value of a token, not its volume. Every fan-out multiplies the cost, so the cost has to be visible per model and per result."
+ ],
+ "frames": [
+  {
+   "t": "1:00",
+   "file": "frames/000059.471.jpg",
+   "alt": "Title card: 'How can you combine models to win?' with a second question below it",
+   "caption": "The video's two questions: how to combine models, and how to build for fast model change."
+  },
+  {
+   "t": "9:00",
+   "file": "frames/000535.235.jpg",
+   "alt": "Terminal panels showing several models' debate opinions in rounds",
+   "caption": "Debate output: each model's stance is shown, and later rounds show the others' answers."
+  },
+  {
+   "t": "14:30",
+   "file": "frames/000862.324.jpg",
+   "alt": "Terminal panels showing each model's proposed plan for the same task",
+   "caption": "Collaborate starts with one plan per model before the architect merges them."
+  },
+  {
+   "t": "18:00",
+   "file": "frames/001060.559.jpg",
+   "alt": "Terminal view of several model runs progressing at once",
+   "caption": "Several models run side by side, and each run reports its own time and cost."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/fusion-harness/README.md",
+   "note": "The command table. Read /fh-opinion, /fh-debate, and /fh-collaborate to see the four patterns as they are named in the code."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/fusion-harness/extensions/fusion-harness/modules/collaboration-graph.ts",
+   "note": "The plan check. It reads the architect's plan, rejects bad dependency ids, and groups tasks into waves. This is the step to copy as plain code."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/fusion-harness/extensions/fusion-harness/modules/writer-lease.ts",
+   "note": "The single-writer lock on a working directory. It shows how one write-enabled task is kept at a time."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "The most flexible system wins",
+   "at": "0:48",
+   "mark": "use",
+   "why": "Tyler's harness must swap models and steps without rewriting the core. That is the point of the extensible harness.",
+   "decision": "D-021"
+  },
+  {
+   "item": "Ask every model the same question",
+   "at": "4:46",
+   "mark": "use",
+   "why": "The harness gets an opinion step: one prompt, several models, answers side by side. This is the first thing the harness builds from this video.",
+   "decision": "D-037"
+  },
+  {
+   "item": "Hide each model's real name from its peers",
+   "at": "6:21",
+   "mark": "use",
+   "why": "Dan says that when a model learns another model's name, it starts to act strangely. The harness passes aliases between slots.",
+   "decision": "D-112"
+  },
+  {
+   "item": "Let agents debate in rounds",
+   "at": "7:49",
+   "mark": "open",
+   "why": "Debate shows where models agree or disagree. It is a later step, after the opinion step has been measured.",
+   "decision": "D-090"
+  },
+  {
+   "item": "Combine compute, don't select compute",
+   "at": "14:58",
+   "mark": "use",
+   "why": "Combining means every model contributes a plan or an answer, and one step merges them.",
+   "decision": "D-037"
+  },
+  {
+   "item": "Plans show owners, modes, and collisions",
+   "at": "15:46",
+   "mark": "open",
+   "why": "Each task in the merged plan needs an owner, a mode, and a dependency list. Tyler's harness must flag two writers on one tree.",
+   "decision": "D-085"
+  },
+  {
+   "item": "Compare tokens, speed, and cost per run",
+   "at": "18:11",
+   "mark": "open",
+   "why": "Dan judges a model by its agent hours per token cost. The harness should record cost per slot so Tyler can answer the open API-bill question with data.",
+   "decision": "D-024"
+  },
+  {
+   "item": "Own the agent harness, not the product",
+   "at": "20:32",
+   "mark": "use",
+   "why": "Dan says a closed harness holds you back when models change. Tyler's harness is owned by design, which this video supports.",
+   "decision": "D-016"
+  },
+  {
+   "item": "Architect runs the final validation",
+   "at": "22:09",
+   "mark": "use",
+   "why": "One step checks the combined work before a human sees it. This matches the run's own checks before review.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Fan-out multiplies tokens",
+   "at": "25:21",
+   "mark": "refuse",
+   "why": "Running five models costs more than one. The harness has to measure value per result, not token volume.",
+   "decision": "D-025"
+  },
+  {
+   "item": "Out of the loop with software factories",
+   "at": "26:10",
+   "mark": "use",
+   "why": "Dan says the next level is a factory that works without you. Tyler's version keeps him at the prompt and the review.",
+   "decision": "D-010"
+  }
+ ],
+ "repos": [
+  {
+   "name": "fusion-harness",
+   "href": "https://github.com/disler/fusion-harness",
+   "local": "/Users/mbp/workspaces/disler/fusion-harness",
+   "mark": "open",
+   "why": "Reference for fan-out, debate, and plan merge. It is a Pi extension, and Pi is not decided (D-018), so this is a pattern source and not a dependency.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-112"
+  ],
+  "touches": [
+   "D-009",
+   "D-010",
+   "D-011",
+   "D-016",
+   "D-018",
+   "D-021",
+   "D-024",
+   "D-025",
+   "D-037",
+   "D-085",
+   "D-090"
+  ]
+ },
+ "implementation": {
+  "id": "I-49",
+  "title": "Fan out, merge, and label",
+  "what": "A Cloudflare Workflow sends one prompt to 2 to 5 model slots through AI Gateway, returns each answer labeled by slot alias, and records tokens, seconds, and cost per slot. An architect step then merges any plans into one task list that is checked for dependency cycles.",
+  "doneWhen": "One run with three slots returns three labeled answers, each with tokens, seconds, and cost, and a test confirms no peer prompt contains another slot's real model id.",
+  "check": null,
+  "dependsOn": [
+   "I-29",
+   "I-32"
+  ],
+  "implements": [
+   "D-112",
+   "D-003"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "One prompt to several slots",
+     "detail": "The same prompt goes to 2 to 5 model slots at once."
+    },
+    {
+     "id": "sa",
+     "kind": "agent",
+     "label": "Slot A answers",
+     "detail": "Slot A answers through AI Gateway. Its model id is never shown to the other slots."
+    },
+    {
+     "id": "sb",
+     "kind": "agent",
+     "label": "Slot B answers",
+     "detail": "Slot B answers through AI Gateway, in parallel with the other slots."
+    },
+    {
+     "id": "sc",
+     "kind": "agent",
+     "label": "Slot C answers",
+     "detail": "Slot C answers through AI Gateway, in parallel with the other slots."
+    },
+    {
+     "id": "label",
+     "kind": "code",
+     "label": "Label by slot alias",
+     "detail": "Each answer is labeled by its slot alias, with its tokens, seconds, and cost recorded per slot."
+    },
+    {
+     "id": "merge",
+     "kind": "agent",
+     "label": "Architect merges plans",
+     "detail": "An architect step merges any plans into one task list with dependencies."
+    },
+    {
+     "id": "check",
+     "kind": "gate",
+     "label": "Dependency cycles?",
+     "detail": "The merged task list is checked for dependency cycles."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Three labeled answers",
+     "detail": "One run with three slots returns three labeled answers, each with tokens, seconds, and cost, and no peer prompt contains another slot's real model id."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Cycle found",
+     "detail": "A task list with a dependency cycle is not accepted."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "sa",
+     "kind": "fork"
+    },
+    {
+     "from": "p",
+     "to": "sb",
+     "kind": "fork"
+    },
+    {
+     "from": "p",
+     "to": "sc",
+     "kind": "fork"
+    },
+    {
+     "from": "sa",
+     "to": "label"
+    },
+    {
+     "from": "sb",
+     "to": "label"
+    },
+    {
+     "from": "sc",
+     "to": "label"
+    },
+    {
+     "from": "label",
+     "to": "merge"
+    },
+    {
+     "from": "merge",
+     "to": "check"
+    },
+    {
+     "from": "check",
+     "to": "done",
+     "label": "pass"
+    },
+    {
+     "from": "check",
+     "to": "bad",
+     "kind": "fail",
+     "label": "cycle"
+    }
+   ]
+  }
+ }
+}

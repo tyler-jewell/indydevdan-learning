@@ -1,0 +1,258 @@
+{
+ "n": 46,
+ "name": "Decision models as gates",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Jev is a small decision model, not a chat model. You send it a state and typed questions. It answers with a yes or no probability, one pick from a list you define, or a score on a scale you define. The answer comes back in about a third of a second, for a fraction of a cent.",
+  "Code owns the threshold. A gate reads the probability and decides. Below a floor, a person decides. Above a bar, the code acts. A bash gate asks whether a command is irreversible and blocks it before the agent runs it. A write gate asks whether a file write holds a secret. The agent gets the reason back as text.",
+  "Why it matters for Tyler's harness: a judgment that runs on every tool call cannot afford a large model. A typed answer is also easier to branch on than prose. The video is clear that this is not a replacement for agents. Agents plus code plus a decision model each do the part they are good at."
+ ],
+ "frames": [
+  {
+   "t": "1:10",
+   "file": "frames/000069.573.jpg",
+   "alt": "Title card: a smart if statement",
+   "caption": "Dan's frame for the first level: a decision model is a smart, cheap if statement."
+  },
+  {
+   "t": "9:40",
+   "file": "frames/000576.460.jpg",
+   "alt": "Live example in the lab: a bash command payload with probability bars for each answer",
+   "caption": "The request body, the typed answers, and the probability bars for one command."
+  },
+  {
+   "t": "15:25",
+   "file": "frames/000924.324.jpg",
+   "alt": "Verdict card: the bash command is irreversible at 0.99 with destructive intent yes",
+   "caption": "The verdict a pre-tool hook acts on: irreversible and destructive, so block."
+  },
+  {
+   "t": "30:25",
+   "file": "frames/001789.014.jpg",
+   "alt": "Agent panel: the agent calls the decision tool over test output",
+   "caption": "At level ten the agent decides when to ask. Code still runs the call."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/ten-levels-of-jev/apps/ten-levels/extensions/jev-guard.ts",
+   "note": "The tool_call hook on bash and write, and the tool_result hook. The agent never sees the check, and the block reason goes back as the tool error."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/ten-levels-of-jev/apps/ten-levels/src/levels/level04/confidence.ts",
+   "note": "The two thresholds: 0.5 is the floor below which a person decides, and 0.9 is the bar for an action that runs without confirmation."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/ten-levels-of-jev/apps/ten-levels/src/levels/level04/shell-command-gate.ts",
+   "note": "gateShellCommand: the call that classifies one bash command as read only, reversible, or irreversible, before the agent runs it."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Decision models: yes or no, one pick, or a score",
+   "at": "1:03",
+   "mark": "use",
+   "why": "The harness needs a cheap typed call for judgments. This is the shape it takes.",
+   "decision": "D-107"
+  },
+  {
+   "item": "Cost per call decides how often a check runs",
+   "at": "1:51",
+   "mark": null,
+   "why": "A check at every tool call only works if each call costs a fraction of a cent.",
+   "decision": null
+  },
+  {
+   "item": "Choice answers come only from the options the code defines",
+   "at": "3:23",
+   "mark": null,
+   "why": "A typed pick maps onto a code path. The harness can branch on it without parsing prose.",
+   "decision": null
+  },
+  {
+   "item": "Wrong answers cost more than a human check",
+   "at": "8:50",
+   "mark": "use",
+   "why": "Confidence decides whether a gate acts or asks a person. The harness keeps the person in that case.",
+   "decision": "D-023"
+  },
+  {
+   "item": "Block irreversible bash before it runs",
+   "at": "9:38",
+   "mark": "use",
+   "why": "A pre-tool hook blocks commands that no list would name. Each agent runs this in its own sandbox.",
+   "decision": "D-039"
+  },
+  {
+   "item": "Irreversible, read only, and reversible verdicts",
+   "at": "10:25",
+   "mark": "use",
+   "why": "Read-only commands run. Irreversible ones stop. Reversible ones are the judgment call the code has to make.",
+   "decision": "D-023"
+  },
+  {
+   "item": "Pre-tool hook blocks a force push in a live run",
+   "at": "15:23",
+   "mark": "use",
+   "why": "The agent gets the reason back as text and cannot work around the block. This is the gate the harness builds.",
+   "decision": "D-039"
+  },
+  {
+   "item": "Write gate blocks a write that holds a secret",
+   "at": "17:01",
+   "mark": "use",
+   "why": "Writes to secret files stop at the gate, which fits the rule that destructive actions stay locked.",
+   "decision": "D-039"
+  },
+  {
+   "item": "A judgment about a file, without reading it into context",
+   "at": "20:54",
+   "mark": null,
+   "why": "Saves context tokens. Useful, but it is a cost saving, not a goal in itself.",
+   "decision": null
+  },
+  {
+   "item": "Agents and code together, not one or the other",
+   "at": "21:43",
+   "mark": "use",
+   "why": "The harness is a workflow of agents and code. A decision model is one more kind of step.",
+   "decision": "D-008"
+  },
+  {
+   "item": "The agent decides when to call the decision model",
+   "at": "29:34",
+   "mark": "use",
+   "why": "Left open. Code should set the gates. Whether an agent may choose a judgment call is not decided.",
+   "decision": "D-002"
+  },
+  {
+   "item": "Not a long-running agent, and not a UI operator",
+   "at": "32:43",
+   "mark": null,
+   "why": "Decision models answer questions. They do not drive the harness or act for it.",
+   "decision": null
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/ten-levels-of-jev",
+   "href": "https://github.com/disler/ten-levels-of-jev",
+   "local": "/Users/mbp/workspaces/disler/ten-levels-of-jev",
+   "mark": "open",
+   "why": "The reference for the gate pattern: a pre-tool hook, a confidence threshold, and a write gate. Jev itself is a hosted API, and whether the harness uses it or a local model is not decided. The lab is not vendored.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-107",
+   "D-108"
+  ],
+  "touches": [
+   "D-002",
+   "D-003",
+   "D-008",
+   "D-009",
+   "D-017",
+   "D-023",
+   "D-025",
+   "D-039"
+  ]
+ },
+ "implementation": {
+  "id": "I-46",
+  "title": "Decision gate on tool calls",
+  "what": "A Cloudflare Workflow step sends a state and one irreversibility question to a decision model through AI Gateway, and gets a typed answer with a probability. A pre-tool hook in the agent's sandbox blocks a bash command when the probability crosses a threshold set in code, and returns the reason to the agent. Other steps stay plain code and agents.",
+  "doneWhen": "In one sandboxed run, a force push is blocked before it executes and the block reason reaches the agent, while a read-only ls still runs.",
+  "check": null,
+  "dependsOn": [
+   "I-33",
+   "I-14"
+  ],
+  "implements": [
+   "D-107",
+   "D-008"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Agent asks to run bash",
+     "detail": "The agent in its sandbox requests a bash command, such as a force push or a read-only ls."
+    },
+    {
+     "id": "st",
+     "kind": "code",
+     "label": "Build state and question",
+     "detail": "A Workflow step builds the state and one irreversibility question for the command."
+    },
+    {
+     "id": "jev",
+     "kind": "agent",
+     "label": "Decision model scores it",
+     "detail": "The decision model, reached through AI Gateway, returns a typed answer with a probability."
+    },
+    {
+     "id": "gate",
+     "kind": "gate",
+     "label": "Under threshold?",
+     "detail": "The pre-tool hook compares the probability with a threshold set in code."
+    },
+    {
+     "id": "run",
+     "kind": "code",
+     "label": "Command runs",
+     "detail": "The command executes in the sandbox because it is under the threshold."
+    },
+    {
+     "id": "block",
+     "kind": "fail",
+     "label": "Block and return reason",
+     "detail": "The pre-tool hook blocks the command before it runs and returns the reason to the agent."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Force push blocked, ls runs",
+     "detail": "A force push is blocked before it executes and the block reason reaches the agent, while a read-only ls still runs."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "st"
+    },
+    {
+     "from": "st",
+     "to": "jev"
+    },
+    {
+     "from": "jev",
+     "to": "gate"
+    },
+    {
+     "from": "gate",
+     "to": "run",
+     "label": "under"
+    },
+    {
+     "from": "run",
+     "to": "done"
+    },
+    {
+     "from": "gate",
+     "to": "block",
+     "kind": "fail",
+     "label": "over"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,270 @@
+{
+ "n": 48,
+ "name": "Proactive news sweep",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "A proactive agent is a durable agent, a trigger, and a sandbox. Here a cron tick starts a news sweep every minute. The sweep gathers sources, drops what is off topic, folds repeat coverage into one story, ranks the rest, and keeps the top few. Then the agent waits for the next tick.",
+  "The work is split between an agent and plain code. A durable task runs the fixed steps: gather, gate, dedupe, and rank. Each step is checkpointed. A cheap classifier judges every item before any expensive model call, so the costly model only sees what survived. The agent decides the last part: which research to run and which card to show.",
+  "The clients are detached. The browser, the terminal, and the CLI all talk to one API that runs the agent. Feedback from the user, such as a thumbs up or down, changes the topic and source weights that the next sweep reads. This is why the system gets more useful the longer it runs, and why it is worth turning on only after its runs prove useful."
+ ],
+ "frames": [
+  {
+   "t": "3:00",
+   "file": "frames/000177.898.jpg",
+   "alt": "Browser and terminal views of the same news agent, with the agent running on a separate machine",
+   "caption": "The browser and the terminal are clients. The agent runs elsewhere and both views stay in sync."
+  },
+  {
+   "t": "9:00",
+   "file": "frames/000513.927.jpg",
+   "alt": "Slide: built in layers, API over durable-agent, pi-durable, SQLite, with jev and dna-sdk beside it",
+   "caption": "The layers. The durable agent and the classifier sit under one API, and every client uses the same SDK."
+  },
+  {
+   "t": "12:00",
+   "file": "frames/000681.942.jpg",
+   "alt": "Slide: in loop, near the loop, out of the loop, with agentic engineering skill as the arrow",
+   "caption": "The in, near, out model. The video uses it to measure how much work runs without the person."
+  },
+  {
+   "t": "15:00",
+   "file": "frames/000899.372.jpg",
+   "alt": "Browser view of the news feed with ranked cards and vote controls",
+   "caption": "The ranked cards and the thumbs controls that feed back into the next sweep."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-durable-news-agent/apps/dna-server-api/src/news/sweep.ts",
+   "note": "startNewsSweep is the one entry point for a sweep. Read how a tick is accepted, skipped, or marked not due, and how stalled sweeps are closed."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-durable-news-agent/apps/dna-server-cron/src/tick.ts",
+   "note": "The cron side. One idempotent call per tick, with the cron token. Nothing else starts work."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-durable-news-agent/apps/dna-server-api/prompt_engineering/agents/news-desk/USER_PROMPT_news_sweep.md",
+   "note": "The sweep workflow the agent follows: run the sweep task, research the strongest items, classify, present, then complete the sweep. Good to see which step is code and which is the agent."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-durable-news-agent/apps/dna-server-api/prompt_engineering/jev/hfs/command.json",
+   "note": "A cheap classifier as a JSON command: a state, questions, and criteria. Shows that the judge is config, not code."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Clients detached from the agent",
+   "at": "1:27",
+   "mark": "open",
+   "why": "The browser, terminal, and CLI are views on one API. Tyler's harness would need one endpoint that every entry point calls.",
+   "decision": "D-015"
+  },
+  {
+   "item": "Proactive agent is a durable agent, a trigger, and a sandbox",
+   "at": "3:05",
+   "mark": "use",
+   "why": "The sandbox is the always-on machine. For Tyler it is a Cloudflare Workflow with a Cron Trigger, not a Mac mini.",
+   "decision": "D-009"
+  },
+  {
+   "item": "Cheap model gates the expensive calls",
+   "at": "3:55",
+   "mark": "use",
+   "why": "Only items that pass a cheap judge reach the costly model. This is the gate in the candidate below.",
+   "decision": "D-075"
+  },
+  {
+   "item": "Cron fires one API call, and layers sit under it",
+   "at": "7:02",
+   "mark": "use",
+   "why": "One trigger, one run, one API. The harness should keep the same shape on Cloudflare.",
+   "decision": "D-008"
+  },
+  {
+   "item": "Gather, gate, dedupe, rank, then the agent renders",
+   "at": "10:01",
+   "mark": "use",
+   "why": "The fixed steps are plain code, and the agent only picks the final output. This is the agents-plus-code split.",
+   "decision": "D-008"
+  },
+  {
+   "item": "In, near, and out of the loop",
+   "at": "11:20",
+   "mark": "use",
+   "why": "Tyler's harness keeps him at the prompt and the review. The video places him near the loop, which fits D-010.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Thumbs feedback changes the next ranking",
+   "at": "13:17",
+   "mark": "use",
+   "why": "A vote moves topic and source weights that later runs read. This is the feedback loop in the candidate below.",
+   "decision": "D-110"
+  },
+  {
+   "item": "Narrow tools, not file or code access",
+   "at": "15:41",
+   "mark": "use",
+   "why": "The news agent has a few tools for search, read, and present. It cannot change code. The harness gives each agent only the tools its job needs.",
+   "decision": "D-023"
+  },
+  {
+   "item": "Pi as the base, extended by Tyler",
+   "at": "17:16",
+   "mark": "open",
+   "why": "The video names Pi as the base. The harness base is still undecided, so this is context only.",
+   "decision": "D-018"
+  },
+  {
+   "item": "Each step is checkpointed and resumes",
+   "at": "18:30",
+   "mark": "use",
+   "why": "A crash resumes at the last finished step, and finished work is not paid for twice. This is the checkpointed run in the candidate below.",
+   "decision": "D-105"
+  },
+  {
+   "item": "Watch the tokens, use cheap models",
+   "at": "20:57",
+   "mark": "refuse",
+   "why": "Costs are tracked by hand, and cheap models carry the gate. Tyler's harness should track spend per run before it counts a run as useful.",
+   "decision": "D-025"
+  }
+ ],
+ "repos": [
+  {
+   "name": "pi-durable-news-agent",
+   "href": "https://github.com/disler/pi-durable-news-agent",
+   "local": "/Users/mbp/workspaces/disler/pi-durable-news-agent",
+   "mark": "open",
+   "why": "The reference for a scheduled, checkpointed sweep with a cheap judge in front. Whether the harness uses this code waits on the harness base (D-018) and on where the harness code lives (D-019).",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-110",
+   "D-111"
+  ],
+  "touches": [
+   "D-002",
+   "D-008",
+   "D-009",
+   "D-010",
+   "D-015",
+   "D-018",
+   "D-022",
+   "D-023",
+   "D-025",
+   "D-075",
+   "D-105"
+  ]
+ },
+ "implementation": {
+  "id": "I-48",
+  "title": "Scheduled sweep with checkpoints",
+  "what": "A Cron Trigger starts a Cloudflare Workflow every few minutes. The Workflow runs gather, then a cheap gate through AI Gateway, then dedupe and rank, with each step checkpointed. A thumbs vote on a card updates source weights in storage, and the next sweep reads them.",
+  "doneWhen": "A cron-started sweep runs on Cloudflare. A forced failure after the gate step resumes without repeating gather or gate, and a downvote on a source lowers its weight for the next sweep.",
+  "check": null,
+  "dependsOn": [
+   "I-26",
+   "I-41"
+  ],
+  "implements": [
+   "D-105",
+   "D-110",
+   "D-008",
+   "D-022"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Cron tick starts sweep",
+     "detail": "A Cron Trigger starts the Workflow every few minutes."
+    },
+    {
+     "id": "gather",
+     "kind": "code",
+     "label": "Gather sources",
+     "detail": "The Workflow gathers sources and checkpoints the result before the next step."
+    },
+    {
+     "id": "cls",
+     "kind": "gate",
+     "label": "Cheap gate keeps items",
+     "detail": "A cheap classifier through AI Gateway judges each item before any expensive model call."
+    },
+    {
+     "id": "rank",
+     "kind": "code",
+     "label": "Dedupe and rank",
+     "detail": "Repeat coverage folds into one story, the rest are ranked, and the top few are kept."
+    },
+    {
+     "id": "pick",
+     "kind": "agent",
+     "label": "Agent picks research and card",
+     "detail": "The agent decides which research to run and which card to show."
+    },
+    {
+     "id": "weights",
+     "kind": "store",
+     "label": "Source weights in storage",
+     "detail": "A thumbs vote lowers or raises a source's weight in storage, and the next sweep reads it."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Sweep resumes without repeats",
+     "detail": "A cron-started sweep runs on Cloudflare. After a forced failure it resumes without repeating gather or gate, and a downvote lowers a source's weight for the next sweep."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Failure after gate",
+     "detail": "The failure is recorded at the gate step, so the next run resumes there."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "gather"
+    },
+    {
+     "from": "gather",
+     "to": "cls"
+    },
+    {
+     "from": "cls",
+     "to": "rank",
+     "label": "pass"
+    },
+    {
+     "from": "rank",
+     "to": "pick"
+    },
+    {
+     "from": "pick",
+     "to": "weights"
+    },
+    {
+     "from": "weights",
+     "to": "done"
+    },
+    {
+     "from": "cls",
+     "to": "bad",
+     "kind": "fail",
+     "label": "fail"
+    }
+   ]
+  }
+ }
+}

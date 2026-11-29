@@ -1,0 +1,255 @@
+{
+ "n": 44,
+ "name": "The meta factory",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "A meta factory is a factory that builds other factories. Each software factory is a small team of agents with one job each, plus a spec and a change log. The meta factory keeps the empty templates those factories are cloned from.",
+  "When a feature proves itself in a running factory, it is backported into the empty template. Every factory spun up after that starts with the feature already in place. Each change to a template is recorded in an append-only change log with its reason and diff. A human accepts or rejects the change before it lands.",
+  "This matters because the work of building a factory repeats. Encoding it once means the next factory starts ahead of the last one. The human stays near the loop, at the approval gates, and does not have to re-explain the setup each time."
+ ],
+ "frames": [
+  {
+   "t": "3:07",
+   "file": "frames/000187.715.jpg",
+   "alt": "Dimmed feature map grid with feature cards across the factory levels",
+   "caption": "The feature map. Each factory level unlocks more features on a grid."
+  },
+  {
+   "t": "10:22",
+   "file": "frames/000622.424.jpg",
+   "alt": "Template page titled TSF Level 3 plus plus with notes, showing counts for specs, tools and agents",
+   "caption": "A new template cloned from Level 3, with a notes feature added to it."
+  },
+  {
+   "t": "15:28",
+   "file": "frames/000928.696.jpg",
+   "alt": "Agent chat asking the engineer to approve a harness change to the template",
+   "caption": "The human near the loop gate. The agent asks, and the engineer accepts or declines."
+  },
+  {
+   "t": "18:56",
+   "file": "frames/001136.171.jpg",
+   "alt": "Slide in the feature map titled F49 Human Near The Loop",
+   "caption": "Human near the loop is a feature of the factory, so approvals can be tuned up or down."
+  },
+  {
+   "t": "24:41",
+   "file": "frames/001481.962.jpg",
+   "alt": "Change log view listing template changes with their diffs and status",
+   "caption": "Each template change lands in a change log with its diff, so the history can be read later."
+  }
+ ],
+ "code": [],
+ "noCode": "The video names no repo, and the mirror catalog lists none for this video. There is no checkout to read, so the source is the video itself: its transcript and frames.",
+ "items": [
+  {
+   "item": "A meta factory builds the factories",
+   "at": "0:49",
+   "mark": "use",
+   "why": "Tyler's harness would need one place that creates and retires factories, not one hand-built factory per problem.",
+   "decision": "D-020"
+  },
+  {
+   "item": "The meta factory starts empty and tracks templates and owners",
+   "at": "3:36",
+   "mark": null,
+   "why": "Gives the harness a base state to clone from. Templates and owners are data, not code.",
+   "decision": null
+  },
+  {
+   "item": "The lead agent is the single interface to all agents",
+   "at": "5:00",
+   "mark": "open",
+   "why": "One entry point for Tyler across factories. Whether it is a single Worker endpoint is still open.",
+   "decision": "D-033"
+  },
+  {
+   "item": "A template holds its spec, its running factories, and a change log",
+   "at": "7:25",
+   "mark": "use",
+   "why": "The template is the thing the harness clones. Its spec and log must live beside it.",
+   "decision": "D-063"
+  },
+  {
+   "item": "Clone a new empty template from Level 3",
+   "at": "9:26",
+   "mark": "use",
+   "why": "A new factory is a copy of a known good template, not a fresh build.",
+   "decision": "D-104"
+  },
+  {
+   "item": "Template changes are tracked in an append-only log",
+   "at": "12:45",
+   "mark": "use",
+   "why": "Tyler can read every decision made against a template after the fact.",
+   "decision": "D-063"
+  },
+  {
+   "item": "The human accepts a template change before it is committed",
+   "at": "15:11",
+   "mark": "refuse",
+   "why": "A template change reaches every future factory, so it needs a human gate.",
+   "decision": "D-017"
+  },
+  {
+   "item": "Spin up a factory from the template, after approval",
+   "at": "16:47",
+   "mark": "use",
+   "why": "The approval step sits between the agent asking and the factory existing.",
+   "decision": "D-010"
+  },
+  {
+   "item": "A factory owner agent owns one factory's change log",
+   "at": "19:08",
+   "mark": "open",
+   "why": "Each running factory gets its own agent for its changes. Whether the harness does this is still open.",
+   "decision": "D-033"
+  },
+  {
+   "item": "Factories message each other through a mailbox tool",
+   "at": "23:45",
+   "mark": "open",
+   "why": "Cross-factory messages would need a store and a permission check. Not decided yet.",
+   "decision": "D-076"
+  },
+  {
+   "item": "Approvals can be tuned up or down",
+   "at": "22:18",
+   "mark": "use",
+   "why": "Tyler sets how often he is asked. Some changes need a gate, some do not.",
+   "decision": "D-010"
+  },
+  {
+   "item": "The model is one part of the story, the system is the rest",
+   "at": "25:23",
+   "mark": null,
+   "why": "Supports the harness choice to build the system around the model, not to rent one.",
+   "decision": null
+  }
+ ],
+ "repos": [],
+ "decisions": {
+  "introduces": [
+   "D-104"
+  ],
+  "touches": [
+   "D-008",
+   "D-010",
+   "D-016",
+   "D-017",
+   "D-020",
+   "D-021",
+   "D-022",
+   "D-023",
+   "D-030",
+   "D-033",
+   "D-063",
+   "D-076"
+  ]
+ },
+ "implementation": {
+  "id": "I-44",
+  "title": "Template with a gated change log",
+  "what": "Store the factory template as a versioned file set in R2. A Worker takes a template change as a pending proposal, writes its reason and diff to an append-only D1 change log, and applies it only after Tyler accepts it. Creating a factory copies the current template.",
+  "doneWhen": "A proposed template change stays pending with no effect until accepted, the accepted change appears as one new log row, and a factory created afterward contains it.",
+  "check": null,
+  "dependsOn": [
+   "I-22",
+   "I-40"
+  ],
+  "implements": [
+   "D-104",
+   "D-063"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Propose template change",
+     "detail": "A change to the factory template starts as a proposal with its reason and diff."
+    },
+    {
+     "id": "prop",
+     "kind": "store",
+     "label": "Hold as pending proposal",
+     "detail": "A Worker keeps the proposal pending. Nothing in the template changes yet."
+    },
+    {
+     "id": "rev",
+     "kind": "human",
+     "label": "Tyler accepts or rejects",
+     "detail": "Tyler reviews the diff. Only an accept lets the change land."
+    },
+    {
+     "id": "gate",
+     "kind": "gate",
+     "label": "Accepted?",
+     "detail": "The change is applied only when Tyler has accepted it."
+    },
+    {
+     "id": "apply",
+     "kind": "store",
+     "label": "Append one log row",
+     "detail": "The accepted change is written as one new row in the append-only D1 change log, and the R2 template version advances."
+    },
+    {
+     "id": "fac",
+     "kind": "code",
+     "label": "Create factory from template",
+     "detail": "A factory created afterward copies the current template, so it contains the change."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Pending until accepted",
+     "detail": "The proposal stays pending with no effect until accepted, the accepted change adds one log row, and a later factory contains it."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Rejected, no effect",
+     "detail": "A rejected proposal stays out of the template and adds no log row."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "prop"
+    },
+    {
+     "from": "prop",
+     "to": "rev"
+    },
+    {
+     "from": "rev",
+     "to": "gate"
+    },
+    {
+     "from": "gate",
+     "to": "apply",
+     "label": "accept"
+    },
+    {
+     "from": "apply",
+     "to": "fac"
+    },
+    {
+     "from": "fac",
+     "to": "done"
+    },
+    {
+     "from": "gate",
+     "to": "bad",
+     "kind": "fail",
+     "label": "reject"
+    }
+   ]
+  }
+ }
+}
