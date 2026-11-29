@@ -2736,6 +2736,11 @@
    "introducedIn": 8,
    "touchedBy": [
     {
+     "n": 10,
+     "note": "D-044 refuses a blocklist as the guard, while D-038 checks a rule file before every command. They agree only if the rule file is a floor under the tool boundary, not the guard itself. Tyler decides which it is.",
+     "challenge": true
+    },
+    {
      "n": 14,
      "note": "Every tool call is checked against a rules file before it runs, and blocks are logged with a reason. Same decision as D-038, which covers agent commands; this extends it to all tool calls.",
      "challenge": false
@@ -3333,6 +3338,11 @@
    "decidedBy": "agent",
    "introducedIn": 18,
    "touchedBy": [
+    {
+     "n": 21,
+     "note": "D-071 makes one shared task list the only place open work lives, while D-062 keeps task status in the plan file. Run state needs one home. Tyler decides: the plan file or the task list.",
+     "challenge": true
+    },
     {
      "n": 44,
      "note": "Each template and factory change appends one row with its reason and diff, and rows are never edited. Same append-only rule as plan metadata.",
