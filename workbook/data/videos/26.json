@@ -1,0 +1,274 @@
+{
+ "n": 26,
+ "name": "Orchestrating a visible fleet",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan runs several coding agents at once and needs three things: a way to start a team fast, a way to see every agent while it works, and a way for one agent to drive the others. He uses cmux, a Mac terminal, as the place where the fleet lives. Each agent gets its own pane, and an orchestrator agent can type into any pane, read the screen back, and open or close panes.",
+  "The control loop is four verbs: send text, read the screen, open a surface, close a surface. A lead agent sits in one pane and its workers sit in others, in three tiers: orchestrator, leads, workers. Events such as a finished agent or a notification wake the orchestrator, so it does not have to poll every pane to find out what happened. Reading the screen is still a poll, because the text an agent prints has no event for it.",
+  "The point is the same as the other videos in this arc: an agent you cannot see is an agent you cannot improve. Tyler needs to watch what each agent does, and the orchestrator needs to reach every agent without a human in the middle. The tool is Mac-only and runs on the host, so the harness takes the pattern, not the terminal."
+ ],
+ "frames": [
+  {
+   "t": "2:40",
+   "file": "frames/000149.103.jpg",
+   "alt": "Slide: three problems on the left and their solutions on the right, with a cmux demo behind it",
+   "caption": "The three problems the video sets out to solve: no programmatic access, no way to monitor, and slow team launch."
+  },
+  {
+   "t": "7:30",
+   "file": "frames/000447.310.jpg",
+   "alt": "Slide: the control loop, with send, read screen, and open or close surface around a loop",
+   "caption": "The whole control surface is four verbs. The orchestrator sends, reads, and opens or closes."
+  },
+  {
+   "t": "13:50",
+   "file": "frames/000825.038.jpg",
+   "alt": "Terminal panes with orange arrows showing delegation from the orchestrator to team leads and workers",
+   "caption": "Delegation between tiers. Any agent can prompt any other, so the channel is flat even with a top orchestrator."
+  },
+  {
+   "t": "17:00",
+   "file": "frames/001003.962.jpg",
+   "alt": "Slide: monitor, orchestrate, and launch your fleet of agents, with three bullet points and a fleet diagram",
+   "caption": "Monitor, orchestrate, and launch are the three jobs of the fleet layer."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/learning-cmux-with-agents/prompts/PATTERNS-read-and-notify.md",
+   "note": "The read, wait, and notify patterns. Push for events, poll only for content. This is the rule the harness would copy."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/learning-cmux-with-agents/prompts/15-race-and-notify.md",
+   "note": "Three agents race one task, and the first completion notifies the orchestrator, which stops the others. Shows the race pattern from the video."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/learning-cmux-with-agents/scripts/spawn_fast.py",
+   "note": "Boots a five-pane team from one layout file and writes a spawn record the orchestrator attaches to. The fast-launch idea, in one script."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/learning-cmux-with-agents/.claude/agents/lead.md",
+   "note": "The lead tier as a subagent definition. Shows how a lead is told to delegate to workers instead of doing the work itself."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Three tiers: orchestrator, leads, workers",
+   "at": "0:48",
+   "mark": "open",
+   "why": "The harness starts with one agent per run. Leads and workers only make sense once a factory run needs more than one agent.",
+   "decision": "D-033"
+  },
+  {
+   "item": "Agentic access to every terminal",
+   "at": "2:55",
+   "mark": "use",
+   "why": "Every agent in the harness must be reachable by program, not by a human clicking. The harness reaches sandboxes through an API, and that is the same idea.",
+   "decision": "D-023"
+  },
+  {
+   "item": "An agent you cannot see is one you cannot improve",
+   "at": "3:46",
+   "mark": "use",
+   "why": "Tyler must be able to open any running agent and read what it is doing. This is the basis for the agent-output candidate.",
+   "decision": "D-082"
+  },
+  {
+   "item": "The control loop: send, read the screen, open and close",
+   "at": "7:19",
+   "mark": null,
+   "why": "The harness needs the same four verbs against its sandboxes: start, send input, read output, stop.",
+   "decision": null
+  },
+  {
+   "item": "Any agent can prompt any agent",
+   "at": "16:48",
+   "mark": "open",
+   "why": "Flat messaging between agents would skip the run's record and the human checkpoints. The harness keeps messages in the workflow.",
+   "decision": "D-076"
+  },
+  {
+   "item": "Race eight agents, first good answer wins",
+   "at": "18:58",
+   "mark": null,
+   "why": "A race is a factory step: several agents try one task, and the run keeps one answer. It belongs to the factory arc, not to the core.",
+   "decision": null
+  },
+  {
+   "item": "Mac only, and a young tool",
+   "at": "21:22",
+   "mark": "use",
+   "why": "The fleet lives in a terminal on the host. That conflicts with agents running in Cloudflare sandboxes.",
+   "decision": "D-009"
+  },
+  {
+   "item": "Notification events wake the orchestrator",
+   "at": "22:57",
+   "mark": "use",
+   "why": "The orchestrator should be woken by an event when an agent exits, not by a loop that checks each agent.",
+   "decision": "D-083"
+  },
+  {
+   "item": "A just recipe boots a whole team in one line",
+   "at": "26:08",
+   "mark": "open",
+   "why": "Launching a team by one command is wanted. Which tool holds that command, just or the package scripts, is still open.",
+   "decision": "D-029"
+  },
+  {
+   "item": "Programmable matters more than any feature",
+   "at": "29:22",
+   "mark": "use",
+   "why": "Dan's test is the same as Tyler's: a tool with no programmatic access is ignored. The harness applies that test to every part it adds.",
+   "decision": "D-023"
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/learning-cmux-with-agents",
+   "href": "https://github.com/disler/learning-cmux-with-agents",
+   "local": "/Users/mbp/workspaces/disler/learning-cmux-with-agents",
+   "mark": "refuse",
+   "why": "The prompts drive cmux on the Mac host. The harness runs agents in Cloudflare sandboxes, so the repo is a reference for the patterns, not a dependency.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-082",
+   "D-083"
+  ],
+  "touches": [
+   "D-008",
+   "D-009",
+   "D-010",
+   "D-023",
+   "D-029",
+   "D-033",
+   "D-076"
+  ]
+ },
+ "implementation": {
+  "id": "I-26",
+  "title": "Live output and event wake-up",
+  "what": "Each agent's sandbox streams its output to a Durable Object as it prints. When an agent exits, the sandbox posts an event that resumes the Cloudflare Workflow for that run. Tyler opens a running agent in the workbook to see its output.",
+  "doneWhen": "A run with two agents shows live output for both while they run, and the workflow resumes within 5 seconds of the second agent's exit event.",
+  "check": null,
+  "dependsOn": [
+   "I-01",
+   "I-05",
+   "I-10"
+  ],
+  "implements": [
+   "D-082",
+   "D-083"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start a two-agent run",
+     "detail": "A run starts with two agents, each in its own sandbox."
+    },
+    {
+     "id": "a",
+     "kind": "agent",
+     "label": "Agent A works",
+     "detail": "Agent A runs in its sandbox and prints output as it works."
+    },
+    {
+     "id": "b",
+     "kind": "agent",
+     "label": "Agent B works",
+     "detail": "Agent B runs in its own sandbox at the same time as Agent A."
+    },
+    {
+     "id": "out",
+     "kind": "store",
+     "label": "Output streamed to Durable Object",
+     "detail": "Each agent's printed output is written to a Durable Object as it prints, so it can be read while the agent runs."
+    },
+    {
+     "id": "ev",
+     "kind": "code",
+     "label": "Exit event resumes workflow",
+     "detail": "When an agent exits, its sandbox posts an event that resumes the Cloudflare Workflow for the run."
+    },
+    {
+     "id": "gate",
+     "kind": "gate",
+     "label": "Resumed within 5 seconds?",
+     "detail": "The workflow must resume within 5 seconds of the second agent's exit event."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Late resume reported",
+     "detail": "A resume later than 5 seconds is reported as a failed run."
+    },
+    {
+     "id": "human",
+     "kind": "human",
+     "label": "Tyler opens a running agent",
+     "detail": "Tyler opens an agent in the workbook to see its live output."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Live output for both agents",
+     "detail": "A run with two agents shows live output for both while they run, and the workflow resumes within 5 seconds."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "a",
+     "kind": "fork"
+    },
+    {
+     "from": "p",
+     "to": "b",
+     "kind": "fork"
+    },
+    {
+     "from": "a",
+     "to": "out"
+    },
+    {
+     "from": "b",
+     "to": "out"
+    },
+    {
+     "from": "out",
+     "to": "ev"
+    },
+    {
+     "from": "ev",
+     "to": "gate"
+    },
+    {
+     "from": "gate",
+     "to": "human",
+     "label": "within 5s"
+    },
+    {
+     "from": "gate",
+     "to": "bad",
+     "kind": "fail",
+     "label": "over 5s"
+    },
+    {
+     "from": "human",
+     "to": "done"
+    }
+   ]
+  }
+ }
+}

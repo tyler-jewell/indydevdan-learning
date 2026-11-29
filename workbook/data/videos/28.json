@@ -1,0 +1,229 @@
+{
+ "n": 28,
+ "name": "Benchmarks for model choice",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan argues that one benchmark index hides what matters. An index squeezes many tests into one number, so it can rank two models as tied when their cost, speed, and error rate are far apart. He picks five benchmarks that each test a different part of the work: pure coding in a terminal, knowledge work in consulting, law, and finance, guardrail breaks, honesty, and long-running software tasks.",
+  "Each benchmark is read the same way. Look for variance, where models separate instead of bunching at the top or the bottom. Look at score next to tokens, time, and cost per task. Dan's test is useful output per hour of token spend. He also treats an agent that can say it does not know as a good result, because it gets no penalty for abstaining on the hallucination test.",
+  "The reason this matters is that a model is one slot in a stack, not the whole system. Dan's advice is to combine models by the work each step does, not to select one model for everything. A choice made from the right benchmark can be cheaper and as good for a given step. A choice made from the headline index can cost several times more for the same result."
+ ],
+ "frames": [
+  {
+   "t": "2:30",
+   "file": "frames/000148.929.jpg",
+   "alt": "Diagram: Terminal-Bench 4.0. A task prompt goes to an agent that works in a prepared container, then leaves a resulting state.",
+   "caption": "A pure agentic coding benchmark. A verifier checks the final state, so the result is pass or fail."
+  },
+  {
+   "t": "9:10",
+   "file": "frames/000526.214.jpg",
+   "alt": "Leaderboard page for APEX Agents, with rows for investment banking, management consulting, and corporate law.",
+   "caption": "Knowledge work tasks in three professions, used as a proxy for other domains."
+  },
+  {
+   "t": "20:25",
+   "file": "frames/001221.214.jpg",
+   "alt": "AA-Omniscience diagram: answers are graded correct, partial, incorrect, or not attempted, and the index is higher when the model abstains instead of guessing wrong.",
+   "caption": "Abstaining scores above a wrong answer, so an honest exit is worth more than a guess."
+  },
+  {
+   "t": "28:00",
+   "file": "frames/001668.000.jpg",
+   "alt": "Model chart grouped into tiers, with state-of-the-art models at the top and workhorse and lightweight models below, plotted by cost and performance.",
+   "caption": "Dan's three tiers: state-of-the-art, workhorse, and lightweight. Cheaper tiers are often enough for a given step."
+  }
+ ],
+ "code": [],
+ "noCode": "No repo is linked to this video in the curriculum or the mirror catalog. The source is the video itself (YouTube 9weiIHy9T_0). The benchmarks are external sites linked in its description, not checked-out code.",
+ "items": [
+  {
+   "item": "Indexes hide the trade-offs that matter",
+   "at": "0:00",
+   "mark": null,
+   "why": "Tyler's harness should not pick a model from one headline score. Context for the decisions below.",
+   "decision": null
+  },
+  {
+   "item": "Pick five benchmarks that match the work",
+   "at": "1:50",
+   "mark": null,
+   "why": "The harness's model choice should follow the kind of work each step does, measured on that work.",
+   "decision": null
+  },
+  {
+   "item": "Terminal-Bench: pass or fail from a verifier",
+   "at": "2:19",
+   "mark": null,
+   "why": "Coding steps can be judged by a checker on the final state, the same idea as the run's own lint and test step.",
+   "decision": null
+  },
+  {
+   "item": "Score next to tokens, time, and cost",
+   "at": "4:47",
+   "mark": "open",
+   "why": "A model that scores well but burns tokens may cost more than it returns. The harness needs those numbers per step.",
+   "decision": "D-024"
+  },
+  {
+   "item": "Domain proxies for knowledge work",
+   "at": "9:05",
+   "mark": "use",
+   "why": "Tyler's harness will run outside software too. A hard benchmark in a related domain is a stand-in for it.",
+   "decision": "D-032"
+  },
+  {
+   "item": "Guardrail breaks count as failures",
+   "at": "16:44",
+   "mark": null,
+   "why": "A run that finishes but breaks a rule has failed. This fits the review-at-the-ends rule and the no-skip-on-host rule.",
+   "decision": null
+  },
+  {
+   "item": "A model can abstain and lose nothing",
+   "at": "20:18",
+   "mark": "use",
+   "why": "A step should be able to end as not attempted, instead of guessing. Dan uses this as the honesty test.",
+   "decision": "D-084"
+  },
+  {
+   "item": "Workhorse models cost a tenth of the state-of-the-art",
+   "at": "27:54",
+   "mark": "use",
+   "why": "Most steps can run on a cheaper tier, so a single top model for every step is wasteful.",
+   "decision": "D-086"
+  },
+  {
+   "item": "Goal: agents run with no human in the loop",
+   "at": "30:41",
+   "mark": "use",
+   "why": "Dan's goal is oversight-free runs. Tyler keeps review at the prompt and at the review step, so this is a disagreement.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Small agent teams and self-healing",
+   "at": "37:04",
+   "mark": null,
+   "why": "Recovering from a failed step without a human is a later problem. The harness only needs the honest exit now.",
+   "decision": null
+  }
+ ],
+ "repos": [],
+ "decisions": {
+  "introduces": [
+   "D-086"
+  ],
+  "touches": [
+   "D-003",
+   "D-010",
+   "D-024",
+   "D-032",
+   "D-084"
+  ]
+ },
+ "implementation": {
+  "id": "I-28",
+  "title": "Per-step model and an honest exit",
+  "what": "Each workflow step names its model tier in config and calls it through an AI Gateway route. A step can finish as not attempted instead of guessing, and the run log records the model, tokens, and time for every step.",
+  "doneWhen": "Two steps run on two different models set in config, a step given an unanswerable question ends as not-attempted without a repeat call, and the run log shows the model and token count for each step.",
+  "check": null,
+  "dependsOn": [
+   "I-02",
+   "I-04",
+   "I-15"
+  ],
+  "implements": [
+   "D-086",
+   "D-084"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Run the workflow",
+     "detail": "The workflow starts with its steps in order."
+    },
+    {
+     "id": "cfg",
+     "kind": "code",
+     "label": "Read model tier per step",
+     "detail": "Each step's model tier is read from config, not from code."
+    },
+    {
+     "id": "s1",
+     "kind": "agent",
+     "label": "Step one on model A",
+     "detail": "Step one calls its configured model tier through an AI Gateway route."
+    },
+    {
+     "id": "gate",
+     "kind": "gate",
+     "label": "Question answerable?",
+     "detail": "The step checks whether it can answer before it guesses."
+    },
+    {
+     "id": "s2",
+     "kind": "agent",
+     "label": "Step two on model B",
+     "detail": "Step two runs on a different model tier set in config."
+    },
+    {
+     "id": "na",
+     "kind": "fail",
+     "label": "Not attempted",
+     "detail": "An unanswerable step ends as not attempted and makes no repeat call."
+    },
+    {
+     "id": "log",
+     "kind": "store",
+     "label": "Run log with model and tokens",
+     "detail": "The run log records the model, tokens, and time for every step."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Two models, one log",
+     "detail": "Two steps run on two models set in config, and the run log shows the model and token count for each step."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "cfg"
+    },
+    {
+     "from": "cfg",
+     "to": "s1"
+    },
+    {
+     "from": "s1",
+     "to": "gate"
+    },
+    {
+     "from": "gate",
+     "to": "s2",
+     "label": "answerable"
+    },
+    {
+     "from": "gate",
+     "to": "na",
+     "kind": "fail",
+     "label": "unanswerable"
+    },
+    {
+     "from": "s2",
+     "to": "log"
+    },
+    {
+     "from": "log",
+     "to": "done"
+    }
+   ]
+  }
+ }
+}

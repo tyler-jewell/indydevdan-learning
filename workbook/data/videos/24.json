@@ -1,0 +1,298 @@
+{
+ "n": 24,
+ "name": "Brief in, memo out",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "A CEO agent and a board of role agents debate one question and hand back a memo. The input is a brief: a markdown file with fixed sections such as stakes, constraints, and key questions. The output is one memo with a recommendation, the tensions between roles, and next actions.",
+  "Each role has its own system prompt and its own expertise file, and every role loads the same business context. In each round the board answers the CEO in parallel. The CEO keeps the debate going until a time or spend limit from the config is reached. Then it asks each role for a closing statement and writes the memo. The full conversation is saved, with who spoke to whom.",
+  "The value is in the conflicting stances and the forced limits. A decision needs inputs, constraints, and an end. The brief check and the budget cap are the parts a harness can enforce, so they matter most for Tyler's harness."
+ ],
+ "frames": [
+  {
+   "t": "3:17",
+   "file": "frames/000178.736.jpg",
+   "alt": "Slide: uncertainty in, decision out, with the brief as input and the memo as output",
+   "caption": "The whole system is input and output. The brief goes in, the memo comes out."
+  },
+  {
+   "t": "10:13",
+   "file": "frames/000605.715.jpg",
+   "alt": "Terminal: the CEO and board run starts, with the time and budget limits shown",
+   "caption": "A one-shot run. The only command is begin, and the limits show before the first round."
+  },
+  {
+   "t": "16:15",
+   "file": "frames/000973.116.jpg",
+   "alt": "File tree: the CEO agent folder with briefs, debates, memos, and one file per role",
+   "caption": "The config, the briefs, the debates, the memos, and each role's own prompt are plain files."
+  },
+  {
+   "t": "25:02",
+   "file": "frames/001499.393.jpg",
+   "alt": "Expertise file: a role's running notes on the question, open next to its memo",
+   "caption": "The expertise file is the agent's own notes, kept across runs."
+  },
+  {
+   "t": "34:37",
+   "file": "frames/002075.318.jpg",
+   "alt": "Terminal: the board list with each role and its model",
+   "caption": "Each role is a named agent with its own model and prompt."
+  }
+ ],
+ "code": [],
+ "noCode": "No repo is listed for video 24, and the CEO and board code is members-only. Nothing in the mirror to read. The concept is in the transcript and frames above.",
+ "items": [
+  {
+   "item": "One brief in, one memo out",
+   "at": "0:48",
+   "mark": null,
+   "why": "The harness must take a fixed input and return a fixed output, so each run has a clear start and end.",
+   "decision": null
+  },
+  {
+   "item": "Brief must have the required sections",
+   "at": "3:17",
+   "mark": "use",
+   "why": "A brief with no stakes or key questions is refused before any agent runs. The harness checks the shape of the input first.",
+   "decision": "D-078"
+  },
+  {
+   "item": "Time and budget set the debate length",
+   "at": "4:54",
+   "mark": "use",
+   "why": "The CEO stops the debate at a limit from the config, not when the agents run out of things to say.",
+   "decision": "D-079"
+  },
+  {
+   "item": "A run is started once and read at the end",
+   "at": "9:25",
+   "mark": "use",
+   "why": "No chat in the middle. Tyler starts the run with a brief and reads the memo, which matches the two ends of a run.",
+   "decision": "D-010"
+  },
+  {
+   "item": "The harness is customized, not a stock agent",
+   "at": "13:23",
+   "mark": "use",
+   "why": "Roles, prompts, and file layout are Tyler's to define. The harness is built, not rented.",
+   "decision": "D-016"
+  },
+  {
+   "item": "Cost is shown per run, and the limit caps it",
+   "at": "14:13",
+   "mark": "refuse",
+   "why": "One full debate was about $2.50. The harness reports spend so a run can be judged on value, and the budget limits it. Spend is not the goal.",
+   "decision": "D-025"
+  },
+  {
+   "item": "Brief check and config limits in one file",
+   "at": "20:14",
+   "mark": "use",
+   "why": "The required sections are checked against a template. A brief that misses one is rejected.",
+   "decision": "D-078"
+  },
+  {
+   "item": "Every role loads the same business context",
+   "at": "22:39",
+   "mark": null,
+   "why": "Shared context keeps every role on the same facts. The harness passes one context bundle to all roles in a run.",
+   "decision": null
+  },
+  {
+   "item": "Full conversation saved with from and to",
+   "at": "23:26",
+   "mark": "use",
+   "why": "Observability for a run. If the debate is not saved, the harness cannot be measured or improved.",
+   "decision": "D-080"
+  },
+  {
+   "item": "Each role keeps its own expertise file",
+   "at": "25:02",
+   "mark": "use",
+   "why": "Running notes per role let a later run start from earlier work. Whether that helps is not yet proven.",
+   "decision": "D-067"
+  },
+  {
+   "item": "Roles on different models",
+   "at": "33:48",
+   "mark": null,
+   "why": "Dan argues the roles should mix models for real conflict. The harness can pick a model per role through AI Gateway.",
+   "decision": null
+  }
+ ],
+ "repos": [],
+ "decisions": {
+  "introduces": [
+   "D-078",
+   "D-079",
+   "D-080"
+  ],
+  "touches": [
+   "D-003",
+   "D-008",
+   "D-010",
+   "D-012",
+   "D-016",
+   "D-025",
+   "D-067"
+  ]
+ },
+ "implementation": {
+  "id": "I-24",
+  "title": "Brief-in debate run",
+  "what": "A Cloudflare Workflow takes a brief, rejects it unless the required sections are present, then runs a CEO step and board steps in parallel rounds through AI Gateway. It stops at a time or spend limit from the config and writes memo.md and conversation.jsonl to R2 under the run id.",
+  "doneWhen": "A brief missing Stakes is rejected with zero model calls, and a run with a $1 cap stops after the crossing round leaving memo.md and conversation.jsonl in R2 under its run id.",
+  "check": null,
+  "dependsOn": [
+   "I-01",
+   "I-07",
+   "I-15"
+  ],
+  "implements": [
+   "D-078",
+   "D-079",
+   "D-080",
+   "D-008",
+   "D-010"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Submit a brief",
+     "detail": "A markdown brief with fixed sections starts the run."
+    },
+    {
+     "id": "chk",
+     "kind": "gate",
+     "label": "Required sections present?",
+     "detail": "The workflow checks the brief before any model runs. A brief without Stakes is rejected."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Brief rejected",
+     "detail": "The run stops with zero model calls."
+    },
+    {
+     "id": "ceo",
+     "kind": "agent",
+     "label": "CEO step opens the round",
+     "detail": "The CEO agent puts the question to the board for this round, using the shared business context."
+    },
+    {
+     "id": "r1",
+     "kind": "agent",
+     "label": "Board role answers",
+     "detail": "One role agent answers the CEO with its own system prompt and expertise file."
+    },
+    {
+     "id": "r2",
+     "kind": "agent",
+     "label": "Board role answers",
+     "detail": "A second role agent answers in parallel with the same question."
+    },
+    {
+     "id": "r3",
+     "kind": "agent",
+     "label": "Board role answers",
+     "detail": "A third role agent answers in parallel. Each call goes through AI Gateway."
+    },
+    {
+     "id": "lim",
+     "kind": "gate",
+     "label": "Time or spend limit reached?",
+     "detail": "The workflow compares elapsed time and spend with the config limit after each round."
+    },
+    {
+     "id": "close",
+     "kind": "agent",
+     "label": "Closing statements and memo",
+     "detail": "Each role gives a closing statement, then the CEO writes the memo."
+    },
+    {
+     "id": "store",
+     "kind": "store",
+     "label": "Memo and transcript in R2",
+     "detail": "memo.md and conversation.jsonl are written to R2 under the run id."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Memo stops at the cap",
+     "detail": "A brief missing Stakes is rejected with zero model calls, and a run with a $1 cap stops after the crossing round."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "chk"
+    },
+    {
+     "from": "chk",
+     "to": "ceo",
+     "label": "pass"
+    },
+    {
+     "from": "chk",
+     "to": "bad",
+     "kind": "fail",
+     "label": "missing Stakes"
+    },
+    {
+     "from": "ceo",
+     "to": "r1",
+     "kind": "fork"
+    },
+    {
+     "from": "ceo",
+     "to": "r2",
+     "kind": "fork"
+    },
+    {
+     "from": "ceo",
+     "to": "r3",
+     "kind": "fork"
+    },
+    {
+     "from": "r1",
+     "to": "lim"
+    },
+    {
+     "from": "r2",
+     "to": "lim"
+    },
+    {
+     "from": "r3",
+     "to": "lim"
+    },
+    {
+     "from": "lim",
+     "to": "ceo",
+     "kind": "loop",
+     "label": "more rounds",
+     "times": 2
+    },
+    {
+     "from": "lim",
+     "to": "close",
+     "label": "limit hit"
+    },
+    {
+     "from": "close",
+     "to": "store"
+    },
+    {
+     "from": "store",
+     "to": "done"
+    }
+   ]
+  }
+ }
+}

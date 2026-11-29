@@ -1,0 +1,307 @@
+{
+ "n": 29,
+ "name": "Fuse models, gate first",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan's point is that you should not pick one frontier model. You combine several. The fusion harness sends one prompt to two to five models at once. Each model answers on its own, read-only. Then the answers are compared or merged into one result.",
+  "The second idea is the gate. For a build run, a validator writes the acceptance test first, and the test must fail on the untouched repo. The builder then works until the test passes. Each failure is fed back to the builder as text. The gate is code, so the run proves its own result.",
+  "For Tyler this matters because a run should not depend on one model's luck. Fan-out gives him a way to measure. A single writer per checkout and a gate written first keep the cost of extra agents under control."
+ ],
+ "frames": [
+  {
+   "t": "0:59",
+   "file": "frames/000059.325.jpg",
+   "alt": "Title card: Model Fusion, two model streams feeding one engineer's keyboard",
+   "caption": "The core claim: combine compute instead of selecting one model."
+  },
+  {
+   "t": "4:00",
+   "file": "frames/000237.300.jpg",
+   "alt": "Terminal grid: two models answer the same prompt and produce the same table",
+   "caption": "Two independent answers that agree are more useful than one answer."
+  },
+  {
+   "t": "8:00",
+   "file": "frames/000474.600.jpg",
+   "alt": "Flow diagram: PLAN, then VALIDATE, then REVIEW, with a FAIL branch back to the builder",
+   "caption": "The validator loop: a failed gate goes back to the builder, and review happens at the end."
+  },
+  {
+   "t": "12:00",
+   "file": "frames/000682.238.jpg",
+   "alt": "Harness panel with two model columns running in parallel",
+   "caption": "Several agents run at once, each in its own column with its own status."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/fusion-harness/extensions/fusion-harness/fusion-harness.ts",
+   "note": "The extension factory. Read how the slots, the architect, and the commands are wired together."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/fusion-harness/extensions/fusion-harness/modules/writer-lease.ts",
+   "note": "The single-writer lease. A lock file per canonical checkout path; a second writer gets a busy error."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/fusion-harness/extensions/fusion-harness/modules/cmd-build.ts",
+   "note": "The auto-validate loop. It writes the gate first, runs a baseline, then sends failures back to the builder."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Combine model compute, do not pick a winner",
+   "at": "0:00",
+   "mark": "use",
+   "why": "Tyler's harness should not bet a run on one model. Fan-out is the default shape for a read-only step.",
+   "decision": "D-086"
+  },
+  {
+   "item": "Two models agree on the same table",
+   "at": "3:42",
+   "mark": "use",
+   "why": "Agreement is evidence, and a split shows where the answers differ. Both belong in the stored run.",
+   "decision": "D-086"
+  },
+  {
+   "item": "Validator writes the proof before the build",
+   "at": "4:42",
+   "mark": "use",
+   "why": "The gate is written first and must fail on the untouched repo. Only then does the builder start.",
+   "decision": "D-087"
+  },
+  {
+   "item": "Validation loop cuts review in the middle",
+   "at": "7:08",
+   "mark": "use",
+   "why": "A gate that runs before review means less of Tyler's attention goes to checking the middle of a run.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Pi is meant to be customized",
+   "at": "8:45",
+   "mark": "open",
+   "why": "This is Dan's base choice. Tyler's harness base is still open, so this is context only.",
+   "decision": "D-018"
+  },
+  {
+   "item": "Max reasoning costs about three times the tokens",
+   "at": "13:21",
+   "mark": "refuse",
+   "why": "Spend is accepted only when the result is measured better. Extra tokens are not a goal.",
+   "decision": "D-025"
+  },
+  {
+   "item": "A fusion agent merges the results",
+   "at": "19:46",
+   "mark": "open",
+   "why": "Answering and merging are separate steps. The merge can be checked, and it can be skipped.",
+   "decision": "D-088"
+  },
+  {
+   "item": "Build your own harness, not a vendor's",
+   "at": "20:33",
+   "mark": "use",
+   "why": "Same point as owning the harness. Tyler's harness is built from parts he can swap.",
+   "decision": "D-016"
+  },
+  {
+   "item": "Pick the simpler of two builds",
+   "at": "22:09",
+   "mark": null,
+   "why": "Context only. The comparison in this video is not a rule for Tyler's harness.",
+   "decision": null
+  },
+  {
+   "item": "Run the models at maximum reasoning",
+   "at": "10:56",
+   "mark": null,
+   "why": "Context only. Thinking level is set per model slot, not for the whole harness.",
+   "decision": null
+  },
+  {
+   "item": "Next week: open-weight models",
+   "at": "25:24",
+   "mark": null,
+   "why": "Context only. Model choice belongs to the slot question, decided in a later video.",
+   "decision": null
+  }
+ ],
+ "repos": [
+  {
+   "name": "fusion-harness",
+   "href": "https://github.com/disler/fusion-harness",
+   "local": "/Users/mbp/workspaces/disler/fusion-harness",
+   "mark": "open",
+   "why": "The reference for fan-out, the single writer, and the gate. Whether Tyler's harness uses Pi or this extension is not decided.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-087",
+   "D-088"
+  ],
+  "touches": [
+   "D-003",
+   "D-008",
+   "D-010",
+   "D-011",
+   "D-012",
+   "D-016",
+   "D-018",
+   "D-021",
+   "D-025",
+   "D-085",
+   "D-086"
+  ]
+ },
+ "implementation": {
+  "id": "I-29",
+  "title": "Fan-out and one writer",
+  "what": "A run sends one prompt to two or three models through AI Gateway, read-only, and stores each answer. A Durable Object holds the one write lease per repo, and the builder runs only after a gate written first has failed.",
+  "doneWhen": "A run with three models stores three answers, and a second write run on the same repo is refused while the first holds the lease.",
+  "check": null,
+  "dependsOn": [
+   "I-05",
+   "I-06",
+   "I-10"
+  ],
+  "implements": [
+   "D-086",
+   "D-087",
+   "D-021"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "One prompt, one repo",
+     "detail": "A run starts from one prompt against one repo checkout."
+    },
+    {
+     "id": "lease",
+     "kind": "code",
+     "label": "Take the repo write lease",
+     "detail": "A Durable Object holds one write lease per repo. A second write run is refused while the first holds it."
+    },
+    {
+     "id": "m1",
+     "kind": "agent",
+     "label": "Model one answers",
+     "detail": "A read-only call through AI Gateway. It writes nothing to the repo."
+    },
+    {
+     "id": "m2",
+     "kind": "agent",
+     "label": "Model two answers",
+     "detail": "A second model answers the same prompt on its own, read-only."
+    },
+    {
+     "id": "m3",
+     "kind": "agent",
+     "label": "Model three answers",
+     "detail": "A third model answers the same prompt on its own, read-only."
+    },
+    {
+     "id": "saved",
+     "kind": "store",
+     "label": "Store three answers",
+     "detail": "Each model's answer is saved as its own record once all three have answered."
+    },
+    {
+     "id": "val",
+     "kind": "agent",
+     "label": "Validator writes test first",
+     "detail": "The validator writes the acceptance test before any build work starts."
+    },
+    {
+     "id": "testgate",
+     "kind": "gate",
+     "label": "Test fails on clean repo?",
+     "detail": "The test must fail on the untouched repo. If it passes, the run stops."
+    },
+    {
+     "id": "builder",
+     "kind": "agent",
+     "label": "Builder works until test passes",
+     "detail": "The builder edits the one leased checkout until the acceptance test passes."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Three answers, second write refused",
+     "detail": "Three answers are stored, and a second write run on the same repo is refused while the first holds the lease."
+    },
+    {
+     "id": "stopped",
+     "kind": "fail",
+     "label": "Test passes too early",
+     "detail": "The gate failed before the builder ran, so the run names the test that passed on the clean repo."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "lease"
+    },
+    {
+     "from": "lease",
+     "to": "m1",
+     "kind": "fork"
+    },
+    {
+     "from": "lease",
+     "to": "m2",
+     "kind": "fork"
+    },
+    {
+     "from": "lease",
+     "to": "m3",
+     "kind": "fork"
+    },
+    {
+     "from": "m1",
+     "to": "saved"
+    },
+    {
+     "from": "m2",
+     "to": "saved"
+    },
+    {
+     "from": "m3",
+     "to": "saved"
+    },
+    {
+     "from": "saved",
+     "to": "val"
+    },
+    {
+     "from": "val",
+     "to": "testgate"
+    },
+    {
+     "from": "testgate",
+     "to": "builder",
+     "label": "pass"
+    },
+    {
+     "from": "testgate",
+     "to": "stopped",
+     "kind": "fail",
+     "label": "fail"
+    },
+    {
+     "from": "builder",
+     "to": "done"
+    }
+   ]
+  }
+ }
+}

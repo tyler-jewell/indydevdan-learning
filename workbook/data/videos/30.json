@@ -1,0 +1,261 @@
+{
+ "n": 30,
+ "name": "Small agent teams",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "A small agent team is a few specialist agents, each with its own tools, context, prompt, and model. One lead agent sits in front of them. You talk only to the lead. The lead routes the work, and the specialists do it. Dan calls this the middle ground between sub-agent delegation, which returns little, and large agent swarms, which cost too much to coordinate.",
+  "The team talks in a shared chat room. Each agent reads every message. A message that names an agent asks that agent to reply. A message that names only others gets no reply. Dan writes this as a conversation prompt, a social contract for the team. The lead is the one that keeps the room moving. The lead also runs on a timer, so it catches up with the team every minute.",
+  "This matters for Tyler's harness because focus is the constraint. Each agent you add splits your attention. A lead that is the only interface keeps that cost down, and addressed-only replies keep the token bill down. Dan's point about the model is useful here too. The strongest model fits the lead, and cheaper models can fill the specialist seats."
+ ],
+ "frames": [
+  {
+   "t": "2:20",
+   "file": "frames/000138.540.jpg",
+   "alt": "Benchmark chart with a caption that reads UNLESS, plotting models by cost and intelligence",
+   "caption": "Dan's model argument: a top model earns its cost as an orchestrator, not as a default for every seat."
+  },
+  {
+   "t": "9:40",
+   "file": "frames/000573.951.jpg",
+   "alt": "Feature map card F32 Lead agent, with the line AND YOUR TEAM",
+   "caption": "The lead agent is one feature of the factory. It is the single interface to the team."
+  },
+  {
+   "t": "12:40",
+   "file": "frames/000752.074.jpg",
+   "alt": "Generated architecture page for an image platform, from the team's shared room",
+   "caption": "Specialists post their work into the room, and the lead gathers it into one result."
+  },
+  {
+   "t": "15:00",
+   "file": "frames/000890.613.jpg",
+   "alt": "Factory chat with the lead agent and the team conversation open",
+   "caption": "The room is where agents respond only when named, which is the rule that keeps cost and noise down."
+  },
+  {
+   "t": "22:30",
+   "file": "frames/001335.920.jpg",
+   "alt": "Feature map card F35 Human near the loop, with a small diagram of the team",
+   "caption": "Human near the loop: the team asks for decisions and Tyler answers when he can."
+  }
+ ],
+ "code": [],
+ "noCode": "No repo is linked to video 30 in the curriculum or the mirror catalog. The source is the video's own demo of a tiny software factory, which is not in the mirror. Nothing to read in disler.",
+ "items": [
+  {
+   "item": "Small specialist teams beat one generic agent",
+   "at": "0:20",
+   "mark": null,
+   "why": "Context only. Tyler's harness is a team of focused parts, not one agent with every tool.",
+   "decision": null
+  },
+  {
+   "item": "Strongest model as orchestrator, cheaper workers below",
+   "at": "3:02",
+   "mark": "use",
+   "why": "Model choice is per seat. The harness needs a config value per role, not one model for every step.",
+   "decision": "D-086"
+  },
+  {
+   "item": "One lead agent is the single interface",
+   "at": "9:32",
+   "mark": "open",
+   "why": "Tyler talks to one agent, and the lead fans work out. That keeps his attention on one thread.",
+   "decision": "D-033"
+  },
+  {
+   "item": "A shared chat room for the team",
+   "at": "11:01",
+   "mark": "use",
+   "why": "Agents need to see each other's work. A shared room on Cloudflare can be one Durable Object per team.",
+   "decision": "D-089"
+  },
+  {
+   "item": "Agents respond only when named",
+   "at": "15:00",
+   "mark": "use",
+   "why": "Every agent reads the room. Only the named one replies, so the team does not multiply token spend.",
+   "decision": "D-089"
+  },
+  {
+   "item": "Three-round debate before a build",
+   "at": "19:19",
+   "mark": "open",
+   "why": "Debate can improve a plan, but it spends tokens. It needs a measured payoff before it becomes a default.",
+   "decision": "D-090"
+  },
+  {
+   "item": "Lead sets each member's model, tools, and prompt",
+   "at": "20:55",
+   "mark": "use",
+   "why": "Specialisation is the lever. Letting the lead change member settings also lets cost drift, so the rule is open.",
+   "decision": "D-059"
+  },
+  {
+   "item": "Decisions queued as a questionnaire",
+   "at": "23:58",
+   "mark": "use",
+   "why": "The team asks Tyler for decisions and he answers when he is free. This is near the loop, not inside it.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Answers go back in as plain prompts",
+   "at": "25:33",
+   "mark": "use",
+   "why": "A decision answered in the UI returns to the agents as a prompt. The run then resumes without a restart.",
+   "decision": "D-010"
+  }
+ ],
+ "repos": [],
+ "decisions": {
+  "introduces": [
+   "D-089",
+   "D-090"
+  ],
+  "touches": [
+   "D-008",
+   "D-009",
+   "D-010",
+   "D-017",
+   "D-021",
+   "D-022",
+   "D-023",
+   "D-025",
+   "D-033",
+   "D-059",
+   "D-086"
+  ]
+ },
+ "implementation": {
+  "id": "I-30",
+  "title": "Lead and a named-reply room",
+  "what": "On Cloudflare, build one lead Worker and three specialist agents, each as a Durable Object with its own prompt, tools, and model. Put the team in one room object that stores every message. Route a message from Tyler to the lead, and let the lead post it to the room, where only the named agent replies.",
+  "doneWhen": "Tyler sends one message that names one specialist. That specialist replies once. The other two specialists log the message as read and post nothing. The lead's summary of the reply is stored in the room.",
+  "check": null,
+  "dependsOn": [
+   "I-02",
+   "I-06",
+   "I-10"
+  ],
+  "implements": [
+   "D-089",
+   "D-021"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Tyler messages the lead",
+     "detail": "Tyler talks only to the lead agent. He sends one message."
+    },
+    {
+     "id": "lead",
+     "kind": "agent",
+     "label": "Lead posts to the room",
+     "detail": "The lead Worker routes Tyler's message into the shared room, where every agent reads it."
+    },
+    {
+     "id": "gate",
+     "kind": "gate",
+     "label": "Message names an agent?",
+     "detail": "Only a message that names an agent asks for a reply. A message that names none gets no reply."
+    },
+    {
+     "id": "room",
+     "kind": "store",
+     "label": "Room stores the message",
+     "detail": "One room Durable Object stores every message in order."
+    },
+    {
+     "id": "spec",
+     "kind": "agent",
+     "label": "Named specialist replies once",
+     "detail": "The one specialist named in the message replies a single time."
+    },
+    {
+     "id": "others",
+     "kind": "code",
+     "label": "Other two log read",
+     "detail": "The two unnamed specialists log the message as read and post nothing."
+    },
+    {
+     "id": "sum",
+     "kind": "agent",
+     "label": "Lead summarizes the reply",
+     "detail": "The lead reads the specialist's reply and writes a short summary of it."
+    },
+    {
+     "id": "save",
+     "kind": "store",
+     "label": "Summary stored in room",
+     "detail": "The lead's summary is saved in the room next to the reply."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "One reply, summary stored",
+     "detail": "One message names one specialist, that specialist replies once, the other two post nothing, and the lead's summary is stored in the room."
+    },
+    {
+     "id": "nofail",
+     "kind": "fail",
+     "label": "No agent named",
+     "detail": "The message named no specialist, so no agent replies and the run reports that."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "lead"
+    },
+    {
+     "from": "lead",
+     "to": "gate"
+    },
+    {
+     "from": "gate",
+     "to": "room",
+     "label": "pass"
+    },
+    {
+     "from": "gate",
+     "to": "nofail",
+     "kind": "fail",
+     "label": "fail"
+    },
+    {
+     "from": "room",
+     "to": "spec",
+     "kind": "fork"
+    },
+    {
+     "from": "room",
+     "to": "others",
+     "kind": "fork"
+    },
+    {
+     "from": "spec",
+     "to": "sum"
+    },
+    {
+     "from": "others",
+     "to": "sum"
+    },
+    {
+     "from": "sum",
+     "to": "save"
+    },
+    {
+     "from": "save",
+     "to": "done"
+    }
+   ]
+  }
+ }
+}

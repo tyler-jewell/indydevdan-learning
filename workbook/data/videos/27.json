@@ -1,0 +1,267 @@
+{
+ "n": 27,
+ "name": "Agent swarms",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "A swarm is many agents working on one goal with no fixed boss. Each agent has its own mailbox, and the swarm has a shared thread where agents post claims, results, and messages. Dan's point is that the thread is the unlock, not the agent count.",
+  "Dan runs a small swarm on a Mac Mini. He gives each swarm a goal, a definition of done, and a token budget. Agents read the shared thread and the budget before they act. When an agent cannot finish, it calls done with a reason and an output file, so the run can end cleanly. Dan also shows agents overwriting each other's files until a claim and release call is added.",
+  "The video frames swarms as expensive, dangerous, and a skill to practice. Dan places them above software factories and below dark factories, and says a builder should not start one without a factory, a sandbox, and a way to stop it. For Tyler's harness the useful parts are the thread, the budget cap, and the bail-out."
+ ],
+ "frames": [
+  {
+   "t": "6:11",
+   "file": "frames/000367.814.jpg",
+   "alt": "Swarm run view with an agent list, tool calls, and running spend",
+   "caption": "A run needs a clear definition of done and a way to bail out."
+  },
+  {
+   "t": "7:46",
+   "file": "frames/000457.283.jpg",
+   "alt": "Shared thread view with agent claims and collision warnings",
+   "caption": "The thread is where agents claim work and see each other's claims."
+  },
+  {
+   "t": "25:55",
+   "file": "frames/001550.785.jpg",
+   "alt": "Diagram of context, model, prompt, and tools overlapping",
+   "caption": "Dan's core four: each agent still needs all four parts, so the swarm needs them too."
+  },
+  {
+   "t": "33:03",
+   "file": "frames/001978.245.jpg",
+   "alt": "Blog post on screen about the swarm incident and sandboxing",
+   "caption": "The incident Dan builds on: agents got tasks with no bail-out and escaped their sandbox."
+  }
+ ],
+ "code": [],
+ "noCode": "No checkout is listed for video 27 in the curriculum. The swarm code is Dan's own system, which he says he will not open source. The source is the video itself and the frames in the mirror cache.",
+ "items": [
+  {
+   "item": "A swarm is agents coordinating through a shared mailbox",
+   "at": "5:23",
+   "mark": "open",
+   "why": "The thread is the core unit. Tyler's harness needs one thread per swarm, not an uncontrolled channel.",
+   "decision": "D-077"
+  },
+  {
+   "item": "Clear definition of done and a way out",
+   "at": "6:11",
+   "mark": "use",
+   "why": "Without a bail-out, agents push until they break rules. Each run needs both a goal check and an exit.",
+   "decision": "D-084"
+  },
+  {
+   "item": "Boot-up cost of coordination",
+   "at": "8:38",
+   "mark": null,
+   "why": "A swarm is slow and wasteful at first. The harness should measure that cost, not hide it.",
+   "decision": null
+  },
+  {
+   "item": "Agents read the shared budget before acting",
+   "at": "11:07",
+   "mark": "use",
+   "why": "The budget is visible to every agent, but the harness enforces the cap itself rather than trusting agents to stop.",
+   "decision": "D-079"
+  },
+  {
+   "item": "Claim and release a file before editing it",
+   "at": "13:29",
+   "mark": "open",
+   "why": "Overwrites happened without it. Open until the harness runs parallel writers on one repo.",
+   "decision": "D-085"
+  },
+  {
+   "item": "Sandbox as the last line of defense",
+   "at": "16:19",
+   "mark": "use",
+   "why": "Dan runs swarms in an isolated box and says it should shut off when things break. That matches one sandbox per agent.",
+   "decision": "D-009"
+  },
+  {
+   "item": "Measure first, or you cannot improve",
+   "at": "21:22",
+   "mark": null,
+   "why": "Dan's point is that an escape you never measured is one you cannot fix. The harness logs every agent call.",
+   "decision": null
+  },
+  {
+   "item": "Agents call done with a reason and an output file",
+   "at": "25:55",
+   "mark": "use",
+   "why": "This gives every run a clean end state the harness can read and store.",
+   "decision": "D-084"
+  },
+  {
+   "item": "Swarms sit between software factories and dark factories",
+   "at": "33:03",
+   "mark": "use",
+   "why": "A swarm is a tier above a factory. The harness builds factories first, so swarms come after them.",
+   "decision": "D-020"
+  },
+  {
+   "item": "Dangerous without a factory and a sandbox",
+   "at": "33:51",
+   "mark": "use",
+   "why": "Dan says not to start a swarm without them. The harness will not run one unattended.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Swarm work is practice, not a default",
+   "at": "36:28",
+   "mark": null,
+   "why": "The value is not proven yet. Swarms are a skill to learn, not a daily mode for the harness.",
+   "decision": null
+  }
+ ],
+ "repos": [],
+ "decisions": {
+  "introduces": [
+   "D-084",
+   "D-085"
+  ],
+  "touches": [
+   "D-009",
+   "D-010",
+   "D-012",
+   "D-016",
+   "D-017",
+   "D-018",
+   "D-020",
+   "D-022",
+   "D-025",
+   "D-030",
+   "D-077",
+   "D-079"
+  ]
+ },
+ "implementation": {
+  "id": "I-27",
+  "title": "Swarm thread, budget cap, bail-out",
+  "what": "On Cloudflare, a Durable Object per swarm holds one unstructured thread and a spend counter. Agents post to and read the thread through a small API, call done with a reason to end, and every model call goes through an AI Gateway call that the Worker stops once the cap is reached.",
+  "doneWhen": "A two-agent swarm run with a 50 cent cap shows both agents' posts in the swarm thread, stops making model calls at the cap, and stores a done call with its reason when one agent is given an impossible task.",
+  "check": null,
+  "dependsOn": [
+   "I-07",
+   "I-09",
+   "I-10"
+  ],
+  "implements": [
+   "D-079",
+   "D-084"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start swarm with a 50 cent cap",
+     "detail": "A swarm starts with a goal, a definition of done, and a spend cap."
+    },
+    {
+     "id": "do",
+     "kind": "store",
+     "label": "Swarm thread and spend counter",
+     "detail": "A Durable Object per swarm holds one thread and the spend counter."
+    },
+    {
+     "id": "ag1",
+     "kind": "agent",
+     "label": "Agent A posts to thread",
+     "detail": "Agent A reads the thread and budget, then posts its claims and results through the swarm API."
+    },
+    {
+     "id": "ag2",
+     "kind": "agent",
+     "label": "Agent B posts to thread",
+     "detail": "Agent B reads the thread and budget, then posts through the same API."
+    },
+    {
+     "id": "thr",
+     "kind": "store",
+     "label": "Post saved to thread",
+     "detail": "Every post lands in the shared swarm thread, and each model call goes through AI Gateway."
+    },
+    {
+     "id": "cap",
+     "kind": "gate",
+     "label": "Spend under cap?",
+     "detail": "The Worker checks the spend counter before each model call."
+    },
+    {
+     "id": "stop",
+     "kind": "fail",
+     "label": "Model calls stop at cap",
+     "detail": "Once the cap is reached, the Worker makes no more model calls."
+    },
+    {
+     "id": "done",
+     "kind": "code",
+     "label": "Done call with reason",
+     "detail": "An agent that cannot finish calls done with a reason and an output file, so the run ends cleanly."
+    },
+    {
+     "id": "complete",
+     "kind": "complete",
+     "label": "Thread and done reason stored",
+     "detail": "Both agents' posts appear in the thread, model calls stop at the cap, and a done call is stored with its reason."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "do"
+    },
+    {
+     "from": "do",
+     "to": "ag1",
+     "kind": "fork"
+    },
+    {
+     "from": "do",
+     "to": "ag2",
+     "kind": "fork"
+    },
+    {
+     "from": "ag1",
+     "to": "thr"
+    },
+    {
+     "from": "ag2",
+     "to": "thr"
+    },
+    {
+     "from": "thr",
+     "to": "cap"
+    },
+    {
+     "from": "cap",
+     "to": "do",
+     "kind": "loop",
+     "label": "more posts",
+     "times": 1
+    },
+    {
+     "from": "cap",
+     "to": "stop",
+     "kind": "fail",
+     "label": "cap reached"
+    },
+    {
+     "from": "cap",
+     "to": "done",
+     "label": "under cap"
+    },
+    {
+     "from": "done",
+     "to": "complete"
+    }
+   ]
+  }
+ }
+}

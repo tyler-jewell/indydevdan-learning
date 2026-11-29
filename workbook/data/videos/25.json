@@ -1,0 +1,300 @@
+{
+ "n": 25,
+ "name": "Agent teams with a till-done gate",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan runs a team of agents instead of one. An orchestrator sits at the top and takes the request. Leads sit in the middle and split the work. Workers at the bottom do one narrow job each. The orchestrator and leads only plan and delegate. The workers build. Each agent keeps its own session, so it remembers what it did last time.",
+  "The team runs on a few plain pieces. A dispatch tool sends a task to a named agent and returns its output. A team file lists who is in each team. A till-done list holds every task, and the run keeps going until that list is empty. Dan's team also has validators that check the output before a lead reports done.",
+  "The point is trust. One agent that fails quietly can ruin a run. A team with clear roles, memory, and a list that must close gives a run a way to notice gaps and recover. Dan also says the orchestrator can swap a model that stops responding. Even so, his own run showed that prompts alone do not hold the roles. A lead broke the rule and wrote a file itself, and the orchestrator called the run done while four agents had failed. The harness has to enforce the roles and check the result."
+ ],
+ "frames": [
+  {
+   "t": "9:00",
+   "file": "frames/000536.143.jpg",
+   "alt": "Team chat with agent streams across several panels, each one a named agent working a task",
+   "caption": "The team is a set of named agents, each with its own stream of work."
+  },
+  {
+   "t": "14:40",
+   "file": "frames/000873.714.jpg",
+   "alt": "Claude Code session in one pane while the team run plays in another",
+   "caption": "Claude Code is used to build the team system, not to build the product directly."
+  },
+  {
+   "t": "17:50",
+   "file": "frames/001022.643.jpg",
+   "alt": "Editor showing the team config file and an agent definition with its front matter",
+   "caption": "The team config and each agent's front matter set who is in the team and what each one can touch."
+  },
+  {
+   "t": "22:40",
+   "file": "frames/001350.286.jpg",
+   "alt": "Run log where some team agents reported results and others did not",
+   "caption": "Some agents failed in the run, so the team needs a way to notice and recover."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-vs-claude-code/extensions/agent-team.ts",
+   "note": "The dispatch_agent tool. The primary agent is limited to this one tool, and each specialist gets its own session file so it can resume on the next dispatch."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-vs-claude-code/.pi/agents/teams.yaml",
+   "note": "Team membership as plain YAML. Each team is a list of agent names, and only members can be dispatched."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-vs-claude-code/extensions/tilldone.ts",
+   "note": "The till-done list. The agent must add tasks before other tools work, and it is nudged to continue while tasks remain open."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-vs-claude-code/.pi/agents/builder.md",
+   "note": "One worker definition. Its tools line is the only place that grants write and bash. The video's leads have no such grant."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Harness supplies orchestration, caching, prompts, skills, and model control",
+   "at": "0:48",
+   "mark": "use",
+   "why": "This is the case for owning the harness. Tyler's harness has to hold these parts itself, on Cloudflare, not inside someone else's product.",
+   "decision": "D-016"
+  },
+  {
+   "item": "Agents keep memory across tasks instead of starting blank",
+   "at": "5:28",
+   "mark": "use",
+   "why": "Each worker resumes its own session on the next dispatch. Tyler's harness needs that state stored outside the sandbox, so it survives between runs.",
+   "decision": "D-070"
+  },
+  {
+   "item": "One orchestrator is the only input",
+   "at": "5:40",
+   "mark": "open",
+   "why": "Dan says input should not grow with the number of agents. Where a run starts is still open, so this is a pressure on the entry point, not a decision.",
+   "decision": "D-015"
+  },
+  {
+   "item": "Till-done list replaces the to-do list",
+   "at": "6:26",
+   "mark": "open",
+   "why": "A run ends only when its tasks close. Tyler's harness needs the same gate, and it needs a limit so a run cannot loop forever.",
+   "decision": "D-071"
+  },
+  {
+   "item": "Orchestrator and leads delegate, workers build",
+   "at": "6:26",
+   "mark": "use",
+   "why": "The roles are the rule. The harness has to enforce them in code, because a prompt alone did not hold them in Dan's run.",
+   "decision": "D-074"
+  },
+  {
+   "item": "Claude Code as meta builder",
+   "at": "8:02",
+   "mark": "use",
+   "why": "Dan builds the team system with Claude Code and the product with his team. This matches the factory rule: build the system that builds the feature.",
+   "decision": "D-020"
+  },
+  {
+   "item": "Soft and hard validators check the output",
+   "at": "9:39",
+   "mark": "use",
+   "why": "A validator is an agent step with a check that runs before review. This is the same idea as the run checking its own work before a human looks.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Swap a model that stops responding",
+   "at": "12:50",
+   "mark": "open",
+   "why": "Dan mixes open models into a team and rotates when one fails. Tyler's harness would need a model slot per agent, and that choice is still open.",
+   "decision": "D-081"
+  },
+  {
+   "item": "A lead wrote the file itself when workers stalled",
+   "at": "13:38",
+   "mark": "use",
+   "why": "A role rule broke under pressure. The worker-only write has to be a permission in the harness, not an instruction.",
+   "decision": "D-074"
+  },
+  {
+   "item": "Front matter sets each agent's domain",
+   "at": "17:49",
+   "mark": "open",
+   "why": "An agent that can only touch its own directory has a small context. Whether rules load per directory is still open.",
+   "decision": "D-013"
+  },
+  {
+   "item": "Orchestrator reported done while four agents failed",
+   "at": "22:37",
+   "mark": "use",
+   "why": "A team's own report of done is not proof. The run needs its own check, which is the validate-in-loop rule, before it counts as complete.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Solve problem classes, not single tasks",
+   "at": "30:57",
+   "mark": null,
+   "why": "Context for the scale phase. A team is worth building when it can take a whole class of work, not one prompt.",
+   "decision": null
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/pi-vs-claude-code",
+   "href": "https://github.com/disler/pi-vs-claude-code",
+   "local": "/Users/mbp/workspaces/disler/pi-vs-claude-code",
+   "mark": "open",
+   "why": "The working reference for dispatch, team files, and the till-done gate. Whether the harness is built on Pi is still open until video 14. The Pi team pattern is not decided for Cloudflare.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-081"
+  ],
+  "touches": [
+   "D-008",
+   "D-010",
+   "D-011",
+   "D-012",
+   "D-013",
+   "D-015",
+   "D-016",
+   "D-018",
+   "D-020",
+   "D-070",
+   "D-071",
+   "D-074"
+  ]
+ },
+ "implementation": {
+  "id": "I-25",
+  "title": "Orchestrator, workers, and a till-done gate",
+  "what": "The harness reads a team file that names an orchestrator and workers. The orchestrator can only dispatch, and each dispatch runs one worker in its own sandbox on Cloudflare with its session kept in a Durable Object. The run reports done only when its till-done list is empty.",
+  "doneWhen": "Dispatching the same worker twice resumes its session, the orchestrator's attempt to write a file is refused, and a run with an open task does not report done.",
+  "check": null,
+  "dependsOn": [
+   "I-06",
+   "I-07",
+   "I-10"
+  ],
+  "implements": [
+   "D-074",
+   "D-070",
+   "D-008"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Request to the orchestrator",
+     "detail": "A request enters the run at the orchestrator."
+    },
+    {
+     "id": "team",
+     "kind": "code",
+     "label": "Read team file",
+     "detail": "The harness reads the team file that names the orchestrator and its workers."
+    },
+    {
+     "id": "orch",
+     "kind": "agent",
+     "label": "Orchestrator dispatches",
+     "detail": "The orchestrator can only dispatch tasks. Its attempt to write a file is refused."
+    },
+    {
+     "id": "w1",
+     "kind": "agent",
+     "label": "Worker runs in sandbox",
+     "detail": "A worker runs one narrow task in its own sandbox on Cloudflare, with its session kept in a Durable Object."
+    },
+    {
+     "id": "w2",
+     "kind": "agent",
+     "label": "Worker runs in sandbox",
+     "detail": "A second worker runs in its own sandbox at the same time as the first."
+    },
+    {
+     "id": "list",
+     "kind": "store",
+     "label": "Till-done list updated",
+     "detail": "Each worker result is recorded against its task on the till-done list."
+    },
+    {
+     "id": "gate",
+     "kind": "gate",
+     "label": "Till-done list empty?",
+     "detail": "The run reports done only when no task is still open."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Not reported done",
+     "detail": "A run with an open task does not report done."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Done with an empty list",
+     "detail": "Counts as implemented when a repeated dispatch resumes its session, the orchestrator's write is refused, and an open task blocks done."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "team"
+    },
+    {
+     "from": "team",
+     "to": "orch"
+    },
+    {
+     "from": "orch",
+     "to": "w1",
+     "kind": "fork"
+    },
+    {
+     "from": "orch",
+     "to": "w2",
+     "kind": "fork"
+    },
+    {
+     "from": "w1",
+     "to": "list"
+    },
+    {
+     "from": "w2",
+     "to": "list"
+    },
+    {
+     "from": "list",
+     "to": "gate"
+    },
+    {
+     "from": "gate",
+     "to": "orch",
+     "kind": "loop",
+     "label": "open tasks",
+     "times": 1
+    },
+    {
+     "from": "gate",
+     "to": "done",
+     "label": "list empty"
+    },
+    {
+     "from": "gate",
+     "to": "bad",
+     "kind": "fail",
+     "label": "still open"
+    }
+   ]
+  }
+ }
+}
