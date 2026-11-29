@@ -44,8 +44,18 @@
      "challenge": false
     },
     {
+     "n": 45,
+     "note": "Raised here as D-105: Runs outlive the laptop.",
+     "challenge": false
+    },
+    {
      "n": 47,
      "note": "Dan keeps run state in SQLite on each device. Tyler's version keeps it in Durable Objects on Cloudflare, which is the same idea on the platform.",
+     "challenge": false
+    },
+    {
+     "n": 48,
+     "note": "Sweep resumes from its last finished step. Same durable run state decision as video 45.",
      "challenge": false
     }
    ],
@@ -59,7 +69,17 @@
    "difficulty": "hard",
    "what": "Where the harness runs: compute, the workflow engine, state storage, and model serving all sit on Cloudflare.",
    "ifUse": "The Worker, Workflows, and storage are built on Cloudflare, so the cost and lock-in sit with that vendor.",
-   "ifNot": "Compute, workflows, and state need another host, and the infra and model serving have to be chosen again."
+   "ifNot": "Compute, workflows, and state need another host, and the infra and model serving have to be chosen again.",
+   "merged": [
+    {
+     "id": "D-105",
+     "short": "Runs outlive the laptop",
+     "question": "Does a run keep its state and resume when the laptop closes or the process restarts?",
+     "answer": "Yes. A run's state lives on Cloudflare, in a Workflow or Durable Object, so it survives restarts and needs no open terminal.",
+     "introducedIn": 45,
+     "how": "folded"
+    }
+   ]
   },
   {
    "id": "D-002",
@@ -614,7 +634,17 @@
    "difficulty": "hard",
    "what": "Each agent run starts in its own isolated sandbox, and it acts freely only inside that sandbox.",
    "ifUse": "Every run gets a sandbox, so a bad action is contained to one disposable box, and sandbox startup and cost apply per run.",
-   "ifNot": "Agents share a host, so one bad run can reach other runs and the host itself."
+   "ifNot": "Agents share a host, so one bad run can reach other runs and the host itself.",
+   "merged": [
+    {
+     "id": "D-045",
+     "short": "Writes go to a run branch",
+     "question": "Do agent writes land on a branch that a revert can undo?",
+     "answer": "Yes. Each run writes to its own git branch in its sandbox, so a bad overwrite is a revert and not a loss.",
+     "introducedIn": 10,
+     "how": "folded"
+    }
+   ]
   },
   {
    "id": "D-010",
@@ -2509,37 +2539,6 @@
    "ifNot": "The run uses flat steps in a Cloudflare Workflow with no lead agent, and the workflow itself does the planning and checking."
   },
   {
-   "id": "D-034",
-   "key": "validator-log-per-check",
-   "slot": null,
-   "area": "observe",
-   "short": "Each validator keeps a log",
-   "question": "Does each validator keep its own log of every check it ran?",
-   "answer": "Yes. Each validator appends a timestamped line for each check, and the harness stores those lines with the run.",
-   "why": "The log lets Tyler see what an agent checked without rerunning it. It feeds the observability work in later videos.",
-   "mark": "use",
-   "decidedBy": "agent",
-   "introducedIn": 5,
-   "touchedBy": [
-    {
-     "n": 43,
-     "note": "Findings are appended as one JSON line as each is produced, the same append-per-line record D-034 uses for check logs.",
-     "challenge": false
-    }
-   ],
-   "proof": "After a run, the stored log for each validator lists every check with a timestamp and a pass or block result, and the entries match the run's trace.",
-   "check": null,
-   "built": null,
-   "tried": [],
-   "principle": "P8",
-   "parent": "D-036",
-   "relation": "refines",
-   "difficulty": "easy",
-   "what": "Whether each validator writes a timestamped line for every check it runs, and the harness stores those lines with the run.",
-   "ifUse": "Each validator appends to its own log, and the run record links to those lines so any check can be replayed.",
-   "ifNot": "Checks leave only a pass or fail verdict, so a later reader cannot see which checks ran or when."
-  },
-  {
    "id": "D-035",
    "key": "team-builder-validator",
    "slot": null,
@@ -2563,6 +2562,11 @@
      "challenge": false
     },
     {
+     "n": 23,
+     "note": "A second agent checks the first agent's claims before review. D-057 already decides that the verifier splits each claim into facts to prove or disprove. The draft is open, so no challenge.",
+     "challenge": false
+    },
+    {
      "n": 33,
      "note": "A reviewer agent reads the diff and trace before the human review. It is read-only, like the validator.",
      "challenge": false
@@ -2578,7 +2582,25 @@
    "difficulty": "medium",
    "what": "Whether each builder task is paired with a validator that has no write tools and checks the result against the task's acceptance criteria before the task is marked done.",
    "ifUse": "Each build task starts a second read-only agent, which adds a call per task but keeps the builder from grading its own work.",
-   "ifNot": "Builders mark their own tasks done, so verification rests on the builder's own report."
+   "ifNot": "Builders mark their own tasks done, so verification rests on the builder's own report.",
+   "merged": [
+    {
+     "id": "D-057",
+     "short": "Claims split into facts",
+     "question": "Does the verifier split each builder claim into facts it can prove or disprove?",
+     "answer": "Yes. A claim such as added a table becomes separate facts: the table exists, the columns match, the migration ran.",
+     "introducedIn": 16,
+     "how": "folded"
+    },
+    {
+     "id": "D-058",
+     "short": "Report what was not verified",
+     "question": "Does each verifier report list what it could not verify, and what it needs to verify it?",
+     "answer": "Yes. Each report has a section for unverified claims and the input that would close each gap.",
+     "introducedIn": 16,
+     "how": "folded"
+    }
+   ]
   },
   {
    "id": "D-036",
@@ -2591,8 +2613,13 @@
    "why": "Progress has to be measured to be improved. Tool calls are a fact to store, not the goal.",
    "mark": "use",
    "decidedBy": "agent",
-   "introducedIn": 7,
+   "introducedIn": 5,
    "touchedBy": [
+    {
+     "n": 9,
+     "note": "Raised here as D-043: Record credential per run.",
+     "challenge": false
+    },
     {
      "n": 11,
      "note": "Each run keeps one record of its own status, progress lines, and summary, in a Durable Object. Same one-record-per-run decision as D-036, with richer contents.",
@@ -2607,6 +2634,16 @@
      "n": 33,
      "note": "The run record gains an ordered trace of each tool call, blocked calls included, and each file write.",
      "challenge": false
+    },
+    {
+     "n": 43,
+     "note": "Findings are appended as one JSON line as each is produced, the same append-per-line record D-034 uses for check logs.",
+     "challenge": false
+    },
+    {
+     "n": 7,
+     "note": "Base thread: prompt, tool calls, review",
+     "challenge": false
     }
    ],
    "proof": "A finished run has one stored record with prompt, tool-call count, start, end, and verdict, and it appears in the run list.",
@@ -2619,7 +2656,25 @@
    "difficulty": "medium",
    "what": "Whether each prompt-to-review run is one stored record holding the prompt, the tool-call count, start and end times, and the reviewer's verdict.",
    "ifUse": "A run schema and store are built, and every run writes one record that the review page reads.",
-   "ifNot": "Runs leave no single record, history is scattered across logs, and the review page has no fixed thing to show."
+   "ifNot": "Runs leave no single record, history is scattered across logs, and the review page has no fixed thing to show.",
+   "merged": [
+    {
+     "id": "D-043",
+     "short": "Record credential per run",
+     "question": "Does each run record which credential it used?",
+     "answer": "Yes. Each run record stores the credential label, and the harness checks it against the config for that run.",
+     "introducedIn": 9,
+     "how": "folded"
+    },
+    {
+     "id": "D-034",
+     "short": "Each validator keeps a log",
+     "question": "Does each validator keep its own log of every check it ran?",
+     "answer": "Yes. Each validator appends a timestamped line for each check, and the harness stores those lines with the run.",
+     "introducedIn": 5,
+     "how": "folded"
+    }
+   ]
   },
   {
    "id": "D-037",
@@ -2810,31 +2865,6 @@
    "ifNot": "Local runs use an API key too, so every run, including Tyler's own, costs metered tokens."
   },
   {
-   "id": "D-043",
-   "key": "record-credential-per-run",
-   "slot": null,
-   "area": "observability",
-   "short": "Record credential per run",
-   "question": "Does each run record which credential it used?",
-   "answer": "Yes. Each run record stores the credential label, and the harness checks it against the config for that run.",
-   "why": "Dan's proof is the stream output. A stored label lets Tyler check the rule after the fact.",
-   "mark": "use",
-   "decidedBy": "agent",
-   "introducedIn": 9,
-   "touchedBy": [],
-   "proof": "Each run record shows a credential label, and a run whose label does not match its config is marked failed.",
-   "check": null,
-   "built": null,
-   "tried": [],
-   "principle": "P8",
-   "parent": "D-036",
-   "relation": "refines",
-   "difficulty": "easy",
-   "what": "Whether each run record stores the credential label it used and checks that label against the run's config.",
-   "ifUse": "Each run record gets a credential-label field, and a check compares it with the config so a wrong key shows up in the record.",
-   "ifNot": "Runs carry no credential label, so cost and access cannot be traced back to a key after the fact."
-  },
-  {
    "id": "D-044",
    "key": "blacklist-as-guard",
    "slot": null,
@@ -2858,42 +2888,6 @@
    "what": "Whether a blocklist of commands is enough to guard the harness, or whether the guard is the tool boundary the agent can reach.",
    "ifUse": "The guard becomes a command blocklist alone, which misses any command not on the list until someone adds it.",
    "ifNot": "The guard is the tool boundary, where an agent calls only the tools registered for it, and the blocklist stays as a floor."
-  },
-  {
-   "id": "D-045",
-   "key": "reversible-writes",
-   "slot": null,
-   "area": "tools",
-   "short": "Writes go to a run branch",
-   "question": "Do agent writes land on a branch that a revert can undo?",
-   "answer": "Yes. Each run writes to its own git branch in its sandbox, so a bad overwrite is a revert and not a loss.",
-   "why": "Dan's point is that overwrites are reversible and deletes are not. A branch keeps writes on the reversible side.",
-   "mark": "use",
-   "decidedBy": "agent",
-   "introducedIn": 10,
-   "touchedBy": [
-    {
-     "n": 39,
-     "note": "Each run commits to its own branch and merges only after review. Same as the run-branch decision.",
-     "challenge": false
-    },
-    {
-     "n": 40,
-     "note": "Teardown saves the run's commit bundle before the sandbox is destroyed, so run-branch work survives the sandbox. Refines D-045.",
-     "challenge": false
-    }
-   ],
-   "proof": "A run overwrites a tracked file on its branch, and a git revert of that run's commit restores the file byte for byte.",
-   "check": null,
-   "built": null,
-   "tried": [],
-   "principle": "P2",
-   "parent": "D-009",
-   "relation": "refines",
-   "difficulty": "easy",
-   "what": "Whether each run writes to its own git branch inside its sandbox, so a bad write can be reverted.",
-   "ifUse": "Each run creates and commits to its own branch in the sandbox, and merging to main becomes a separate step after review.",
-   "ifNot": "Runs write straight into the working copy, so a bad overwrite can only be recovered from backups."
   },
   {
    "id": "D-046",
@@ -3198,6 +3192,16 @@
    "introducedIn": 15,
    "touchedBy": [
     {
+     "n": 31,
+     "note": "Raised here as D-091: Wall-clock per model call.",
+     "challenge": false
+    },
+    {
+     "n": 32,
+     "note": "Same measure: wall time per call, here as the number that decides a model choice.",
+     "challenge": false
+    },
+    {
      "n": 34,
      "note": "Run record gains wall time and a cost-per-completed-run row, beside the per-call cost.",
      "challenge": false
@@ -3218,63 +3222,17 @@
    "difficulty": "medium",
    "what": "Whether every model call, image calls included, logs its tokens or units and dollar cost, and the run total sums them.",
    "ifUse": "Each call writes a cost row and the run total adds them, so every model path needs a cost field, including image models.",
-   "ifNot": "Cost is known only from the provider's monthly bill, so no run can report what it spent."
-  },
-  {
-   "id": "D-057",
-   "key": "atomic-claims",
-   "slot": null,
-   "area": "review",
-   "short": "Claims split into facts",
-   "question": "Does the verifier split each builder claim into facts it can prove or disprove?",
-   "answer": "Yes. A claim such as added a table becomes separate facts: the table exists, the columns match, the migration ran.",
-   "why": "A PASS that hides unchecked facts is worse than explicit FAILs. Atomic facts make the review honest.",
-   "mark": "use",
-   "decidedBy": "agent",
-   "introducedIn": 16,
-   "touchedBy": [
+   "ifNot": "Cost is known only from the provider's monthly bill, so no run can report what it spent.",
+   "merged": [
     {
-     "n": 23,
-     "note": "A second agent checks the first agent's claims before review. D-057 already decides that the verifier splits each claim into facts to prove or disprove. The draft is open, so no challenge.",
-     "challenge": false
+     "id": "D-091",
+     "short": "Wall-clock per model call",
+     "question": "Does every model call record its end-to-end wall-clock time, cold start included?",
+     "answer": "Yes. Each call stores its wall time, with cold and warm calls kept apart, next to tokens and score.",
+     "introducedIn": 31,
+     "how": "folded"
     }
-   ],
-   "proof": "A claim with three facts produces three report lines, each with its own evidence, and one fact that is false shows as FAIL.",
-   "check": null,
-   "built": null,
-   "tried": [],
-   "principle": "P7",
-   "parent": "D-035",
-   "relation": "refines",
-   "difficulty": "easy",
-   "what": "The validator splits each builder claim, such as 'added a table', into separate facts it can check: the table exists, its columns match, the migration ran.",
-   "ifUse": "Each claim becomes a checklist of facts that the validator proves or disproves one at a time, so a claim cannot pass on a partial check.",
-   "ifNot": "Validators judge whole claims at once, which is faster but lets a half-done change pass as done."
-  },
-  {
-   "id": "D-058",
-   "key": "verifier-report-gaps",
-   "slot": null,
-   "area": "review",
-   "short": "Report what was not verified",
-   "question": "Does each verifier report list what it could not verify, and what it needs to verify it?",
-   "answer": "Yes. Each report has a section for unverified claims and the input that would close each gap.",
-   "why": "The gaps show where the harness is weak. Tyler turns them into the next check, not into a silent pass.",
-   "mark": "use",
-   "decidedBy": "agent",
-   "introducedIn": 16,
-   "touchedBy": [],
-   "proof": "A claim with no check available shows as UNSURE in the report, with the missing input named in that section.",
-   "check": null,
-   "built": null,
-   "tried": [],
-   "principle": "P7",
-   "parent": "D-035",
-   "relation": "refines",
-   "difficulty": "easy",
-   "what": "Each validator report ends with a section listing what it could not verify and the input that would close each gap.",
-   "ifUse": "Every report gains an unverified-claims section, so the builder and Tyler see exactly what is still unproven.",
-   "ifNot": "Reports list only what passed, so a gap looks like a pass and a run can end with false confidence."
+   ]
   },
   {
    "id": "D-059",
@@ -3374,7 +3332,13 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 18,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 44,
+     "note": "Each template and factory change appends one row with its reason and diff, and rows are never edited. Same append-only rule as plan metadata.",
+     "challenge": false
+    }
+   ],
    "proof": "After a build run on a stored plan, every task has a done or failed marker, and a second run starts at the first unmarked task.",
    "check": null,
    "built": null,
@@ -3385,38 +3349,17 @@
    "difficulty": "easy",
    "what": "The build run marks each task in the plan file as idle, in progress, done, or failed.",
    "ifUse": "The plan file becomes the live progress record, so a resumed or failed run shows exactly where it stopped.",
-   "ifNot": "Progress lives only in run logs, so a resumed run has to reconstruct where it was."
-  },
-  {
-   "id": "D-063",
-   "key": "plan-append-only-metadata",
-   "slot": null,
-   "area": "plan",
-   "short": "Append-only plan metadata",
-   "question": "Are the plan's run, commit, and modified lists only ever appended to?",
-   "answer": "Yes. Each run adds one entry to each list, and no earlier entry is changed.",
-   "why": "The plan keeps a history that a later agent can read, and a bad run cannot erase an earlier one.",
-   "mark": "use",
-   "decidedBy": "agent",
-   "introducedIn": 18,
-   "touchedBy": [
+   "ifNot": "Progress lives only in run logs, so a resumed run has to reconstruct where it was.",
+   "merged": [
     {
-     "n": 44,
-     "note": "Each template and factory change appends one row with its reason and diff, and rows are never edited. Same append-only rule as plan metadata.",
-     "challenge": false
+     "id": "D-063",
+     "short": "Append-only plan metadata",
+     "question": "Are the plan's run, commit, and modified lists only ever appended to?",
+     "answer": "Yes. Each run adds one entry to each list, and no earlier entry is changed.",
+     "introducedIn": 18,
+     "how": "folded"
     }
-   ],
-   "proof": "After two build runs, the plan's run list has two entries, and the first entry is byte-identical to what the first run wrote.",
-   "check": null,
-   "built": null,
-   "tried": [],
-   "principle": "P1",
-   "parent": "D-062",
-   "relation": "refines",
-   "difficulty": "easy",
-   "what": "The plan's run, commit, and modified-file lists are append-only: each run adds one entry and earlier entries are never edited.",
-   "ifUse": "The plan keeps a history of every run that cannot be rewritten, so a later run cannot change what an earlier one did.",
-   "ifNot": "Lists can be rewritten, so the record of what changed and which commit it came from can drift from what happened."
+   ]
   },
   {
    "id": "D-064",
@@ -3441,7 +3384,17 @@
    "difficulty": "medium",
    "what": "Whether the agent gets a self_compact tool that it calls to compact its own context when it chooses, and which stays the only tool that runs past the hard cutoff.",
    "ifUse": "The agent decides when to compact and keeps working past the cutoff through one tool, so compaction is part of its loop.",
-   "ifNot": "Compaction is triggered only by the harness, so the agent cannot pick the moment to summarize and has no tool to call past the cutoff."
+   "ifNot": "Compaction is triggered only by the harness, so the agent cannot pick the moment to summarize and has no tool to call past the cutoff.",
+   "merged": [
+    {
+     "id": "D-066",
+     "short": "Agent leaves a note to itself",
+     "question": "Does the agent write a note to itself before compacting, and get it back after?",
+     "answer": "Yes. The note is saved and returned verbatim as the first message after compaction.",
+     "introducedIn": 19,
+     "how": "folded"
+    }
+   ]
   },
   {
    "id": "D-065",
@@ -3467,31 +3420,6 @@
    "what": "The three compaction thresholds, a notice, a warning, and a hard cutoff, are set either as fixed token counts or as a percent of the model's context window.",
    "ifUse": "Percent thresholds adapt to each model's window, but the harness must read each model's window size before it can compact.",
    "ifNot": "Fixed token counts are simple and predictable, but each model's window needs its own separate number."
-  },
-  {
-   "id": "D-066",
-   "key": "note-to-self-handoff",
-   "slot": null,
-   "area": "context",
-   "short": "Agent leaves a note to itself",
-   "question": "Does the agent write a note to itself before compacting, and get it back after?",
-   "answer": "Yes. The note is saved and returned verbatim as the first message after compaction.",
-   "why": "Lost intent is the failure of long runs. The note is the handoff from one context to the next.",
-   "mark": "use",
-   "decidedBy": "agent",
-   "introducedIn": 19,
-   "touchedBy": [],
-   "proof": "A run compacted once resumes at the NEXT ACTION line of its saved note, with no user message in between, and the note text matches what was saved.",
-   "check": null,
-   "built": null,
-   "tried": [],
-   "principle": "P4",
-   "parent": "D-064",
-   "relation": "refines",
-   "difficulty": "easy",
-   "what": "Before compacting, the agent writes a note to itself, and the saved note comes back verbatim as the first message after compaction.",
-   "ifUse": "The next context opens with the agent's own handoff note, so work continues without a separate summary step.",
-   "ifNot": "Compaction returns only the harness's summary, so the agent may lose its own working notes."
   },
   {
    "id": "D-067",
@@ -3532,32 +3460,17 @@
    "difficulty": "medium",
    "what": "Each codebase area keeps one expertise record, which the agent reads before planning and proposes to update after a change.",
    "ifUse": "Every area gets a stored record file and a step that proposes updates after each change, so agents start with area knowledge.",
-   "ifNot": "Agents rediscover each area from the code on every run, which costs more context and tokens."
-  },
-  {
-   "id": "D-068",
-   "key": "code-beats-record",
-   "slot": null,
-   "area": "memory",
-   "short": "Code beats the record",
-   "question": "Can a stored expertise record override what the code does?",
-   "answer": "No. A disagreement is reported, and the code's version is the answer.",
-   "why": "Records go stale. The code is what runs and what ships, so it decides.",
-   "mark": "use",
-   "decidedBy": "agent",
-   "introducedIn": 20,
-   "touchedBy": [],
-   "proof": "A planted false claim in a stored record is reported as disagreeing with the code, and the answer follows the code.",
-   "check": null,
-   "built": null,
-   "tried": [],
-   "principle": "P4",
-   "parent": "D-067",
-   "relation": "refines",
-   "difficulty": "easy",
-   "what": "When an expertise record disagrees with the code, the disagreement is reported and the code's version is the answer.",
-   "ifUse": "The code always wins, so stale records cannot mislead a plan, but records need a report step to surface drift.",
-   "ifNot": "Records could override code, which risks plans built on outdated facts."
+   "ifNot": "Agents rediscover each area from the code on every run, which costs more context and tokens.",
+   "merged": [
+    {
+     "id": "D-068",
+     "short": "Code beats the record",
+     "question": "Can a stored expertise record override what the code does?",
+     "answer": "No. A disagreement is reported, and the code's version is the answer.",
+     "introducedIn": 20,
+     "how": "folded"
+    }
+   ]
   },
   {
    "id": "D-069",
@@ -3572,6 +3485,11 @@
    "decidedBy": "agent",
    "introducedIn": 20,
    "touchedBy": [
+    {
+     "n": 26,
+     "note": "Raised here as D-083: Agent exit wakes the run.",
+     "challenge": false
+    },
     {
      "n": 50,
      "note": "A review writes a file in the repo that the fix step reads. Registry says each step passes only its returned summary, so this is a real tension.",
@@ -3588,7 +3506,17 @@
    "difficulty": "medium",
    "what": "Each workflow step runs in its own agent and returns a short result to the workflow, and only that summary reaches the next step.",
    "ifUse": "Steps stay small and isolated and each step's context stays cheap, but the workflow code must hold and pass every summary.",
-   "ifNot": "Steps share the full history, which is simpler to write but grows the context with every step."
+   "ifNot": "Steps share the full history, which is simpler to write but grows the context with every step.",
+   "merged": [
+    {
+     "id": "D-083",
+     "short": "Agent exit wakes the run",
+     "question": "Does the orchestrator learn an agent has finished from an event, not from polling?",
+     "answer": "Yes. When an agent exits, its sandbox sends an event that resumes the workflow.",
+     "introducedIn": 26,
+     "how": "folded"
+    }
+   ]
   },
   {
    "id": "D-070",
@@ -3984,31 +3912,6 @@
    "ifNot": "Output appears only after an agent finishes, so a stuck run is not visible until it ends."
   },
   {
-   "id": "D-083",
-   "key": "completion-by-event",
-   "slot": null,
-   "area": "orchestration",
-   "short": "Agent exit wakes the run",
-   "question": "Does the orchestrator learn an agent has finished from an event, not from polling?",
-   "answer": "Yes. When an agent exits, its sandbox sends an event that resumes the workflow.",
-   "why": "Polling many agents wastes requests and delays the next step. A pushed event resumes the run as soon as the work is done.",
-   "mark": "use",
-   "decidedBy": "agent",
-   "introducedIn": 26,
-   "touchedBy": [],
-   "proof": "A run with two agents resumes within 5 seconds of the second agent's exit, without a loop that checks each agent.",
-   "check": null,
-   "built": null,
-   "tried": [],
-   "principle": "P1",
-   "parent": "D-069",
-   "relation": "settles",
-   "difficulty": "medium",
-   "what": "When an agent exits, its sandbox sends an event that resumes the orchestrating workflow, instead of the workflow polling for completion.",
-   "ifUse": "The workflow wakes on exit events, so waiting costs nothing, but each sandbox must reliably emit its exit event.",
-   "ifNot": "The workflow polls each agent for status, which is simpler to build but spends calls and delays detection."
-  },
-  {
    "id": "D-084",
    "key": "agent-bail-out",
    "slot": null,
@@ -4032,7 +3935,7 @@
    "built": null,
    "tried": [],
    "principle": "P1",
-   "parent": "D-083",
+   "parent": "D-069",
    "relation": "refines",
    "difficulty": "easy",
    "what": "An agent can end its own session by calling done with a reason and an output file, and an agent that goes quiet is marked stopped.",
@@ -4122,6 +4025,11 @@
      "n": 43,
      "note": "Each agent gets a tier (top, standard, or light) in config, so the model is chosen by job. Same as a stack chosen by step.",
      "challenge": false
+    },
+    {
+     "n": 49,
+     "note": "Raised here as D-112: Hide model names from peers.",
+     "challenge": false
     }
    ],
    "proof": "A workflow with two steps runs on two different models set in config, and the run log names the model used for each step.",
@@ -4134,7 +4042,17 @@
    "difficulty": "medium",
    "what": "Whether the harness runs one model for every step or picks a model per step from a stack.",
    "ifUse": "Each step names a model tier in config and the router calls that slot, so the benchmark can pick a winner per slot.",
-   "ifNot": "Every step uses one model, which is simpler to build but overpays on easy steps and under-serves hard ones."
+   "ifNot": "Every step uses one model, which is simpler to build but overpays on easy steps and under-serves hard ones.",
+   "merged": [
+    {
+     "id": "D-112",
+     "short": "Hide model names from peers",
+     "question": "Does each model see only a slot alias, never another model's real name?",
+     "answer": "Yes. Slot aliases are used in every prompt and peer message, and real model ids stay in the harness config.",
+     "introducedIn": 49,
+     "how": "folded"
+    }
+   ]
   },
   {
    "id": "D-087",
@@ -4241,37 +4159,6 @@
    "what": "Whether a team holds a fixed multi-round debate between its agents before it starts building.",
    "ifUse": "Each team runs a set number of debate rounds at setup, which adds model calls before any build and needs a measured gain to justify it.",
    "ifNot": "The team starts building directly from the plan, saving the debate cost, and the risk of a flawed plan stays until review."
-  },
-  {
-   "id": "D-091",
-   "key": "wall-clock-metric",
-   "slot": null,
-   "area": "measure",
-   "short": "Wall-clock per model call",
-   "question": "Does every model call record its end-to-end wall-clock time, cold start included?",
-   "answer": "Yes. Each call stores its wall time, with cold and warm calls kept apart, next to tokens and score.",
-   "why": "Tokens per second hides the wait. The harness has to show how long a person or a run actually waits.",
-   "mark": "use",
-   "decidedBy": "agent",
-   "introducedIn": 31,
-   "touchedBy": [
-    {
-     "n": 32,
-     "note": "Same measure: wall time per call, here as the number that decides a model choice.",
-     "challenge": false
-    }
-   ],
-   "proof": "A run that calls one model cold and then warm stores two wall times, and the cold one is larger.",
-   "check": null,
-   "built": null,
-   "tried": [],
-   "principle": "P8",
-   "parent": "D-056",
-   "relation": "refines",
-   "difficulty": "easy",
-   "what": "Whether each model call records its end-to-end wall-clock time, with cold and warm calls kept apart.",
-   "ifUse": "Each call stores its wall time next to its tokens and score, so latency can be compared across models.",
-   "ifNot": "Only tokens and cost are recorded, so a model that is cheap but slow looks better than it is for interactive runs."
   },
   {
    "id": "D-092",
@@ -4605,42 +4492,6 @@
    "ifNot": "Each new factory is built from scratch or copied from a running one, so proven fixes do not reach new factories."
   },
   {
-   "id": "D-105",
-   "key": "durable-run-state",
-   "slot": null,
-   "area": "runs",
-   "short": "Runs outlive the laptop",
-   "question": "Does a run keep its state and resume when the laptop closes or the process restarts?",
-   "answer": "Yes. A run's state lives on Cloudflare, in a Workflow or Durable Object, so it survives restarts and needs no open terminal.",
-   "why": "The harness runs on Cloudflare, and Tyler's machine is not always on. A near-loop run only helps if it survives the machine going to sleep.",
-   "mark": "use",
-   "decidedBy": "agent",
-   "introducedIn": 45,
-   "touchedBy": [
-    {
-     "n": 47,
-     "note": "Durable run state: each step is committed to the run's own storage before it streams, same decision as video 45.",
-     "challenge": false
-    },
-    {
-     "n": 48,
-     "note": "Sweep resumes from its last finished step. Same durable run state decision as video 45.",
-     "challenge": false
-    }
-   ],
-   "proof": "Start a run, close the browser and laptop, reopen the workbook: the run shows its status and its last completed step.",
-   "check": null,
-   "built": null,
-   "tried": [],
-   "principle": "P1",
-   "parent": "D-001",
-   "relation": "settles",
-   "difficulty": "hard",
-   "what": "Whether a run keeps its state on Cloudflare, in a Workflow or Durable Object, so it survives restarts and needs no open terminal.",
-   "ifUse": "Run state lives in a Cloudflare Workflow or Durable Object, so a run resumes after the laptop closes, and the harness depends on Cloudflare for state.",
-   "ifNot": "Runs keep state on the local machine, so a closed laptop or a restarted process stops the run and loses its place."
-  },
-  {
    "id": "D-106",
    "key": "ui-mock-match-loop",
    "slot": null,
@@ -4733,7 +4584,7 @@
    "built": null,
    "tried": [],
    "principle": "P1",
-   "parent": "D-105",
+   "parent": "D-001",
    "relation": "refines",
    "difficulty": "medium",
    "what": "Whether side effects are marked so a retry cannot repeat them; a step that partly ran comes back as interrupted.",
@@ -4789,31 +4640,20 @@
    "what": "Whether an item is scored on several axes, such as hype, facts, and signal, instead of one label.",
    "ifUse": "Each item gets a score per axis from the decision model, which adds fields to the output schema and a more useful sort.",
    "ifNot": "Each item gets one label, which is simpler but mixes hype, facts, and signal together."
-  },
-  {
-   "id": "D-112",
-   "key": "model-alias-hiding",
-   "slot": null,
-   "area": "models",
-   "short": "Hide model names from peers",
-   "question": "Does each model see only a slot alias, never another model's real name?",
-   "answer": "Yes. Slot aliases are used in every prompt and peer message, and real model ids stay in the harness config.",
-   "why": "Dan reports that models act strangely when they learn another model's name. The harness keeps the names out of peer prompts.",
-   "mark": "use",
-   "decidedBy": "agent",
-   "introducedIn": 49,
-   "touchedBy": [],
-   "proof": "A test confirms that no slot's prompt or peer text contains another slot's real model id.",
-   "check": null,
-   "built": null,
-   "tried": [],
-   "principle": "P6",
-   "parent": "D-086",
-   "relation": "refines",
-   "difficulty": "easy",
-   "what": "Whether each model sees only a slot alias, never another model's real name.",
-   "ifUse": "Slot aliases replace model names in every prompt and peer message, while real ids stay in the harness config, so a model swap is one config line.",
-   "ifNot": "Prompts and peer messages name real models, so swapping a model means editing prompts and peers may be biased by brand."
   }
- ]
+ ],
+ "aliases": {
+  "D-057": "D-035",
+  "D-058": "D-035",
+  "D-063": "D-062",
+  "D-083": "D-069",
+  "D-043": "D-036",
+  "D-045": "D-009",
+  "D-105": "D-001",
+  "D-034": "D-036",
+  "D-066": "D-064",
+  "D-068": "D-067",
+  "D-091": "D-056",
+  "D-112": "D-086"
+ }
 }
