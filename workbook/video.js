@@ -61,6 +61,7 @@
           el('div', {}, el('dt', {}, 'Agent proposed'), el('dd', {}, `${MARK[d.proposal?.mark || d.mark]}. ${d.proposal?.answer || d.answer}`)),
           el('div', {}, el('dt', {}, 'Why'), el('dd', {}, d.why)),
           d.slot ? el('div', {}, el('dt', {}, 'Either-or choice'), el('dd', {}, `${d.slot}: only one decision in this choice can be Will use.`)) : null,
+          (d.merged || []).length ? el('div', {}, el('dt', {}, 'Includes'), el('dd', {}, el('ul', { class: 'dcard-incl' }, d.merged.map(m => el('li', {}, el('b', {}, m.short + '. '), m.answer || m.question, el('span', { class: 'feeds' }, `Was ${m.id}, raised in video ${m.introducedIn}`)))))) : null,
           cons.map(([k, val]) => el('div', {}, el('dt', {}, k), el('dd', {}, val)))),
         decisionControl(d, dd => { markSpan.replaceChildren(verdict(dd.mark), el('span', { class: 'feeds' }, dd.decidedBy === 'agent' ? 'Proposed by an agent' : 'Your choice')); }));
     };

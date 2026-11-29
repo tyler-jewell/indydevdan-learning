@@ -430,3 +430,6 @@ dl.dcard-facts dd { margin: 0; }
 .dc-save, .dc-clear { font: 600 13px var(--display); color: var(--ink); background: transparent; border: 1px solid var(--ink-faint); min-height: 32px; padding: 0 10px; cursor: pointer; }
 .dc-status { font: 400 13px var(--display); color: var(--ink-soft); }
 .ddetail .dc { margin-top: 12px; }
+
+ul.dcard-incl { margin: 0; padding-left: 18px; }
+ul.dcard-incl li { margin: 0 0 6px; }
