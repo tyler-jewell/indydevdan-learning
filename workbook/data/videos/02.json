@@ -1,0 +1,175 @@
+{
+ "n": 2,
+ "name": "Five pillars",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "A reset video. Dan names the five things he spends his time on: own the agent harness, build software factories, write extensible software, turn agents on only once their tokens are useful, and give agents programmatic access to everything they need.",
+  "The order matters for the always-on pillar. First you spend tokens, then you make them useful, then you capture the value. Only after that does an agent run all the time. Most scheduled agents skip to the end and burn money.",
+  "He never names a model in this video. The systems around the agent are where the gap between engineers comes from."
+ ],
+ "frames": [
+  {
+   "t": "1:40",
+   "file": "frames/000098.875.jpg",
+   "alt": "Slide: 5 pillars of agentic engineering",
+   "caption": "The five pillars."
+  },
+  {
+   "t": "2:30",
+   "file": "frames/000138.425.jpg",
+   "alt": "Slide: control matrix, rent vs own",
+   "caption": "Renting a harness versus owning one. Whoever controls the harness controls the results."
+  },
+  {
+   "t": "7:30",
+   "file": "frames/000435.050.jpg",
+   "alt": "Slide: the factory multiplexing engineering yield",
+   "caption": "One engineer, one factory, many outputs."
+  },
+  {
+   "t": "15:00",
+   "file": "frames/000889.875.jpg",
+   "alt": "Slide: always on agents, economic funnel",
+   "caption": "Spend tokens, make them useful, capture the value. Only then always on."
+  },
+  {
+   "t": "20:40",
+   "file": "frames/001226.050.jpg",
+   "alt": "Slide: interface access audit",
+   "caption": "Agents only command what they can programmatically reach."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-vs-claude-code/justfile",
+   "note": "One line per harness variant. Each one is the Pi agent plus a stack of extensions."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-vs-claude-code/extensions/",
+   "note": "The composable slices: damage control, agent teams, agent chains, a purpose gate, a tool counter. Each is one file."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-vs-claude-code/extensions/damage-control.ts",
+   "note": "The smallest slice to read for the safety idea that videos 8 and 10 build on."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Own the agent harness",
+   "at": "2:07",
+   "mark": "use",
+   "why": "Already the premise of this repo. The open question is what it starts from.",
+   "decision": "D-016"
+  },
+  {
+   "item": "Pi as the harness base",
+   "at": "2:56",
+   "mark": "open",
+   "why": "Video 14 is the full case for Pi. Until then the harness base is undecided, and it has to fit Cloudflare.",
+   "decision": "D-018"
+  },
+  {
+   "item": "Build factories, not features",
+   "at": "6:58",
+   "mark": "use",
+   "why": "The last chapter of the curriculum is about this. Every feature Tyler wants should come out of a run he can repeat.",
+   "decision": "D-020"
+  },
+  {
+   "item": "A plan is a prompt, scaled",
+   "at": "7:45",
+   "mark": "use",
+   "why": "The plan step is the first stage of the factory. Video 4 covers it in depth.",
+   "decision": "D-020"
+  },
+  {
+   "item": "Extensible software: add, don't modify",
+   "at": "11:40",
+   "mark": "use",
+   "why": "Models and tools change every month. A new model or step should be a new file, not an edit to the core.",
+   "decision": "D-021"
+  },
+  {
+   "item": "Token funnel: spend, make useful, capture",
+   "at": "14:51",
+   "mark": "use",
+   "why": "This is the gate that keeps the free tier from paying for agents that produce nothing.",
+   "decision": "D-022"
+  },
+  {
+   "item": "A rising API bill as a productivity number",
+   "at": "17:15",
+   "mark": "open",
+   "why": "Only true once value is measured. Nothing is measured yet.",
+   "decision": "D-024"
+  },
+  {
+   "item": "Always-on agents",
+   "at": "18:50",
+   "mark": "use",
+   "why": "Yes, but only after the funnel above. Cron Triggers make it easy, which is why it needs the gate.",
+   "decision": "D-022"
+  },
+  {
+   "item": "Agentic access: CLIs and APIs for everything",
+   "at": "19:47",
+   "mark": "use",
+   "why": "Wrangler and the Cloudflare API are already programmatic. Destructive actions stay locked down.",
+   "decision": "D-023"
+  },
+  {
+   "item": "Token maxing",
+   "at": "14:51",
+   "mark": "refuse",
+   "why": "Dan calls it the floor. Spending more tokens is not a goal here.",
+   "decision": "D-025"
+  }
+ ],
+ "repos": [
+  {
+   "name": "pi-vs-claude-code",
+   "href": "https://github.com/disler/pi-vs-claude-code",
+   "local": "/Users/mbp/workspaces/disler/pi-vs-claude-code",
+   "mark": "open",
+   "why": "The reference for composing a harness from small extensions. Whether the harness uses Pi waits for video 14.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-018",
+   "D-019",
+   "D-020",
+   "D-021",
+   "D-022",
+   "D-023",
+   "D-024",
+   "D-025"
+  ],
+  "touches": [
+   "D-008",
+   "D-016"
+  ]
+ },
+ "implementation": {
+  "id": "I-02",
+  "title": "Steps and models as plug-ins",
+  "what": "The I-01 workflow reads its steps from a registry and its model from config. Adding a step is a new file. Changing the model is one config line.",
+  "doneWhen": "A new step is added and the model is swapped without editing the workflow file, and the run still passes.",
+  "check": null,
+  "dependsOn": [
+   "I-01"
+  ],
+  "implements": [
+   "D-016",
+   "D-021",
+   "D-023"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}

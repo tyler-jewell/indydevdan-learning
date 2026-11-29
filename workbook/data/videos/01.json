@@ -1,0 +1,147 @@
+{
+ "n": 1,
+ "name": "Agents plus code",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan reads Stripe's write-up of Minions, the agents that ship over a thousand pull requests a week with no human-written code. His point is that Minions are not the interesting part. The system around them is: entry points, warm sandboxes, a forked harness, blueprints, scoped rules, a tool shed, CI, and review.",
+  "The center is the blueprint. A blueprint is a workflow written in code where some steps are an agent and some steps are plain code, like lint, push, and test. Agents plus code beats agents alone, and it beats code alone.",
+  "Agentic engineering, in his words, is knowing what your system will do so well that you don't need to look. Vibe coding is not knowing and not looking."
+ ],
+ "frames": [
+  {
+   "t": "3:15",
+   "file": "frames/000178.604.jpg",
+   "alt": "Stripe Minions end-to-end sequence diagram",
+   "caption": "The whole agentic layer as one sequence, from the entry point to the pull request."
+  },
+  {
+   "t": "10:30",
+   "file": "frames/000625.114.jpg",
+   "alt": "Diagram: Prompt, agent work, review",
+   "caption": "Out of the loop: the human shows up at the prompt and at the review, not in the middle."
+  },
+  {
+   "t": "24:50",
+   "file": "frames/001438.755.jpg",
+   "alt": "Stripe blog section on blueprints",
+   "caption": "Blueprints: agent steps woven between deterministic steps."
+  }
+ ],
+ "code": [],
+ "noCode": "This video has no checkout. The source is Stripe's own write-up, linked from the video description. The closest code Dan has is the factory in videos 39 and 40.",
+ "items": [
+  {
+   "item": "Blueprints: agent steps and code steps in one workflow",
+   "at": "23:07",
+   "mark": "use",
+   "why": "Cloudflare Workflows already has this shape: each step is code, and some steps call a model.",
+   "decision": "D-008"
+  },
+  {
+   "item": "A warm, isolated dev box per agent",
+   "at": "10:50",
+   "mark": "use",
+   "why": "Lets an agent run without permission prompts because the blast radius is one box. Cloudflare Sandbox fits the slot.",
+   "decision": "D-009"
+  },
+  {
+   "item": "Out of the loop: prompt in, pull request out",
+   "at": "10:24",
+   "mark": "use",
+   "why": "The factory chapters build on it. Tyler stays at the two ends.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Shift feedback left: lint and tests inside the run",
+   "at": "13:54",
+   "mark": "use",
+   "why": "Without it, a run can't tell Tyler whether it worked, and confidence is the point of the workbook.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Cap CI at two rounds",
+   "at": "14:41",
+   "mark": "open",
+   "why": "Dan argues for more rounds. The right cap depends on cost per run, which isn't known until something runs.",
+   "decision": "D-012"
+  },
+  {
+   "item": "Rules files scoped to subdirectories",
+   "at": "26:58",
+   "mark": "open",
+   "why": "It matters at Stripe's scale. This repo has one AGENTS.md and doesn't need more yet.",
+   "decision": "D-013"
+  },
+  {
+   "item": "Tool shed: one tool that picks from hundreds",
+   "at": "28:45",
+   "mark": "open",
+   "why": "Worth it once the tunnel exposes many MCP tools. There are none yet.",
+   "decision": "D-014"
+  },
+  {
+   "item": "Several entry points to one agent service",
+   "at": "8:49",
+   "mark": "open",
+   "why": "CLI, web, and Slack. One Worker endpoint can serve them all, but no second entry point is needed yet.",
+   "decision": "D-015"
+  },
+  {
+   "item": "Fork a harness and specialize it",
+   "at": "18:35",
+   "mark": "use",
+   "why": "Same idea as video 2. Which harness to start from is still open.",
+   "decision": "D-016"
+  },
+  {
+   "item": "Zero-touch engineering: prompt to production, no review",
+   "at": "34:23",
+   "mark": "refuse",
+   "why": "The curriculum keeps the human near the loop. A change reaches production only after Tyler has seen it.",
+   "decision": "D-017"
+  }
+ ],
+ "repos": [
+  {
+   "name": "block/goose",
+   "href": "https://github.com/block/goose",
+   "local": null,
+   "mark": "refuse",
+   "why": "Stripe forked it early (12:19). Named in the video, not linked in the description. Nothing here needs it.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-008",
+   "D-009",
+   "D-010",
+   "D-011",
+   "D-012",
+   "D-013",
+   "D-014",
+   "D-015",
+   "D-016",
+   "D-017"
+  ],
+  "touches": []
+ },
+ "implementation": {
+  "id": "I-01",
+  "title": "One workflow, two kinds of step",
+  "what": "A Cloudflare Worker with one Workflow. Step 1 is code: it reads a fixed input. Step 2 calls a model through AI Gateway. Step 3 is code: it stores the result in R2.",
+  "doneWhen": "One run shows all three steps in the Workflow run history, and the stored result is readable.",
+  "check": null,
+  "dependsOn": [],
+  "implements": [
+   "D-001",
+   "D-003",
+   "D-008"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}
