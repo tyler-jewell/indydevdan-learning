@@ -160,3 +160,64 @@
 
   window.WBX = { ready, saveChoice, consequences, decisionControl, OPTIONS, watchedPct, WB, pad, D, V, C, phaseOf, AGENT_STEPS, OUR_STEPS, progress, impls, implsFor, rung, el, GLYPH, MARK, svg, verdict, note, bar, stepDots, copyButton };
 })();
+
+// ---------- Per-page chat and live reload (needs the workbook server) ----------
+// Chat is saved on this Mac in workbook/data/chat/<page>.jsonl (gitignored: the repo is public).
+// For now it is only messages. An agent that links in later reads the file.
+(() => {
+  const { el, ready } = window.WBX;
+  const m = location.pathname.match(/\/videos\/(\d\d)\.html$/);
+  const PAGE = m ? 'v' + m[1] : 'core';
+  const i = location.pathname.indexOf('/workbook/');
+  const base = location.protocol.startsWith('http') && i >= 0 ? location.pathname.slice(0, i) + '/workbook/api/' : null;
+  const DRAFT = 'wb.chatdraft.' + PAGE;
+  const getDraft = () => { try { return localStorage.getItem(DRAFT) || ''; } catch { return ''; } };
+  const setDraft = v => { try { v ? localStorage.setItem(DRAFT, v) : localStorage.removeItem(DRAFT); } catch { /* draft just is not kept */ } };
+
+  ready.then(() => {
+    const list = el('ol', { class: 'chat-list', 'aria-live': 'polite' });
+    const box = el('textarea', { class: 'chat-box', rows: 3, 'aria-label': `Message for ${PAGE === 'core' ? 'the core' : 'video ' + Number(PAGE.slice(1))}`, placeholder: 'Write a message. An agent that links in to this page will read it.' });
+    box.value = getDraft();
+    const status = el('span', { class: 'chat-status', role: 'status' });
+    const send = el('button', { type: 'button', class: 'fx-btn fx-primary' }, 'Send');
+    const toggle = el('button', { type: 'button', class: 'chat-toggle', 'aria-expanded': 'false', 'aria-controls': 'chat-panel' }, 'Chat');
+    const count = el('span', { class: 'chat-count' }); toggle.append(count);
+    const panel = el('section', { class: 'chat-panel', id: 'chat-panel', 'aria-label': 'Page chat', hidden: true },
+      el('header', {}, el('b', {}, PAGE === 'core' ? 'Chat: the core' : `Chat: video ${Number(PAGE.slice(1))}`), el('p', { class: 'prow-help' }, 'Saved on this Mac only. Messages wait here until an agent links in to this page.')),
+      list, box, el('div', { class: 'dc-row' }, send, status));
+    document.body.append(toggle, panel);
+
+    const paint = msgs => {
+      list.replaceChildren(...msgs.map(x => el('li', { class: 'chat-msg ' + x.from }, el('time', { datetime: x.at }, new Date(x.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })), el('p', {}, x.text))));
+      count.textContent = msgs.length ? ` ${msgs.length}` : '';
+      list.scrollTop = list.scrollHeight;
+    };
+    const load = async () => {
+      if (!base) { status.textContent = 'Messages need the workbook server. Open workbook.localhost.'; send.disabled = true; return; }
+      try { paint((await (await fetch(base + 'chat/' + PAGE, { cache: 'no-store' })).json()).messages || []); } catch { status.textContent = 'Could not reach the workbook server.'; }
+    };
+    const post = async () => {
+      const text = box.value.trim(); if (!text) { status.textContent = 'Write a message first.'; return; }
+      status.textContent = 'Sending'; send.disabled = true;
+      try {
+        const r = await fetch(base + 'chat/' + PAGE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) });
+        const body = await r.json(); if (!r.ok) throw new Error(body.error || 'Send failed.');
+        box.value = ''; setDraft(''); status.textContent = 'Sent.'; await load();
+      } catch (e) { status.textContent = e.message; } finally { send.disabled = !base; }
+    };
+    toggle.addEventListener('click', () => { const open = panel.hidden; panel.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); if (open) { load(); box.focus(); } });
+    send.addEventListener('click', post);
+    box.addEventListener('input', () => setDraft(box.value));
+    box.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); post(); } });
+    panel.addEventListener('keydown', e => { if (e.key === 'Escape') { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); } });
+    if (base) fetch(base + 'chat/' + PAGE, { cache: 'no-store' }).then(r => r.json()).then(b => { count.textContent = b.messages?.length ? ` ${b.messages.length}` : ''; }).catch(() => {});
+
+    // Live reload and build errors.
+    if (!base) return;
+    const banner = el('div', { class: 'build-banner', role: 'alert', hidden: true });
+    document.body.prepend(banner);
+    const es = new EventSource(base + 'events');
+    es.addEventListener('reload', () => { banner.hidden = true; location.reload(); });
+    es.addEventListener('error', e => { if (e.data) { const d = JSON.parse(e.data); banner.textContent = `The data does not build: ${d.message}`; banner.hidden = false; } });
+  });
+})();
