@@ -131,15 +131,26 @@ The commands above are the contract. A skill that wraps the extractor waits unti
 
 Serve local pages through [portless](https://github.com/vercel-labs/portless), never a bare port. Tyler and agents use the same named URL.
 
-Start it from the workspaces root, so the pages can reach the frame cache in the sibling `disler` mirror:
+Start the workbook server from the workspaces root, so the pages can reach the frame cache in the sibling `disler` mirror:
 
 ```bash
-cd /Users/mbp/workspaces && portless workbook sh -c 'exec python3 -m http.server "$PORT" --bind 127.0.0.1'
+cd /Users/mbp/workspaces && portless workbook /opt/homebrew/bin/bun indydevdan-learning/workbook/serve.mjs
 ```
 
-The core is then at `https://workbook.localhost/indydevdan-learning/workbook/core.html`. `portless list` shows whether it is up. A page opened from disk (`file://`) also works, with no server.
+The core is then at `https://workbook.localhost/indydevdan-learning/workbook/core.html`. `portless list` shows whether it is up. The server is read-only except for one file: Tyler's decision choices, saved to `workbook/data/choices.json`. Commit that file when Tyler has made choices. A page opened from disk also works, but it cannot play videos or save choices to the repo.
 
 Leave the server running when you finish, so the URL you hand Tyler keeps working. Do not stop a route you did not start.
+
+## Workbook data and the check
+
+The workbook renders from `workbook/data/`: `curriculum.json` (the 50 videos), `decisions.json` (the one registry), `principles.json` (Tyler's Agentic System Core Principles), `videos/NN.json` (one per video), and `choices.json` (Tyler's choices). Run the check before every commit that touches them:
+
+```bash
+/opt/homebrew/bin/bun workbook/build.mjs --check   # validate only
+/opt/homebrew/bin/bun workbook/build.mjs           # validate, then write data.js and the page shells
+```
+
+A decision is made once, in the video that raises it. Later videos revisit it or challenge it. The check refuses duplicate decision keys, two will-use answers in one either-or slot, implementations that build on later ones, and demo flows that do not play to completion.
 
 ## Skills
 
