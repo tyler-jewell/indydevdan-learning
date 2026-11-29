@@ -52,7 +52,14 @@
    "proof": "A deployed Worker answers a health request and starts a Workflow run you can see in the dashboard.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P10",
+   "parent": null,
+   "relation": null,
+   "difficulty": "hard",
+   "what": "Where the harness runs: compute, the workflow engine, state storage, and model serving all sit on Cloudflare.",
+   "ifUse": "The Worker, Workflows, and storage are built on Cloudflare, so the cost and lock-in sit with that vendor.",
+   "ifNot": "Compute, workflows, and state need another host, and the infra and model serving have to be chosen again."
   },
   {
    "id": "D-002",
@@ -116,7 +123,14 @@
    "proof": "A Worker calls a local model through the tunnel and gets an answer back.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P5",
+   "parent": "D-001",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "How the harness reaches LLMs, MCP servers, and decision models that run on Tyler's own machines, through a tunnel from Cloudflare.",
+   "ifUse": "A tunnel to each local host is set up and kept running, so a local host outage stops those calls.",
+   "ifNot": "The harness cannot reach local models or MCPs, so local work stays on the laptop and hosted models carry the rest."
   },
   {
    "id": "D-003",
@@ -190,7 +204,14 @@
    "proof": "A request through the gateway returns and appears in the gateway log.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P6",
+   "parent": "D-001",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Which models the harness calls during development, routed through Cloudflare AI Gateway, free tier first.",
+   "ifUse": "Dev calls go through AI Gateway, so spend and free-tier limits apply and swapping a model is a config line.",
+   "ifNot": "Dev calls go straight to model vendors with keys in the Worker, and the gateway's logging and caching are lost."
   },
   {
    "id": "D-004",
@@ -208,7 +229,14 @@
    "proof": "Every checkout under the mirror has no local changes.",
    "check": "cd /Users/mbp/workspaces/disler && for d in */; do [ -d \"$d/.git\" ] && git -C \"$d\" status --porcelain | sed \"s|^|$d |\"; done; echo done",
    "built": "2026-11-28",
-   "tried": []
+   "tried": [],
+   "principle": "P2",
+   "parent": null,
+   "relation": null,
+   "difficulty": "easy",
+   "what": "Dan's source code is only read from the local mirrors, never copied or edited in this repo.",
+   "ifUse": "The repo points at the mirrors and keeps no copy, so every read goes to the mirror checkout.",
+   "ifNot": "Dan's code would be vendored here, and the copies would drift from his source."
   },
   {
    "id": "D-005",
@@ -226,7 +254,14 @@
    "proof": "All 50 path videos have a frame index and the cache holds no video files.",
    "check": "cd /Users/mbp/workspaces/disler/media/youtube && ls cache/*/frames.json | wc -l && find cache -name '*.mp4' -o -name '*.webm' | wc -l",
    "built": "2026-11-28",
-   "tried": []
+   "tried": [],
+   "principle": "P4",
+   "parent": null,
+   "relation": null,
+   "difficulty": "easy",
+   "what": "The YouTube cache holds metadata and storyboard frames for each video, never the video file itself.",
+   "ifUse": "The extractor saves metadata and frames only, so disk use stays small and pages can show frames.",
+   "ifNot": "Video files get downloaded, which uses disk and goes against keeping video on YouTube."
   },
   {
    "id": "D-006",
@@ -250,7 +285,14 @@
    "proof": "Every video records a watched date before its implementation is built.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P10",
+   "parent": null,
+   "relation": null,
+   "difficulty": "easy",
+   "what": "Tyler watches each video first, and an agent builds from it only afterward.",
+   "ifUse": "Each learning step waits on Tyler, so agents work from his notes and the pace is his.",
+   "ifNot": "Agents build from videos Tyler has not seen, so the workbook records agent interpretation instead of his learning."
   },
   {
    "id": "D-007",
@@ -268,7 +310,14 @@
    "proof": "The first skill in .agents/skills was committed by the harness.",
    "check": "cd /Users/mbp/workspaces/indydevdan-learning && ls .agents/skills 2>/dev/null | wc -l",
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P4",
+   "parent": null,
+   "relation": null,
+   "difficulty": "easy",
+   "what": "Whether and when a skill directory is added under .agents/skills in this repo.",
+   "ifUse": "Skill files get written only once the harness can add them itself, so the first skill waits.",
+   "ifNot": "Skills land now, before the harness can generate them, and the empty folder rule is broken."
   },
   {
    "id": "D-008",
@@ -407,7 +456,14 @@
    "proof": "One Workflow run has a code step and a model step, both in its run history.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P1",
+   "parent": null,
+   "relation": null,
+   "difficulty": "hard",
+   "what": "Each run is one workflow in code, where some steps call an agent and others run plain code.",
+   "ifUse": "Runs are Cloudflare Workflow steps that mix agent and code steps, so retries and resume are built in.",
+   "ifNot": "Each run becomes one long agent loop, losing deterministic steps, cheap resume, and predictable cost."
   },
   {
    "id": "D-009",
@@ -551,7 +607,14 @@
    "proof": "Two runs in separate sandboxes at once; deleting files in one leaves the other untouched.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P2",
+   "parent": null,
+   "relation": null,
+   "difficulty": "hard",
+   "what": "Each agent run starts in its own isolated sandbox, and it acts freely only inside that sandbox.",
+   "ifUse": "Every run gets a sandbox, so a bad action is contained to one disposable box, and sandbox startup and cost apply per run.",
+   "ifNot": "Agents share a host, so one bad run can reach other runs and the host itself."
   },
   {
    "id": "D-010",
@@ -720,7 +783,14 @@
    "proof": "A task goes from one message to a reviewable change with no human input in between.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P10",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Tyler is present only at the start, when he writes the prompt, and at the end, when he reviews the result, and not in the middle of a run.",
+   "ifUse": "The run is built to go unattended between prompt and review, and progress is shown without interrupting Tyler.",
+   "ifNot": "Tyler is asked for decisions mid-run, so the run pauses and the two-ends promise is lost."
   },
   {
    "id": "D-011",
@@ -854,7 +924,14 @@
    "proof": "A run that breaks a test reports FAILED on its own.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P7",
+   "parent": "D-008",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Each run runs lint and tests inside its workflow before asking for review, and reports what passed.",
+   "ifUse": "A validate step with lint and tests sits before review, adding time per run but catching failures first.",
+   "ifNot": "Review becomes the first check, so broken changes reach Tyler and review carries the load of testing."
   },
   {
    "id": "D-012",
@@ -913,7 +990,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P7",
+   "parent": "D-011",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "How many fix-and-retest rounds a run gets before it stops and reports failure.",
+   "ifUse": "A round cap is set in config, so runs stop after that many rounds, which bounds cost but can leave work failing.",
+   "ifNot": "Runs loop with no cap, so cost and time are unbounded if a fix never passes."
   },
   {
    "id": "D-013",
@@ -952,7 +1036,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P4",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Whether agent rule files load per directory, so a rule applies only inside the folder it lives in.",
+   "ifUse": "The loader reads rule files by path, so each area gets its own context and the agent loads less.",
+   "ifNot": "All rules load for every run, so context grows and a rule in one area can affect work in another."
   },
   {
    "id": "D-014",
@@ -970,7 +1061,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P5",
+   "parent": "D-023",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Whether a meta tool picks the right tool from many MCP tools, so the agent sees a short list.",
+   "ifUse": "A selector tool is built and kept up, which adds a model call and a layer between the agent and its tools.",
+   "ifNot": "Each agent sees its tool list directly, so every tool description costs context and the tool count is capped by hand."
   },
   {
    "id": "D-015",
@@ -1024,7 +1122,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P10",
+   "parent": "D-010",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "How a run is started: from the CLI, a web page, or chat, through one endpoint or several.",
+   "ifUse": "One Worker endpoint serves each entry point, so a new front end is only a client, not a second backend.",
+   "ifNot": "Each entry point gets its own path, which adds code per front end and leaves the entry choice open."
   },
   {
    "id": "D-016",
@@ -1168,7 +1273,14 @@
    "proof": "Changing the model or adding a step needs no change outside Tyler's own repos.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P10",
+   "parent": null,
+   "relation": null,
+   "difficulty": "hard",
+   "what": "Whether the harness is owned by Tyler and built from small swappable parts, or rented as a vendor product.",
+   "ifUse": "Tyler builds and maintains each part, so the start is slower but every piece can be swapped.",
+   "ifNot": "A vendor product sets the parts and the upgrade path, and swapping a piece waits on the vendor."
   },
   {
    "id": "D-017",
@@ -1287,7 +1399,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P10",
+   "parent": "D-010",
+   "relation": "settles",
+   "difficulty": "easy",
+   "what": "Whether a change can reach production with no human review step.",
+   "ifUse": "Changes ship with no gate, so a bad run reaches production with no one to stop it.",
+   "ifNot": "Every change waits for Tyler's approval before production, so each release takes his time."
   },
   {
    "id": "D-018",
@@ -1366,7 +1485,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P1",
+   "parent": null,
+   "relation": null,
+   "difficulty": "hard",
+   "what": "Which agent framework the harness starts from, such as Pi from Dan or a base Tyler builds himself.",
+   "ifUse": "The harness inherits the base's loop, tools, and conventions, and the base sets what later changes cost.",
+   "ifNot": "Tyler builds the loop and tool layer himself, which is more code to keep but no fixed upstream."
   },
   {
    "id": "D-019",
@@ -1390,7 +1516,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P10",
+   "parent": "D-016",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Which repo holds the harness code, a repo of its own or this learning repo.",
+   "ifUse": "The harness gets its own repo, so this repo stays notes and the code history stays separate.",
+   "ifNot": "The harness lives in this learning repo, which mixes notes and code and ties its history to the workbook."
   },
   {
    "id": "D-020",
@@ -1469,7 +1602,14 @@
    "proof": "One prompt produces a planned, built, and validated change through the factory.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P1",
+   "parent": null,
+   "relation": null,
+   "difficulty": "hard",
+   "what": "Work goes into the system that builds features, not into each feature directly.",
+   "ifUse": "Each feature is output of a factory, with plans, workflow steps, and templates built first and reused.",
+   "ifNot": "Features are built by hand each time, and no reusable pipeline grows across them."
   },
   {
    "id": "D-021",
@@ -1578,7 +1718,14 @@
    "proof": "Swapping a model or adding a step is a new file; the core is untouched.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P1",
+   "parent": "D-020",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "New models, tools, and steps are added as new parts, and the harness core is not edited to add them.",
+   "ifUse": "Each new part comes with a registry entry and a test, so the core stays stable, though each addition has setup cost.",
+   "ifNot": "New parts edit the core, so each new model or tool risks breaking runs that already work."
   },
   {
    "id": "D-022",
@@ -1662,7 +1809,14 @@
    "proof": "Every scheduled agent links to a note showing what its runs produced.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P8",
+   "parent": "D-056",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "When an agent may run on a schedule: only after its manual runs show they are worth the cost.",
+   "ifUse": "Schedules are added after a value gate passes, so early cost stays manual and each schedule has a record of worth.",
+   "ifNot": "Agents run on schedules from day one, so cost and noise build up before anyone checks the output."
   },
   {
    "id": "D-023",
@@ -1776,7 +1930,14 @@
    "proof": "Every action in a run is an API or CLI call, and a deny list blocks the destructive ones.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P5",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "How agents act on systems: through a CLI or API for each action, with destructive actions kept locked.",
+   "ifUse": "Each system gets a CLI or API wrapper, so agents act through typed calls and destructive calls are gated.",
+   "ifNot": "Agents act through the UI or a browser only, which is slower and harder to audit."
   },
   {
    "id": "D-024",
@@ -1860,7 +2021,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P8",
+   "parent": "D-025",
+   "relation": "moots",
+   "difficulty": "easy",
+   "what": "Whether a rising API bill counts as a sign of productivity in the harness.",
+   "ifUse": "The bill becomes a KPI, which can push toward spending more without a result.",
+   "ifNot": "The bill is reported as cost only, and productivity is measured by results such as merged work and passing runs."
   },
   {
    "id": "D-025",
@@ -1994,7 +2162,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P8",
+   "parent": null,
+   "relation": null,
+   "difficulty": "easy",
+   "what": "Whether spending more tokens is treated as a goal in its own right.",
+   "ifUse": "Token spend counts as progress, which rewards bigger prompts and more calls with no result.",
+   "ifNot": "Cost is treated as a limit and measured per useful output, so spend per run stays visible."
   },
   {
    "id": "D-026",
@@ -2018,7 +2193,14 @@
    "proof": "The install command on a fresh sandbox ends in SUCCESS, and a broken step ends in FAILED with the reason.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P10",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "How a repo is installed and maintained: one install command and one script that does the work, with an agent reading the log.",
+   "ifUse": "Each repo gets one install command and one maintain command, and an agent reads the logs for failures.",
+   "ifNot": "Each repo is set up by hand, so installs drift between machines and maintenance depends on memory."
   },
   {
    "id": "D-027",
@@ -2042,7 +2224,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P10",
+   "parent": "D-026",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Whether the install script asks the person questions as it runs.",
+   "ifUse": "Install prompts for choices such as paths and keys, so it needs an interactive terminal and stalls in unattended runs.",
+   "ifNot": "Install runs with no prompts and takes its config as flags or env values, so it runs unattended but needs the values known up front."
   },
   {
    "id": "D-028",
@@ -2060,7 +2249,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P10",
+   "parent": "D-026",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Whether Claude Code's Setup hook (--init and --maintenance) runs the install and maintain steps.",
+   "ifUse": "Install and maintain are hooked into Claude Code's lifecycle, so they run under its own permissions and timing.",
+   "ifNot": "Install and maintain run as plain scripts, so no Claude Code lifecycle hook is needed and that coupling stays out."
   },
   {
    "id": "D-029",
@@ -2099,7 +2295,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P10",
+   "parent": null,
+   "relation": null,
+   "difficulty": "easy",
+   "what": "Which launcher runs the repo's named commands such as install, test, and deploy: just, npm package scripts, or Wrangler commands.",
+   "ifUse": "Adopt just as the one launchpad and write each command as a recipe, which adds one tool to install on each host.",
+   "ifNot": "Use package scripts or Wrangler directly with no extra tool, but command names and formats stay spread across files."
   },
   {
    "id": "D-030",
@@ -2163,7 +2366,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P3",
+   "parent": "D-009",
+   "relation": "settles",
+   "difficulty": "easy",
+   "what": "Whether agents may skip permission checks on Tyler's own Mac, outside any sandbox.",
+   "ifUse": "Agents would run unchecked on the host, so any bad command reaches Tyler's real files and secrets; this is ruled out.",
+   "ifNot": "Agents keep permission checks on the host and skip them only inside a sandbox, so the guard stays where the risk is."
   },
   {
    "id": "D-031",
@@ -2202,7 +2412,14 @@
    "proof": "A run loads one agent file by name and completes its job using only the tools listed in that file.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P9",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Whether each job, such as a builder or a reviewer, is its own agent file with a short system prompt, a small tool list, and a model name.",
+   "ifUse": "Each job gets one file in the agents directory, so adding a job means adding a file rather than editing the orchestrator.",
+   "ifNot": "All jobs share one generic agent with a long prompt and every tool, which spends context and widens what each job can touch."
   },
   {
    "id": "D-032",
@@ -2231,7 +2448,14 @@
    "proof": "An eval command runs at least 5 cases against the agent and prints a pass count.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P6",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Whether each agent ships with its own eval file of cases it must pass, so models are judged on Tyler's own tasks and not public leaderboards.",
+   "ifUse": "Every agent needs an eval file and a runner to keep it current, which adds upkeep but ties model choice to Tyler's work.",
+   "ifNot": "Model choice falls back to public benchmarks that may not match Tyler's tasks, and no per-agent gate exists."
   },
   {
    "id": "D-033",
@@ -2275,7 +2499,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P9",
+   "parent": null,
+   "relation": null,
+   "difficulty": "hard",
+   "what": "Whether one lead agent plans the run, hands work to worker agents, and checks their results as the runtime of a run.",
+   "ifUse": "The workflow needs a lead-agent loop that receives worker results, and the orchestration runtime is shaped around that loop.",
+   "ifNot": "The run uses flat steps in a Cloudflare Workflow with no lead agent, and the workflow itself does the planning and checking."
   },
   {
    "id": "D-034",
@@ -2299,7 +2530,14 @@
    "proof": "After a run, the stored log for each validator lists every check with a timestamp and a pass or block result, and the entries match the run's trace.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P8",
+   "parent": "D-036",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Whether each validator writes a timestamped line for every check it runs, and the harness stores those lines with the run.",
+   "ifUse": "Each validator appends to its own log, and the run record links to those lines so any check can be replayed.",
+   "ifNot": "Checks leave only a pass or fail verdict, so a later reader cannot see which checks ran or when."
   },
   {
    "id": "D-035",
@@ -2333,7 +2571,14 @@
    "proof": "A builder result that fails one acceptance check is rejected by the validator and the task stays open with the failure written to it.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P7",
+   "parent": "D-011",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Whether each builder task is paired with a validator that has no write tools and checks the result against the task's acceptance criteria before the task is marked done.",
+   "ifUse": "Each build task starts a second read-only agent, which adds a call per task but keeps the builder from grading its own work.",
+   "ifNot": "Builders mark their own tasks done, so verification rests on the builder's own report."
   },
   {
    "id": "D-036",
@@ -2367,7 +2612,14 @@
    "proof": "A finished run has one stored record with prompt, tool-call count, start, end, and verdict, and it appears in the run list.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P8",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Whether each prompt-to-review run is one stored record holding the prompt, the tool-call count, start and end times, and the reviewer's verdict.",
+   "ifUse": "A run schema and store are built, and every run writes one record that the review page reads.",
+   "ifNot": "Runs leave no single record, history is scattered across logs, and the review page has no fixed thing to show."
   },
   {
    "id": "D-037",
@@ -2406,7 +2658,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P6",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Whether one task runs on several agents at once, with the harness merging their outputs or picking one.",
+   "ifUse": "Each fused task fans out to several agents and adds a merge or pick step, multiplying that task's cost.",
+   "ifNot": "Each task runs on one agent, so cost stays flat and the model choice is made once per slot."
   },
   {
    "id": "D-038",
@@ -2435,7 +2694,14 @@
    "proof": "A command matching a deny rule does not run, and the run log records it as blocked before execution.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P3",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Whether every agent command is checked against an allow and deny rule file before the sandbox runs it, and each newly caught command is added to that file.",
+   "ifUse": "A single gate step reads the rule file before each command and a rule is added after each block, which adds latency to every command.",
+   "ifNot": "Commands run without a pre-check, and only the sandbox boundary stops a bad one, so no rule file or gate gets built."
   },
   {
    "id": "D-039",
@@ -2459,7 +2725,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P3",
+   "parent": "D-038",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Whether a small model judges commands that no rule covers, as a last layer after the rule file.",
+   "ifUse": "Every uncovered command waits on a model call, which is slow per command and needs a classifier wired into the gate.",
+   "ifNot": "Uncovered commands fall to a fixed default of ask or deny, and no model sits in the command path."
   },
   {
    "id": "D-040",
@@ -2477,7 +2750,14 @@
    "proof": "A deployed run calls the model with a Worker-secret API key, and no CLAUDE_CODE_OAUTH_TOKEN exists in the Worker's bindings.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P6",
+   "parent": "D-041",
+   "relation": "settles",
+   "difficulty": "medium",
+   "what": "Which Anthropic credential the deployed harness holds: an API key stored as a Worker secret and called through AI Gateway.",
+   "ifUse": "The Worker holds one API key as a secret and every model call passes AI Gateway, so spend is metered per key.",
+   "ifNot": "Without an API key the deployed harness has no sanctioned credential, so it cannot serve any run."
   },
   {
    "id": "D-041",
@@ -2495,7 +2775,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P6",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Whether the harness may route another person's request through Tyler's subscription token.",
+   "ifUse": "A subscription token would sit in Cloudflare and serve other people's requests, which the subscription's terms would need to allow.",
+   "ifNot": "Every product, team, or other-user run uses an API key that is metered and gated by the credential rules."
   },
   {
    "id": "D-042",
@@ -2513,7 +2800,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P6",
+   "parent": "D-041",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Whether Tyler's own local runs, where he is the only human, may use the subscription token.",
+   "ifUse": "The local runner reads the subscription token, so local runs need a second credential path that the deployed Worker does not share.",
+   "ifNot": "Local runs use an API key too, so every run, including Tyler's own, costs metered tokens."
   },
   {
    "id": "D-043",
@@ -2531,7 +2825,14 @@
    "proof": "Each run record shows a credential label, and a run whose label does not match its config is marked failed.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P8",
+   "parent": "D-036",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Whether each run record stores the credential label it used and checks that label against the run's config.",
+   "ifUse": "Each run record gets a credential-label field, and a check compares it with the config so a wrong key shows up in the record.",
+   "ifNot": "Runs carry no credential label, so cost and access cannot be traced back to a key after the fact."
   },
   {
    "id": "D-044",
@@ -2549,7 +2850,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P3",
+   "parent": "D-038",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Whether a blocklist of commands is enough to guard the harness, or whether the guard is the tool boundary the agent can reach.",
+   "ifUse": "The guard becomes a command blocklist alone, which misses any command not on the list until someone adds it.",
+   "ifNot": "The guard is the tool boundary, where an agent calls only the tools registered for it, and the blocklist stays as a floor."
   },
   {
    "id": "D-045",
@@ -2578,7 +2886,14 @@
    "proof": "A run overwrites a tracked file on its branch, and a git revert of that run's commit restores the file byte for byte.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P2",
+   "parent": "D-009",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Whether each run writes to its own git branch inside its sandbox, so a bad write can be reverted.",
+   "ifUse": "Each run creates and commits to its own branch in the sandbox, and merging to main becomes a separate step after review.",
+   "ifNot": "Runs write straight into the working copy, so a bad overwrite can only be recovered from backups."
   },
   {
    "id": "D-046",
@@ -2607,7 +2922,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P5",
+   "parent": "D-031",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Whether each agent role gets its own tool list, or the first roles share one list.",
+   "ifUse": "Each role file names its own tools, so a reviewer cannot hold a write tool the builder needs, at the cost of more files to keep in sync.",
+   "ifNot": "Roles share one list until a role needs a tool another must not have, which is simpler now but can widen access later."
   },
   {
    "id": "D-047",
@@ -2631,7 +2953,14 @@
    "proof": "The finished job's R2 prefix holds at least one file for each changed item, and the job summary links to every one.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P7",
+   "parent": "D-011",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Whether each finished run stores its evidence, such as screenshots, logs, and a changed-file list, in R2 under its job id, with the summary linking each file.",
+   "ifUse": "An R2 bucket with a per-job prefix holds the evidence, and the summary page links each file, so upload code is built for every run.",
+   "ifNot": "Evidence stays in the run log and sandbox, so the summary has no files to link and reviewers see text only."
   },
   {
    "id": "D-048",
@@ -2649,7 +2978,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P5",
+   "parent": "D-002",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Whether an agent drives a desktop GUI on a real Mac, reached through the tunnel to a local host.",
+   "ifUse": "A tunnel-connected Mac runs a GUI control service, which adds a host to keep alive and a path to secure.",
+   "ifNot": "GUI-only steps are done in the browser through a headless driver, so no Mac has to be on and reachable."
   },
   {
    "id": "D-049",
@@ -2667,7 +3003,14 @@
    "proof": "A catalog row for one SKILL.md resolves by name. A run that uses it gets the file from its source repo, and the row holds no file body.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P4",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Whether the harness keeps a catalog whose rows name a capability and its source path, copies nothing in, and fetches the source only when a run asks for it.",
+   "ifUse": "A catalog file lists each capability with its repo and path, and a run reads the source on demand, so the catalog never holds a stale copy.",
+   "ifNot": "Capabilities are copied into the harness, so each copy drifts from its source and has to be updated by hand."
   },
   {
    "id": "D-050",
@@ -2685,7 +3028,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P4",
+   "parent": "D-049",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Whether the catalog's runtime is only markdown that an agent reads, with no code in the loop.",
+   "ifUse": "The agent reads the catalog as prose, so no parser is built, and each lookup depends on the model reading it correctly.",
+   "ifNot": "A code path parses and fetches catalog rows, which is more to build but makes each lookup deterministic."
   },
   {
    "id": "D-051",
@@ -2703,7 +3053,14 @@
    "proof": "A run pulls a private-repo row with no token in the row, and the token is read from a Worker secret. Searching the catalog and repo for the token finds nothing.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P2",
+   "parent": "D-049",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Whether pulls from private repos use a token stored as a Cloudflare secret, while the catalog holds only the repo and path.",
+   "ifUse": "Pulls read the token from the Worker's secret store, so the catalog file has no credentials and the secret must be bound to the Worker.",
+   "ifNot": "The token is kept in the catalog or copied into each sandbox, which spreads a credential to places that can be read or leaked."
   },
   {
    "id": "D-052",
@@ -2721,7 +3078,14 @@
    "proof": "A story run in a Cloudflare Sandbox opens a headless Playwright session, clicks through the story, and closes the session with no local browser.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P5",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Which browser driver a run uses for web steps: headless Playwright CLI inside a Cloudflare Sandbox, with one named session per story.",
+   "ifUse": "Playwright CLI is installed in the sandbox image and each story opens its own session, so browser automation stays inside the sandbox boundary.",
+   "ifNot": "Web steps use another driver, such as Chrome DevTools or a hosted browser service, each with its own setup and session model."
   },
   {
    "id": "D-053",
@@ -2739,7 +3103,14 @@
    "proof": "Adding a new story file and running the suite again runs that story with no code change.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P7",
+   "parent": null,
+   "relation": null,
+   "difficulty": "easy",
+   "what": "Whether UI stories are plain files with a name, a URL, and steps, so anyone can add a check without writing test code.",
+   "ifUse": "A loader reads each story file and runs its steps through the browser driver, so adding a check means writing a file.",
+   "ifNot": "UI checks are written as test code, which needs a developer to add each one and a test runner in the repo."
   },
   {
    "id": "D-054",
@@ -2763,7 +3134,14 @@
    "proof": "A new team entry in the config file is picked up by the next run with no code change, and the run dispatches its roles in the listed order.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P9",
+   "parent": "D-031",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Whether each agent team is a named list of roles in a config file, so adding a team changes no orchestrator code.",
+   "ifUse": "A team config file lists the role names for each team, and the orchestrator reads it at run start, so a new team needs only a file.",
+   "ifNot": "Each team is hard-coded in the orchestrator, so adding one is a code change and a deploy."
   },
   {
    "id": "D-055",
@@ -2797,7 +3175,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P1",
+   "parent": null,
+   "relation": null,
+   "difficulty": "easy",
+   "what": "Which plan format a run uses: markdown, HTML, or HTML with images, measured on the same prompt before a choice is made.",
+   "ifUse": "The chosen format becomes the plan template, and the build step parses that format for its status markers.",
+   "ifNot": "The formats are dropped, plans follow a fallback format, and no comparison stands behind the choice."
   },
   {
    "id": "D-056",
@@ -2826,7 +3211,14 @@
    "proof": "A run that calls a text model and an image model shows two cost lines, and the run total equals their sum.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P8",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Whether every model call, image calls included, logs its tokens or units and dollar cost, and the run total sums them.",
+   "ifUse": "Each call writes a cost row and the run total adds them, so every model path needs a cost field, including image models.",
+   "ifNot": "Cost is known only from the provider's monthly bill, so no run can report what it spent."
   },
   {
    "id": "D-057",
@@ -2850,7 +3242,14 @@
    "proof": "A claim with three facts produces three report lines, each with its own evidence, and one fact that is false shows as FAIL.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P7",
+   "parent": "D-035",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "The validator splits each builder claim, such as 'added a table', into separate facts it can check: the table exists, its columns match, the migration ran.",
+   "ifUse": "Each claim becomes a checklist of facts that the validator proves or disproves one at a time, so a claim cannot pass on a partial check.",
+   "ifNot": "Validators judge whole claims at once, which is faster but lets a half-done change pass as done."
   },
   {
    "id": "D-058",
@@ -2868,7 +3267,14 @@
    "proof": "A claim with no check available shows as UNSURE in the report, with the missing input named in that section.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P7",
+   "parent": "D-035",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Each validator report ends with a section listing what it could not verify and the input that would close each gap.",
+   "ifUse": "Every report gains an unverified-claims section, so the builder and Tyler see exactly what is still unproven.",
+   "ifNot": "Reports list only what passed, so a gap looks like a pass and a run can end with false confidence."
   },
   {
    "id": "D-059",
@@ -2897,7 +3303,14 @@
    "proof": "Every change to the prompt file is a commit by Tyler, and no harness code path writes to the file.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P4",
+   "parent": null,
+   "relation": null,
+   "difficulty": "easy",
+   "what": "Whether a person writes and commits each agent's system prompt, or the harness generates or edits it.",
+   "ifUse": "Prompts are hand-written files in git, reviewed like code, and the harness only reads them.",
+   "ifNot": "The harness generates prompts, which saves writing time but makes the content hard to review and trace."
   },
   {
    "id": "D-060",
@@ -2915,7 +3328,14 @@
    "proof": "The run passes the default prompt through unchanged and adds the harness file after it. An empty harness file gives stock output.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P4",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Whether the harness's prompt is appended after the agent's built-in default system prompt, or replaces that default entirely.",
+   "ifUse": "The default stays and the harness file is appended, so the agent keeps its built-in tool and safety behaviour.",
+   "ifNot": "Replacing means the harness owns every instruction, which gives full control but drops default behaviour the harness would have to rewrite."
   },
   {
    "id": "D-061",
@@ -2933,7 +3353,14 @@
    "proof": "A prompt change produces one run record that holds both outputs and both output token counts.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P4",
+   "parent": "D-059",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Every prompt change runs the same task on the old prompt and on the new one, and both results are kept side by side.",
+   "ifUse": "Each prompt edit costs two runs and a stored comparison, and a regression shows before the new prompt is merged.",
+   "ifNot": "Prompt edits are judged by reading alone, with no measured proof that a change helped or hurt."
   },
   {
    "id": "D-062",
@@ -2951,7 +3378,14 @@
    "proof": "After a build run on a stored plan, every task has a done or failed marker, and a second run starts at the first unmarked task.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P1",
+   "parent": "D-008",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "The build run marks each task in the plan file as idle, in progress, done, or failed.",
+   "ifUse": "The plan file becomes the live progress record, so a resumed or failed run shows exactly where it stopped.",
+   "ifNot": "Progress lives only in run logs, so a resumed run has to reconstruct where it was."
   },
   {
    "id": "D-063",
@@ -2975,7 +3409,14 @@
    "proof": "After two build runs, the plan's run list has two entries, and the first entry is byte-identical to what the first run wrote.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P1",
+   "parent": "D-062",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "The plan's run, commit, and modified-file lists are append-only: each run adds one entry and earlier entries are never edited.",
+   "ifUse": "The plan keeps a history of every run that cannot be rewritten, so a later run cannot change what an earlier one did.",
+   "ifNot": "Lists can be rewritten, so the record of what changed and which commit it came from can drift from what happened."
   },
   {
    "id": "D-064",
@@ -2993,7 +3434,14 @@
    "proof": "In a scripted run that crosses the hard cutoff, every tool except self_compact is refused, self_compact runs, and the next model call starts from the saved note.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P4",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Whether the agent gets a self_compact tool that it calls to compact its own context when it chooses, and which stays the only tool that runs past the hard cutoff.",
+   "ifUse": "The agent decides when to compact and keeps working past the cutoff through one tool, so compaction is part of its loop.",
+   "ifNot": "Compaction is triggered only by the harness, so the agent cannot pick the moment to summarize and has no tool to call past the cutoff."
   },
   {
    "id": "D-065",
@@ -3011,7 +3459,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P4",
+   "parent": "D-064",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "The three compaction thresholds, a notice, a warning, and a hard cutoff, are set either as fixed token counts or as a percent of the model's context window.",
+   "ifUse": "Percent thresholds adapt to each model's window, but the harness must read each model's window size before it can compact.",
+   "ifNot": "Fixed token counts are simple and predictable, but each model's window needs its own separate number."
   },
   {
    "id": "D-066",
@@ -3029,7 +3484,14 @@
    "proof": "A run compacted once resumes at the NEXT ACTION line of its saved note, with no user message in between, and the note text matches what was saved.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P4",
+   "parent": "D-064",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Before compacting, the agent writes a note to itself, and the saved note comes back verbatim as the first message after compaction.",
+   "ifUse": "The next context opens with the agent's own handoff note, so work continues without a separate summary step.",
+   "ifNot": "Compaction returns only the harness's summary, so the agent may lose its own working notes."
   },
   {
    "id": "D-067",
@@ -3063,7 +3525,14 @@
    "proof": "A question run on one area reads that area's stored record first, and its answer names the record it used.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P4",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Each codebase area keeps one expertise record, which the agent reads before planning and proposes to update after a change.",
+   "ifUse": "Every area gets a stored record file and a step that proposes updates after each change, so agents start with area knowledge.",
+   "ifNot": "Agents rediscover each area from the code on every run, which costs more context and tokens."
   },
   {
    "id": "D-068",
@@ -3081,7 +3550,14 @@
    "proof": "A planted false claim in a stored record is reported as disagreeing with the code, and the answer follows the code.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P4",
+   "parent": "D-067",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "When an expertise record disagrees with the code, the disagreement is reported and the code's version is the answer.",
+   "ifUse": "The code always wins, so stale records cannot mislead a plan, but records need a report step to surface drift.",
+   "ifNot": "Records could override code, which risks plans built on outdated facts."
   },
   {
    "id": "D-069",
@@ -3105,7 +3581,14 @@
    "proof": "On a three-step run the next step receives only the prior step's summary, and the top-level transcript omits that step's tool calls.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P1",
+   "parent": "D-008",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Each workflow step runs in its own agent and returns a short result to the workflow, and only that summary reaches the next step.",
+   "ifUse": "Steps stay small and isolated and each step's context stays cheap, but the workflow code must hold and pass every summary.",
+   "ifNot": "Steps share the full history, which is simpler to write but grows the context with every step."
   },
   {
    "id": "D-070",
@@ -3129,7 +3612,14 @@
    "proof": "After a run ends, the running-agent and running-sandbox list for that run is empty, and the run record shows each agent's shutdown.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P9",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Each run creates its agent team at the start, does the work, shuts each agent down, and deletes the team before it ends.",
+   "ifUse": "No agent outlives its run, so cost and state stop at run end, but every run pays the startup cost of its team.",
+   "ifNot": "Agents persist between runs, which saves startup time but leaves idle agents and stale state to clean up."
   },
   {
    "id": "D-071",
@@ -3153,7 +3643,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P9",
+   "parent": "D-033",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "One shared task list in the run is the only place that says what work is open, and every agent claims and updates work through it.",
+   "ifUse": "Agents take work only from the run's task list, so there is one source of truth for progress and no agent grabs work on its own.",
+   "ifNot": "Agents coordinate by messages or direct instruction, with no single record of which work is open."
   },
   {
    "id": "D-072",
@@ -3171,7 +3668,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P9",
+   "parent": "D-033",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "The number of agents one run may start in parallel, which depends on what the API bill and free-tier limits allow.",
+   "ifUse": "A fixed cap bounds parallel cost and rate-limit hits, and the cap value lives in config.",
+   "ifNot": "Without a cap a run can start as many agents as it likes, which risks rate limits and a large bill."
   },
   {
    "id": "D-073",
@@ -3195,7 +3699,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P8",
+   "parent": "D-036",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Which Cloudflare store holds the harness's agent event log: D1, a Durable Object, or Workers Analytics Engine.",
+   "ifUse": "The event log goes to the chosen store, and its query, replay, and retention style all follow from that choice.",
+   "ifNot": "The chosen store is not used, so the event log goes to one of the others and its query and replay style changes with it."
   },
   {
    "id": "D-074",
@@ -3224,7 +3735,14 @@
    "proof": "A write by one agent outside its scope is refused and logged, and the same write inside its scope is saved.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P3",
+   "parent": "D-038",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "The harness checks each agent's write against that agent's write scope before the write lands, so a prompt cannot widen what an agent may write.",
+   "ifUse": "Every write passes a scope check in the harness, so a wrong prompt cannot write outside its area, and each scope is a config entry.",
+   "ifNot": "Write limits rest on the agent's prompt, which can be ignored or overridden, so the guard is not enforced."
   },
   {
    "id": "D-075",
@@ -3253,7 +3771,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P6",
+   "parent": "D-086",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "A small classifier picks the model tier for each prompt based on how complex the prompt is.",
+   "ifUse": "Each prompt gets a tier before work starts, so simple prompts use cheap models, but an AI Gateway eval must set the tiers first.",
+   "ifNot": "Each step uses the tier its config names, with no per-prompt classifier, and cost follows the static stack."
   },
   {
    "id": "D-076",
@@ -3282,7 +3807,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P9",
+   "parent": "D-033",
+   "relation": "refines",
+   "difficulty": "hard",
+   "what": "Whether agents can message each other as equals, with no parent agent deciding who speaks or who checks whom.",
+   "ifUse": "Agents can check each other's work directly, which needs a message layer, peer routing, and a rule for who stops the loop.",
+   "ifNot": "Every message goes through a lead or the run, which is simpler to trace but removes peer checking."
   },
   {
    "id": "D-077",
@@ -3306,7 +3838,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P9",
+   "parent": "D-076",
+   "relation": "moots",
+   "difficulty": "hard",
+   "what": "The substrate that carries messages between agents: a Durable Object room, a Cloudflare Queue, or a tunnel to a local hub.",
+   "ifUse": "A Durable Object room keeps messages on Cloudflare beside the run, the first candidate, and the choice fixes how agents reach each other.",
+   "ifNot": "The room is dropped, so messages use a Queue or the tunnel, which moves where delivery and ordering live."
   },
   {
    "id": "D-078",
@@ -3324,7 +3863,14 @@
    "proof": "A brief with no Stakes section is rejected, the error names Stakes, and the run log shows zero model calls.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P3",
+   "parent": null,
+   "relation": null,
+   "difficulty": "easy",
+   "what": "The harness checks a brief against its template before any model call and refuses a brief that lacks a required section, naming the missing section.",
+   "ifUse": "Every run rejects an incomplete brief before spending tokens, at the cost of a template to maintain.",
+   "ifNot": "Briefs go to the model as written, and a missing section shows up later as a bad result or a wasted call."
   },
   {
    "id": "D-079",
@@ -3353,7 +3899,14 @@
    "proof": "A run with a $1 cap stops after the round that crosses $1, and the memo states that it ended on budget.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P8",
+   "parent": "D-090",
+   "relation": "moots",
+   "difficulty": "easy",
+   "what": "A multi-round debate stops when its time limit or its spend limit is reached, both set in config, after the round that crosses it.",
+   "ifUse": "Both caps live in config and the CEO wraps up after the crossing round, so a debate has a known maximum cost and length.",
+   "ifNot": "A debate runs until its own rounds end, with no time or spend bound."
   },
   {
    "id": "D-080",
@@ -3371,7 +3924,14 @@
    "proof": "After a run, the conversation log lists every message with from and to, and both files sit in R2 under the run id.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P8",
+   "parent": "D-036",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Each run saves its full conversation with the sender and receiver of every message, stored under the run id next to the memo.",
+   "ifUse": "Every run keeps a complete conversation log, which adds storage per run and lets any run be replayed message by message.",
+   "ifNot": "Only the final memo is kept, so the reasoning behind a result cannot be replayed or reviewed."
   },
   {
    "id": "D-081",
@@ -3389,7 +3949,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P6",
+   "parent": "D-086",
+   "relation": "settles",
+   "difficulty": "medium",
+   "what": "When a worker fails, the harness can retry its task on a different model taken from the slot list.",
+   "ifUse": "Failed tasks move to a fallback model, which keeps runs going but needs a fallback order in the slots config and a record of each swap.",
+   "ifNot": "A failed task stops or retries on the same model, and the failure is reported as it is."
   },
   {
    "id": "D-082",
@@ -3407,7 +3974,14 @@
    "proof": "Opening a running agent in the workbook shows lines printed in the last 10 seconds, and the run finishes with its full output saved.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P8",
+   "parent": null,
+   "relation": null,
+   "difficulty": "easy",
+   "what": "Each agent's output is saved as it prints and can be opened from the run page while the agent is still running.",
+   "ifUse": "Output streams to the run page as it is saved, so Tyler can watch a run live at the cost of a write per line of output.",
+   "ifNot": "Output appears only after an agent finishes, so a stuck run is not visible until it ends."
   },
   {
    "id": "D-083",
@@ -3425,7 +3999,14 @@
    "proof": "A run with two agents resumes within 5 seconds of the second agent's exit, without a loop that checks each agent.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P1",
+   "parent": "D-069",
+   "relation": "settles",
+   "difficulty": "medium",
+   "what": "When an agent exits, its sandbox sends an event that resumes the orchestrating workflow, instead of the workflow polling for completion.",
+   "ifUse": "The workflow wakes on exit events, so waiting costs nothing, but each sandbox must reliably emit its exit event.",
+   "ifNot": "The workflow polls each agent for status, which is simpler to build but spends calls and delays detection."
   },
   {
    "id": "D-084",
@@ -3449,7 +4030,14 @@
    "proof": "An agent given an impossible task calls done with a reason, and the run records it as stopped, not as passed.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P1",
+   "parent": "D-083",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "An agent can end its own session by calling done with a reason and an output file, and an agent that goes quiet is marked stopped.",
+   "ifUse": "Agents explain why they could not finish, and a timeout catches the quiet ones.",
+   "ifNot": "Agents can only finish or go silent, so a stuck agent gives no reason and only a timeout reveals it."
   },
   {
    "id": "D-085",
@@ -3478,7 +4066,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P9",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Whether parallel builder agents in one run must claim a file before writing it, so two agents never overwrite the same file.",
+   "ifUse": "Each agent calls a claim and a release on a file through the run's task list before writing, which adds a lock step to every edit.",
+   "ifNot": "Parallel agents can overwrite each other's edits, and the run branch and review catch the damage only after the fact."
   },
   {
    "id": "D-086",
@@ -3532,7 +4127,14 @@
    "proof": "A workflow with two steps runs on two different models set in config, and the run log names the model used for each step.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P6",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Whether the harness runs one model for every step or picks a model per step from a stack.",
+   "ifUse": "Each step names a model tier in config and the router calls that slot, so the benchmark can pick a winner per slot.",
+   "ifNot": "Every step uses one model, which is simpler to build but overpays on easy steps and under-serves hard ones."
   },
   {
    "id": "D-087",
@@ -3550,7 +4152,14 @@
    "proof": "The gate runs before the builder step and fails on the untouched repo. It passes only after the build.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P7",
+   "parent": "D-011",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Whether the validator writes an acceptance test first and sees it fail before the builder changes any code.",
+   "ifUse": "The workflow adds a red-test gate step ahead of the build step and fails the run if the gate test already passes.",
+   "ifNot": "The builder writes code and the validator checks it afterward, so a test written after the code can pass by construction."
   },
   {
    "id": "D-088",
@@ -3568,7 +4177,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P6",
+   "parent": "D-037",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Whether every model in a fusion must receive the merged result and acknowledge it before the run continues.",
+   "ifUse": "Each model gets the fused result and returns an acknowledgement, which adds one model call per model per fusion.",
+   "ifNot": "Models receive no fused feedback, so a model's view can drift from the merged answer, and the run saves those calls."
   },
   {
    "id": "D-089",
@@ -3586,7 +4202,14 @@
    "proof": "A message that names one agent gets one reply. The other two agents log the message as read and send nothing.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P9",
+   "parent": "D-077",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Whether a team agent replies only when a message names it, with every other agent reading and staying silent.",
+   "ifUse": "The message router checks the addressee field, so named agents reply and the rest stay quiet, which cuts noise and token cost.",
+   "ifNot": "Every agent may answer every message, which creates crosstalk and extra calls, and the team needs a moderator to stop it."
   },
   {
    "id": "D-090",
@@ -3610,7 +4233,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P9",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Whether a team holds a fixed multi-round debate between its agents before it starts building.",
+   "ifUse": "Each team runs a set number of debate rounds at setup, which adds model calls before any build and needs a measured gain to justify it.",
+   "ifNot": "The team starts building directly from the plan, saving the debate cost, and the risk of a flawed plan stays until review."
   },
   {
    "id": "D-091",
@@ -3634,7 +4264,14 @@
    "proof": "A run that calls one model cold and then warm stores two wall times, and the cold one is larger.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P8",
+   "parent": "D-056",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Whether each model call records its end-to-end wall-clock time, with cold and warm calls kept apart.",
+   "ifUse": "Each call stores its wall time next to its tokens and score, so latency can be compared across models.",
+   "ifNot": "Only tokens and cost are recorded, so a model that is cheap but slow looks better than it is for interactive runs."
   },
   {
    "id": "D-092",
@@ -3652,7 +4289,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P4",
+   "parent": "D-093",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "The largest prompt the harness sends to a local model, set from a sweep on Tyler's own hardware.",
+   "ifUse": "The harness trims or splits prompts above the measured limit before they reach the local model, so local runs stay within what the hardware handles.",
+   "ifNot": "Prompts go to the local model at full size, and large prompts may stall or fail on Tyler's hardware without a clear error."
   },
   {
    "id": "D-093",
@@ -3670,7 +4314,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P6",
+   "parent": "D-002",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Which runtime serves the local models behind the tunnel: MLX on Apple silicon, or Ollama and GGUF.",
+   "ifUse": "The chosen runtime runs on a real host behind the tunnel and its model slots point at it, which ties local work to that host.",
+   "ifNot": "The harness serves no local models, so every model call goes to a hosted model and the tunnel carries no model traffic."
   },
   {
    "id": "D-094",
@@ -3688,7 +4339,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P3",
+   "parent": "D-095",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Whether each run gets a commodity or IP tag at start, set from the test Tyler picks, so later checks can act on it.",
+   "ifUse": "The run carries a tag from its first prompt and the model gate reads it, which adds a tag step and a field in the run record.",
+   "ifNot": "No run carries a tag, so the no-overseas-API rule cannot be applied per run and has to be enforced by hand."
   },
   {
    "id": "D-095",
@@ -3706,7 +4364,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P3",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Whether IP-tagged work may be sent to discounted overseas model APIs.",
+   "ifUse": "IP-tagged runs may call discounted overseas APIs, which lowers cost but puts client IP with third-party providers.",
+   "ifNot": "IP-tagged work stays on approved providers, which costs more per call, and the gate must check the tag before each model call."
   },
   {
    "id": "D-096",
@@ -3724,7 +4389,14 @@
    "proof": "A chore ticket and a bug ticket each start a different named Workflow, and the run log shows which one ran.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P1",
+   "parent": "D-008",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Whether each kind of work (chore, bug, feature, hotfix) starts its own named Cloudflare Workflow, picked by a router.",
+   "ifUse": "Four named workflows are built and a router picks one per prompt, so each work type gets its own steps and retries.",
+   "ifNot": "One generic workflow handles all work, which is simpler to maintain but cannot tune steps for each kind of work."
   },
   {
    "id": "D-097",
@@ -3742,7 +4414,14 @@
    "proof": "The first run in a new repo is recorded with scope file, and its workflow pauses at the review step.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P3",
+   "parent": "D-074",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Whether a run in a repo with no prior runs is limited to one file and waits at review.",
+   "ifUse": "The first run in a new repo gets a one-file write scope and stops at review, which adds a first-run check to the scope rule.",
+   "ifNot": "A new repo's first run gets the full scope, so a bad first change can touch many files before anyone reviews it."
   },
   {
    "id": "D-098",
@@ -3760,7 +4439,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P2",
+   "parent": "D-009",
+   "relation": "refines",
+   "difficulty": "hard",
+   "what": "Whether each run gets a full virtual machine or a Cloudflare Sandbox container, which sets the isolation model for every run.",
+   "ifUse": "Each run uses a Cloudflare Sandbox container by default, which keeps the infra on Cloudflare and gives isolation, but not the full autonomy of a VM.",
+   "ifNot": "Each run gets a full VM, which allows long runs of about 45 minutes and full autonomy, but the infra moves off Cloudflare and costs more to run."
   },
   {
    "id": "D-099",
@@ -3778,7 +4464,14 @@
    "proof": "After a run's teardown, its key is gone from the gateway's key list, its spend is recorded before the revoke, and the admin key appears in no sandbox file.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P2",
+   "parent": "D-009",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Whether each sandbox gets its own model key with a spend cap, revoked when the run ends, so the host's admin key never enters a sandbox.",
+   "ifUse": "Each run mints a capped key at start and revokes it at teardown, which adds a key-issuing step and a revoke call to every run.",
+   "ifNot": "Runs share one model key with no per-run cap, so a runaway run or a leaked key can spend against the whole account."
   },
   {
    "id": "D-100",
@@ -3796,7 +4489,14 @@
    "proof": "A finished run's log has one readable summary line per tool call, and the summary model is named in config.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P8",
+   "parent": "D-036",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Whether a cheap model writes a one-line summary of each tool call into the run log, through AI Gateway.",
+   "ifUse": "Each tool call gets a short summary from a cheap model, which adds one model call per tool call and makes the run log readable for review.",
+   "ifNot": "The run log holds raw tool calls only, so a reviewer scans long logs to see what happened, and no summary cost is spent."
   },
   {
    "id": "D-101",
@@ -3820,7 +4520,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P3",
+   "parent": "D-010",
+   "relation": "settles",
+   "difficulty": "medium",
+   "what": "Whether an agent may change its own budget, model, or summary settings during a run.",
+   "ifUse": "Agents could raise their own limits, which takes the person out of the limit loop and lets a run overspend without review.",
+   "ifNot": "Agents read their limits and a person sets them outside the run, so a runaway agent cannot raise its own budget or pick a costlier model."
   },
   {
    "id": "D-102",
@@ -3838,7 +4545,14 @@
    "proof": "A one-line change starts two agents and a large change starts the full set, and both counts show in the run log.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P7",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Whether the size of a change, counted in lines and files, decides how many reviewers the run starts.",
+   "ifUse": "The run counts lines and files first, then starts a small or full review team, so a typo fix never gets the full team.",
+   "ifNot": "Every change gets the same review team, which costs more on small changes and is slower to return a verdict."
   },
   {
    "id": "D-103",
@@ -3856,7 +4570,14 @@
    "proof": "Each reviewer's input is a file path to its own slice, and its token count is below the count for the whole diff.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P7",
+   "parent": "D-102",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Whether each reviewer reads the whole diff, or gets a path to the slice of the diff for its domain.",
+   "ifUse": "The run writes the diff to files once and gives each reviewer its slice path, which cuts tokens per reviewer.",
+   "ifNot": "Each reviewer reads the whole diff, which costs more tokens per reviewer and makes long diffs harder to review."
   },
   {
    "id": "D-104",
@@ -3874,7 +4595,14 @@
    "proof": "A feature added to a running factory is backported to the template, and a factory created afterward has it with no manual step.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P1",
+   "parent": "D-020",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Whether new factories start from one template, and features proven in a running factory are backported into it.",
+   "ifUse": "A single template holds the factory steps and proven features are copied back into it, which adds a backport step to the factory process.",
+   "ifNot": "Each new factory is built from scratch or copied from a running one, so proven fixes do not reach new factories."
   },
   {
    "id": "D-105",
@@ -3903,7 +4631,14 @@
    "proof": "Start a run, close the browser and laptop, reopen the workbook: the run shows its status and its last completed step.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P1",
+   "parent": "D-001",
+   "relation": "settles",
+   "difficulty": "hard",
+   "what": "Whether a run keeps its state on Cloudflare, in a Workflow or Durable Object, so it survives restarts and needs no open terminal.",
+   "ifUse": "Run state lives in a Cloudflare Workflow or Durable Object, so a run resumes after the laptop closes, and the harness depends on Cloudflare for state.",
+   "ifNot": "Runs keep state on the local machine, so a closed laptop or a restarted process stops the run and loses its place."
   },
   {
    "id": "D-106",
@@ -3921,7 +4656,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P1",
+   "parent": "D-012",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Whether the harness runs a loop that rebuilds a UI until it matches a mock, which needs a visual compare step and a similarity threshold.",
+   "ifUse": "A rebuild loop with a visual compare step and a threshold is built, which adds image comparison to the run and a round cap that is not yet set.",
+   "ifNot": "UI work ends at the first build, and a person in review checks the match to the mock."
   },
   {
    "id": "D-107",
@@ -3939,7 +4681,14 @@
    "proof": "A workflow step sends a state and one yes or no question through AI Gateway, branches on a probability against a threshold set in code, and logs the probability.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P6",
+   "parent": "D-086",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Whether the harness calls a small decision model for yes or no, pick, and score questions, and gets typed answers with probabilities back.",
+   "ifUse": "Judgments route to a decision model with a typed output schema, which adds a model tier and a call type, while code keeps the thresholds.",
+   "ifNot": "Judgments are made by code rules or by the main model, which costs more per judgment or returns less structured answers."
   },
   {
    "id": "D-108",
@@ -3957,7 +4706,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P3",
+   "parent": "D-044",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Whether tool results are screened for injected instructions before the model reads them, giving a flag and a banner.",
+   "ifUse": "Each tool result is screened and flagged, which adds a screen call to every tool result and a signal the reviewer sees.",
+   "ifNot": "Tool results reach the model unscreened, so injected instructions in fetched content arrive with no flag."
   },
   {
    "id": "D-109",
@@ -3975,7 +4731,14 @@
    "proof": "Interrupt a deploy step with a restart. The run reports it as interrupted and does not call the deploy again on resume.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P1",
+   "parent": "D-105",
+   "relation": "refines",
+   "difficulty": "medium",
+   "what": "Whether side effects are marked so a retry cannot repeat them; a step that partly ran comes back as interrupted.",
+   "ifUse": "Steps record a side-effect marker, and a partly run step returns as interrupted, so the run decides the next move instead of repeating it.",
+   "ifNot": "A retry re-runs every step, which can repeat a write, a send, or a charge that already happened."
   },
   {
    "id": "D-110",
@@ -3993,7 +4756,14 @@
    "proof": "Downvote a card from a source. The stored weight for that source drops, and the next sweep ranks that source lower.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P4",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Whether a user's thumbs up or down changes the topic and source weights that the next run reads when ranking items.",
+   "ifUse": "Votes write weights into stored state that later runs read as context, which adds a feedback store and a weight update step.",
+   "ifNot": "Ranking stays fixed, so later runs ignore user votes and the ranking does not learn from feedback."
   },
   {
    "id": "D-111",
@@ -4011,7 +4781,14 @@
    "proof": null,
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P6",
+   "parent": "D-107",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Whether an item is scored on several axes, such as hype, facts, and signal, instead of one label.",
+   "ifUse": "Each item gets a score per axis from the decision model, which adds fields to the output schema and a more useful sort.",
+   "ifNot": "Each item gets one label, which is simpler but mixes hype, facts, and signal together."
   },
   {
    "id": "D-112",
@@ -4029,7 +4806,14 @@
    "proof": "A test confirms that no slot's prompt or peer text contains another slot's real model id.",
    "check": null,
    "built": null,
-   "tried": []
+   "tried": [],
+   "principle": "P6",
+   "parent": "D-086",
+   "relation": "refines",
+   "difficulty": "easy",
+   "what": "Whether each model sees only a slot alias, never another model's real name.",
+   "ifUse": "Slot aliases replace model names in every prompt and peer message, while real ids stay in the harness config, so a model swap is one config line.",
+   "ifNot": "Prompts and peer messages name real models, so swapping a model means editing prompts and peers may be biased by brand."
   }
  ]
 }
