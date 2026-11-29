@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video 1: Agents plus code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,750&family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../workbook.css">
+</head>
+<body>
+<main class="sheet" id="sheet"></main>
+<script type="application/json" id="video-data">
+{
+  "n": 1,
+  "id": "V5A1IU8VVp4",
+  "title": "I Studied Stripe's AI Agents... Vibe Coding Is Already Dead",
+  "url": "https://www.youtube.com/watch?v=V5A1IU8VVp4",
+  "published": "2026-03-02",
+  "length": "41 min",
+  "section": "Basics",
+  "prev": null,
+  "next": {
+    "n": 2,
+    "href": "02.html"
+  },
+  "watchedByTyler": null,
+  "readByAgent": "2026-11-28",
+  "name": "Agents plus code",
+  "concept": [
+    "Dan reads Stripe's write-up of Minions, the agents that ship over a thousand pull requests a week with no human-written code. His point is that Minions are not the interesting part. The system around them is: entry points, warm sandboxes, a forked harness, blueprints, scoped rules, a tool shed, CI, and review.",
+    "The center is the blueprint. A blueprint is a workflow written in code where some steps are an agent and some steps are plain code, like lint, push, and test. Agents plus code beats agents alone, and it beats code alone.",
+    "Agentic engineering, in his words, is knowing what your system will do so well that you don't need to look. Vibe coding is not knowing and not looking."
+  ],
+  "frames": [
+    {
+      "t": "3:15",
+      "file": "frames/000178.604.jpg",
+      "alt": "Stripe Minions end-to-end sequence diagram",
+      "caption": "The whole agentic layer as one sequence, from the entry point to the pull request."
+    },
+    {
+      "t": "10:30",
+      "file": "frames/000625.114.jpg",
+      "alt": "Diagram: Prompt, agent work, review",
+      "caption": "Out of the loop: the human shows up at the prompt and at the review, not in the middle."
+    },
+    {
+      "t": "24:50",
+      "file": "frames/001438.755.jpg",
+      "alt": "Stripe blog section on blueprints",
+      "caption": "Blueprints: agent steps woven between deterministic steps."
+    }
+  ],
+  "code": [],
+  "noCode": "This video has no checkout. The source is Stripe's own write-up, linked from the video description. The closest code Dan has is the factory in videos 39 and 40.",
+  "items": [
+    {
+      "item": "Blueprints: agent steps and code steps in one workflow",
+      "at": "23:07",
+      "mark": "use",
+      "feeds": "agents-plus-code",
+      "why": "Cloudflare Workflows already has this shape: each step is code, and some steps call a model."
+    },
+    {
+      "item": "A warm, isolated dev box per agent",
+      "at": "10:50",
+      "mark": "use",
+      "feeds": "sandbox-per-agent",
+      "why": "Lets an agent run without permission prompts because the blast radius is one box. Cloudflare Sandbox fits the slot."
+    },
+    {
+      "item": "Out of the loop: prompt in, pull request out",
+      "at": "10:24",
+      "mark": "use",
+      "feeds": "out-loop",
+      "why": "The factory chapters build on it. Tyler stays at the two ends."
+    },
+    {
+      "item": "Shift feedback left: lint and tests inside the run",
+      "at": "13:54",
+      "mark": "use",
+      "feeds": "validate-in-loop",
+      "why": "Without it, a run can't tell Tyler whether it worked, and confidence is the point of the workbook."
+    },
+    {
+      "item": "Cap CI at two rounds",
+      "at": "14:41",
+      "mark": "open",
+      "why": "Dan argues for more rounds. The right cap depends on cost per run, which isn't known until something runs."
+    },
+    {
+      "item": "Rules files scoped to subdirectories",
+      "at": "26:58",
+      "mark": "open",
+      "feeds": "scoped-rules",
+      "why": "It matters at Stripe's scale. This repo has one AGENTS.md and doesn't need more yet."
+    },
+    {
+      "item": "Tool shed: one tool that picks from hundreds",
+      "at": "28:45",
+      "mark": "open",
+      "feeds": "toolshed",
+      "why": "Worth it once the tunnel exposes many MCP tools. There are none yet."
+    },
+    {
+      "item": "Several entry points to one agent service",
+      "at": "8:49",
+      "mark": "open",
+      "why": "CLI, web, and Slack. One Worker endpoint can serve them all, but no second entry point is needed yet."
+    },
+    {
+      "item": "Fork a harness and specialize it",
+      "at": "18:35",
+      "mark": "use",
+      "feeds": "own-the-harness",
+      "why": "Same idea as video 2. Which harness to start from is still open."
+    },
+    {
+      "item": "Zero-touch engineering: prompt to production, no review",
+      "at": "34:23",
+      "mark": "refuse",
+      "feeds": "no-zero-touch",
+      "why": "The curriculum keeps the human near the loop. A change reaches production only after Tyler has seen it."
+    }
+  ],
+  "repos": [
+    {
+      "name": "block/goose",
+      "href": "https://github.com/block/goose",
+      "local": null,
+      "mark": "refuse",
+      "why": "Stripe forked it early (12:19). Named in the video, not linked in the description. Nothing here needs it."
+    }
+  ],
+  "try": null
+}
+</script>
+<script src="../video.js"></script>
+</body>
+</html>
