@@ -1,0 +1,166 @@
+{
+ "n": 5,
+ "name": "Self-validating focused agents",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "An agent can check its own work. Dan attaches a check to a prompt, a subagent, or a skill. The check runs after each file write, and it blocks the write if the file is wrong. The agent then sees the reason and fixes the file before it moves on.",
+  "The check is a small script that lives in a validators folder. It reads the file path from the hook input, tests the file, and either blocks with a reason or passes. Each validator writes its own log, so you can see what it checked. A build agent can also run a check when it stops.",
+  "Trust is the reason. A focused agent with one purpose and one check can be run many times and still be correct. A general agent with many purposes has no single check that fits all of its work, so its output is harder to trust."
+ ],
+ "frames": [
+  {
+   "t": "4:15",
+   "file": "frames/000228.476.jpg",
+   "alt": "Editor showing the csv-edit command file with a PostToolUse hook in its frontmatter",
+   "caption": "The hook sits in the prompt itself, so it runs only when this prompt runs."
+  },
+  {
+   "t": "9:04",
+   "file": "frames/000536.422.jpg",
+   "alt": "Terminal showing a validator block on a broken CSV, then the agent fixing the file",
+   "caption": "A broken write is blocked, and the agent corrects it in the same run."
+  },
+  {
+   "t": "13:25",
+   "file": "frames/000804.633.jpg",
+   "alt": "Terminal with the Claude Code release notes open, searching for hooks",
+   "caption": "Hooks inside subagents and skills are a newer feature than most engineers have noticed."
+  },
+  {
+   "t": "19:03",
+   "file": "frames/001142.380.jpg",
+   "alt": "Editor showing a subagent file with the same PostToolUse hook block",
+   "caption": "A subagent carries the same check as the prompt it replaces."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/agentic-finance-review/.claude/commands/csv-edit.md",
+   "note": "The frontmatter holds a PostToolUse hook that runs the CSV validator after Read, Edit, or Write. The three-step workflow below it is the whole prompt."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/agentic-finance-review/.claude/agents/csv-edit-agent.md",
+   "note": "The same hook in a subagent. Tools and model are set in the frontmatter, so the check moves with the agent."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/agentic-finance-review/.claude/hooks/validators/csv-single-validator.py",
+   "note": "The validator. It parses the CSV, appends a timestamped line to its own log, and prints a block decision with the reason when a check fails."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Validation is what earns trust in an agent",
+   "at": "0:00",
+   "mark": "use",
+   "why": "Tyler's harness needs each run to check its own output before anything reads it. Trust in a run comes from that check, not from the model's confidence.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Hooks scoped to a single command",
+   "at": "1:50",
+   "mark": "use",
+   "why": "A check that belongs to one prompt lives with that prompt and nowhere else. This is the first form of C1.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Validator kept as a script in a validators folder",
+   "at": "4:15",
+   "mark": "use",
+   "why": "Each check is a small script the harness can call on a write. It is not a global config entry.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Each validator writes its own log",
+   "at": "5:02",
+   "mark": "use",
+   "why": "A log per validator is how Tyler reads what an agent checked. This is C3.",
+   "decision": "D-034"
+  },
+  {
+   "item": "One purpose per agent",
+   "at": "8:17",
+   "mark": "use",
+   "why": "A narrow agent with one validator is easier to check than a general one. This is C4.",
+   "decision": "D-031"
+  },
+  {
+   "item": "A broken write is blocked and fixed in the same run",
+   "at": "9:04",
+   "mark": "use",
+   "why": "The validator returns the reason, and the agent corrects the file before the run moves on. This is the loop Tyler's harness needs.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Subagents and skills take the same hooks",
+   "at": "13:25",
+   "mark": "use",
+   "why": "The check moves with the agent definition, so each factory step carries its own check wherever it runs.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Checks at stop run only for build agents",
+   "at": "18:15",
+   "mark": "use",
+   "why": "An end-of-run check costs time only when that run needs it. This is part of C2.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Parallel agents each validate their own file",
+   "at": "22:13",
+   "mark": "use",
+   "why": "One agent per file, run side by side, each with its own check. This is how a run scales in Tyler's harness.",
+   "decision": "D-008"
+  },
+  {
+   "item": "Read the docs before trusting the agent",
+   "at": "26:39",
+   "mark": "use",
+   "why": "Tyler reads the documentation for every tool his agents touch. The harness does not take that reading over.",
+   "decision": "D-010"
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/agentic-finance-review",
+   "href": "https://github.com/disler/agentic-finance-review",
+   "local": "/Users/mbp/workspaces/disler/agentic-finance-review",
+   "mark": "open",
+   "why": "The hook pattern is small and clear. Whether the harness copies it depends on C5 and on the harness base (D-018). The finance app itself is not part of the harness.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-034"
+  ],
+  "touches": [
+   "D-008",
+   "D-010",
+   "D-011",
+   "D-013",
+   "D-018",
+   "D-031"
+  ]
+ },
+ "implementation": {
+  "id": "I-05",
+  "title": "Write-time validator per agent",
+  "what": "A Cloudflare Workflow step runs one focused agent in a Sandbox container. The agent's definition lists its own validator, which runs after each file write and writes a timestamped log line for every check. A failed check returns the reason to the model, and the agent retries the write.",
+  "doneWhen": "A seeded broken CSV is written by the agent, the validator blocks the write, the agent fixes the file, and the stored validator log shows a block line followed by a pass line for that file.",
+  "check": null,
+  "dependsOn": [
+   "I-01",
+   "I-04"
+  ],
+  "implements": [
+   "D-011",
+   "D-034"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}

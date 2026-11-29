@@ -1,0 +1,168 @@
+{
+ "n": 4,
+ "name": "2026 engineering bets",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan lays out his plan for becoming a top 2% agentic engineer in 2026 as a set of bets. The central idea is trust: how long you can let an agent run before it makes a mistake you have to fix. Trust leads to speed, speed to iteration, and iteration to impact.",
+  "The bets build on each other. Custom agents, each with a small system prompt and a few tools, do one job well. Tool calls are the measure of work done. A lead agent can delegate to worker agents and check their results. Each agent runs in its own sandbox, and you look at the result only at merge. Some work stays in-loop at the terminal, and more of it moves to an out-loop system that you run.",
+  "For Tyler's harness this is a plan, not a spec, and most bets stay open until later videos. Two ideas map straight onto the build: custom agents that each carry their own eval, and a person who reviews before merge. The video's endgame, prompt to production with no review, is one the harness refuses."
+ ],
+ "frames": [
+  {
+   "t": "0:50",
+   "file": "frames/000049.742.jpg",
+   "alt": "Title card: Top 2% agentic engineering playbook for 2026",
+   "caption": "The plan is framed as a set of bets for one year."
+  },
+  {
+   "t": "16:15",
+   "file": "frames/000955.052.jpg",
+   "alt": "Slide: Big bet 3, custom agents above all, with a grid of agent icons",
+   "caption": "Custom agents are the bet the video ranks highest."
+  },
+  {
+   "t": "24:30",
+   "file": "frames/001333.093.jpg",
+   "alt": "Slide: Big bet 5, agent sandboxes, with a sandbox box on a desk",
+   "caption": "Each agent gets its own sandbox, so trust can wait until merge."
+  },
+  {
+   "t": "31:30",
+   "file": "frames/001830.515.jpg",
+   "alt": "Slide: Big bet 8, benchmark breakdown",
+   "caption": "Public benchmarks saturate, so private evals matter more."
+  },
+  {
+   "t": "36:40",
+   "file": "frames/002178.711.jpg",
+   "alt": "Slide: Big bet 11, end-to-end agentic engineers emerge",
+   "caption": "The no-review endgame that the harness will not adopt."
+  }
+ ],
+ "code": [],
+ "noCode": "The video names no repo. Its ideas point to Dan's Tactical Agentic Coding course, which is not in the mirror.",
+ "items": [
+  {
+   "item": "Model ranking: a fast, cheap model tops the table",
+   "at": "0:48",
+   "mark": null,
+   "why": "A model ranking is a note on which slot a model fills, not a harness decision. Models still come through AI Gateway.",
+   "decision": null
+  },
+  {
+   "item": "Trust: how long an agent runs before a fix",
+   "at": "3:01",
+   "mark": "use",
+   "why": "The harness has to check its own runs, or trust stays at zero. The check belongs inside the loop.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Tool calls as the measure of work",
+   "at": "12:37",
+   "mark": "use",
+   "why": "Agents act through tools, so the harness must record each tool call. Tool access is the surface to watch.",
+   "decision": "D-023"
+  },
+  {
+   "item": "Custom agent: a short prompt and a few tools",
+   "at": "16:09",
+   "mark": "use",
+   "why": "Each job gets one agent file the harness can run on Cloudflare. This is the first build piece.",
+   "decision": "D-031"
+  },
+  {
+   "item": "Each agent gets its own sandbox",
+   "at": "22:09",
+   "mark": "use",
+   "why": "Runs happen in isolated sandboxes, and Tyler looks at the result only at merge.",
+   "decision": "D-009"
+  },
+  {
+   "item": "In-loop work moves out-loop over time",
+   "at": "24:21",
+   "mark": "use",
+   "why": "Tyler stays at the terminal for hard work and hands routine work to runs he can check later.",
+   "decision": "D-010"
+  },
+  {
+   "item": "The out-loop system should be your own",
+   "at": "25:51",
+   "mark": "use",
+   "why": "Dan warns against a cloud service that owns the codebase. That fits a harness that owns its own runs.",
+   "decision": "D-016"
+  },
+  {
+   "item": "A lead agent over worker agents",
+   "at": "27:54",
+   "mark": "open",
+   "why": "Multi-agent orchestration is the next step. The runtime stays open until the orchestration videos.",
+   "decision": "D-033"
+  },
+  {
+   "item": "Private evals instead of public benchmarks",
+   "at": "31:14",
+   "mark": "use",
+   "why": "Each agent needs its own cases, so a model swap is measured on Tyler's work.",
+   "decision": "D-032"
+  },
+  {
+   "item": "Agents as the UI, with minimal tools over MCP",
+   "at": "33:05",
+   "mark": "open",
+   "why": "A trimmed, direct tool set may beat a full MCP server. The entry point stays open under D-015.",
+   "decision": "D-015"
+  },
+  {
+   "item": "End-to-end runs with no human review",
+   "at": "36:23",
+   "mark": "refuse",
+   "why": "This is the endgame the video describes. The harness refuses it, so a person reviews before merge.",
+   "decision": "D-017"
+  },
+  {
+   "item": "Cheaper code, but good code stays valuable",
+   "at": "42:00",
+   "mark": "open",
+   "why": "Falling cost per token is context for the bill KPI, which stays open under D-024.",
+   "decision": "D-024"
+  }
+ ],
+ "repos": [],
+ "decisions": {
+  "introduces": [
+   "D-031",
+   "D-032",
+   "D-033"
+  ],
+  "touches": [
+   "D-009",
+   "D-010",
+   "D-011",
+   "D-015",
+   "D-016",
+   "D-017",
+   "D-023",
+   "D-024"
+  ]
+ },
+ "implementation": {
+  "id": "I-04",
+  "title": "One custom agent with a private eval",
+  "what": "A Cloudflare Worker loads one custom agent from a file: a system prompt, a short tool list, and a model name. It calls the model through AI Gateway, then runs the agent's eval file of at least five cases and prints the pass count.",
+  "doneWhen": "Editing the agent's prompt file and rerunning the eval prints a new pass count, with no change to the Worker code.",
+  "check": null,
+  "dependsOn": [
+   "I-01",
+   "I-02"
+  ],
+  "implements": [
+   "D-031",
+   "D-032"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}

@@ -1,0 +1,165 @@
+{
+ "n": 6,
+ "name": "Plan with a team",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan's prompt does not just ask an agent for a plan. It asks the planner to write a spec file in a fixed shape, then to assign that spec's steps to a small team. Each step has an owner, and steps can wait on other steps. The planner builds the team and the task list itself, so the run is repeatable.",
+  "Two things make it hold together. A Stop check reads the new plan file and fails the run if a required heading is missing. The team is two kinds of agent: a builder that writes code, and a read-only validator that checks the builder's work against the acceptance criteria. The builder also runs ruff and ty after each edit, so small errors stop early.",
+  "This matters for Tyler's harness because it is the first video where the run checks its own output in code, not in the prompt. A plan that cannot pass the gate never reaches a builder, and a builder's result is only done once a second agent that cannot write files agrees."
+ ],
+ "frames": [
+  {
+   "t": "1:33",
+   "file": "frames/000089.267.jpg",
+   "alt": "Terminal with the plan-with-team prompt running.",
+   "caption": "The planner runs as one prompt that produces a spec file."
+  },
+  {
+   "t": "4:44",
+   "file": "frames/000277.721.jpg",
+   "alt": "Terminal showing a team task list being built, with pending tasks and owners.",
+   "caption": "The task list is the state. Each task has an owner and can wait on another."
+  },
+  {
+   "t": "8:46",
+   "file": "frames/000515.767.jpg",
+   "alt": "Editor with the plan-with-team command and its team orchestration section.",
+   "caption": "The command front matter holds the Stop checks that gate the plan."
+  },
+  {
+   "t": "17:37",
+   "file": "frames/001051.372.jpg",
+   "alt": "Editor with the generated plan file open beside the project tree.",
+   "caption": "The finished plan lists team members and step-by-step tasks in one file."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/claude-code-hooks-mastery/.claude/commands/plan_w_team.md",
+   "note": "The Stop hooks in the front matter gate the plan file. The Team Orchestration section shows the task create, update, list, and get calls."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/claude-code-hooks-mastery/.claude/hooks/validators/validate_file_contains.py",
+   "note": "The section gate. It checks that the newest plan file contains each required heading and prints instructions to the planner when one is missing."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/claude-code-hooks-mastery/.claude/agents/team/builder.md",
+   "note": "The builder: one task at a time, no spawning, and ruff and ty run from its PostToolUse hook."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/claude-code-hooks-mastery/.claude/agents/team/validator.md",
+   "note": "The validator: read-only. Its disallowed tools list removes Write, Edit, and NotebookEdit, so it can only report."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Plan with a team as one prompt",
+   "at": "1:33",
+   "mark": "use",
+   "why": "The harness needs one entry point that turns a request into a plan and a team. It is the first stage of the factory.",
+   "decision": "D-008"
+  },
+  {
+   "item": "Stop check fails a plan missing required headings",
+   "at": "2:19",
+   "mark": "use",
+   "why": "The gate runs in code after the planner finishes. On Cloudflare it becomes a Workflow step that rejects the plan and calls the planner again.",
+   "decision": "D-008"
+  },
+  {
+   "item": "Template meta-prompt fixes the plan shape",
+   "at": "7:08",
+   "mark": "use",
+   "why": "Every plan has the same sections, so the gate can check them. The template lives in the repo and the harness reads it.",
+   "decision": "D-008"
+  },
+  {
+   "item": "Task list with owners and blocked tasks",
+   "at": "10:22",
+   "mark": "use",
+   "why": "The team's work is a graph. The harness must store owners and blockers outside any one agent's context.",
+   "decision": "D-001"
+  },
+  {
+   "item": "Tasks report back through task updates",
+   "at": "13:54",
+   "mark": "use",
+   "why": "Agents report by writing to the task list, not by chatting. The harness needs the same write path so the next step can read the result.",
+   "decision": "D-001"
+  },
+  {
+   "item": "Builder runs ruff and ty after each write",
+   "at": "16:41",
+   "mark": "use",
+   "why": "Errors surface inside the builder's own step. Where these checks run depends on the sandbox the builder uses.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Validator is read-only",
+   "at": "17:28",
+   "mark": "use",
+   "why": "A second agent that cannot edit files is a real check. The harness must give the validator a read-only tool set.",
+   "decision": "D-035"
+  },
+  {
+   "item": "Focused context per agent",
+   "at": "20:01",
+   "mark": "use",
+   "why": "Each agent gets one task and one context window. This favors many small steps over one long session.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Core four: context, model, prompt, tools",
+   "at": "26:13",
+   "mark": null,
+   "why": "Context for the team's work starts from these four levers. The harness must be able to set each one per step.",
+   "decision": null
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/claude-code-hooks-mastery",
+   "href": "https://github.com/disler/claude-code-hooks-mastery",
+   "local": "/Users/mbp/workspaces/disler/claude-code-hooks-mastery",
+   "mark": "open",
+   "why": "The reference for the plan gate, the builder and validator pair, and the task list pattern. The hooks themselves run inside Claude Code on a laptop, so they do not carry over as-is. Whether the harness reuses the validator scripts depends on the Cloudflare step runner, which is not decided.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-035"
+  ],
+  "touches": [
+   "D-001",
+   "D-008",
+   "D-009",
+   "D-010",
+   "D-011",
+   "D-016"
+  ]
+ },
+ "implementation": {
+  "id": "I-06",
+  "title": "Plan gate and builder-validator pair",
+  "what": "A Cloudflare Workflow asks a planner for a plan file and stores it in R2. A code gate rejects any plan missing a required heading and calls the planner again. Once the gate passes, a builder task runs, then a read-only validator task, with the validator blocked on the builder in a Durable Object.",
+  "doneWhen": "A plan missing the Acceptance Criteria heading is rejected and regenerated, and a complete plan leads to a builder then a validator, with the validator blocked until the builder completes.",
+  "check": null,
+  "dependsOn": [
+   "I-01",
+   "I-04"
+  ],
+  "implements": [
+   "D-035",
+   "D-008",
+   "D-001",
+   "D-011"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}

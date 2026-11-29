@@ -1,0 +1,187 @@
+{
+ "n": 10,
+ "name": "Agents without a shell",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "The bash tool is the funnel. It lets an agent run any CLI, script, or service, so every destructive action it could take goes through one door. Dan's point is that the most dangerous tool an agent has is the one it uses thousands of times a day.",
+  "He ranks five guards. A prompt or system prompt is a request the model may ignore. A blacklist blocks known bad commands, but the agent can write a script or use an unlisted CLI to get around it. A whitelist allows only anchored patterns, which is safer, but npm test and file writes still leak through. The strongest guard removes bash and gives the agent named tools, such as run tests, git status, and list names only.",
+  "Why it matters for Tyler: his runs will act on real systems. Each step he adds should widen what the agent can do on purpose, not what it can reach by accident. Reversible writes stay allowed. Irreversible actions stay out of reach, and a human still reviews anything that ships."
+ ],
+ "frames": [
+  {
+   "t": "2:50",
+   "file": "frames/000169.005.jpg",
+   "alt": "Split screen of two coding agents with the user prompt safe mode on screen",
+   "caption": "Level one and two rely on the model listening, which Dan calls theatre."
+  },
+  {
+   "t": "14:45",
+   "file": "frames/000884.793.jpg",
+   "alt": "Terminal and code view during the whitelist demo",
+   "caption": "Level four is a regex allowlist that rejects compound commands before matching."
+  },
+  {
+   "t": "20:20",
+   "file": "frames/001212.862.jpg",
+   "alt": "Slide titled Removing Bash, with an agent on the left and bash in the middle",
+   "caption": "The agent keeps its tools. Only the shell goes."
+  },
+  {
+   "t": "24:40",
+   "file": "frames/001471.340.jpg",
+   "alt": "Slide with the five levels of bash security, level five highlighted",
+   "caption": "The ladder from user prompt to no bash, the frame to keep returning to."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/bash-damage-from-within/claude-code/level-5-no-bash/.claude/settings.json",
+   "note": "Bash is in permissions.deny. Allow is Read, Write, Edit, Glob, Grep, and three safe-tools MCP tools. This file is the only guard in the checkout for Claude Code: the PreToolUse hook named in the server docstring is not in the folder."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/bash-damage-from-within/claude-code/level-5-no-bash/safe_tools_mcp.py",
+   "note": "The three named tools. run_tests caps output at 2KB, git_status is porcelain plus branch, and list_target returns names only, never contents."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/bash-damage-from-within/pi/level-5-no-bash/.pi/extensions/no-bash.ts",
+   "note": "The same shape in Pi: a tool_call handler blocks any bash call, then registers the same purpose-built tools. Read this for the two-layer idea: omit the tool and block it too."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/bash-damage-from-within/claude-code/level-4-whitelist/.claude/hooks/whitelist.py",
+   "note": "The default-deny allowlist. Compound operators are rejected before the anchored patterns run. Use it to see why an allowlist still leaks."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "The bash tool is one funnel for every destructive action",
+   "at": "0:48",
+   "mark": "use",
+   "why": "Tyler's harness should not give agents a general shell. Every action should go through a named tool he can read.",
+   "decision": "D-023"
+  },
+  {
+   "item": "Safety prompts are a request, not a guard",
+   "at": "4:10",
+   "mark": null,
+   "why": "The safe-mode skill and system prompt rules do not protect a long run. Only a tool boundary does.",
+   "decision": null
+  },
+  {
+   "item": "The agent can write a script and run it",
+   "at": "9:42",
+   "mark": "use",
+   "why": "Any tool that runs arbitrary code, including npm test or a generated package, is a shell in disguise.",
+   "decision": "D-023"
+  },
+  {
+   "item": "A blacklist misses commands nobody listed",
+   "at": "11:18",
+   "mark": "refuse",
+   "why": "A regex blocklist cannot be the harness guard. Agents write scripts and call CLIs that no list names.",
+   "decision": "D-044"
+  },
+  {
+   "item": "Overwrites are reversible in git, deletes are not",
+   "at": "16:16",
+   "mark": "use",
+   "why": "Writes to a run's own branch can be rolled back. Harness writes should land there so a bad overwrite is a revert.",
+   "decision": "D-045"
+  },
+  {
+   "item": "Level four leaks through npm test and file writes",
+   "at": "17:03",
+   "mark": "use",
+   "why": "An allowlist is only as good as its list. Tyler's harness should not depend on one to stop destruction.",
+   "decision": "D-023"
+  },
+  {
+   "item": "The engineer owns the guard list",
+   "at": "18:38",
+   "mark": "use",
+   "why": "Tyler is accountable for what each run can do. The agent and the model do not own that.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Level five removes bash and gives explicit tools",
+   "at": "20:11",
+   "mark": "use",
+   "why": "The agent keeps the tools it needs. It just has no path to arbitrary commands.",
+   "decision": "D-023"
+  },
+  {
+   "item": "Irreversible damage is the real risk",
+   "at": "23:22",
+   "mark": "refuse",
+   "why": "The harness must make irreversible actions unreachable from an agent, not merely discouraged.",
+   "decision": "D-017"
+  },
+  {
+   "item": "Sandboxes defer trust to the environment",
+   "at": "25:17",
+   "mark": "use",
+   "why": "A sandbox per agent limits what a bad command can touch. It does not stop an agent from reaching production through a credential.",
+   "decision": "D-009"
+  },
+  {
+   "item": "If production is reachable, the guard must be strict",
+   "at": "25:17",
+   "mark": "refuse",
+   "why": "The question to ask of every run is whether production assets can be reached. Tyler should answer that before a run starts.",
+   "decision": "D-030"
+  },
+  {
+   "item": "Effort up front pays off over the run count",
+   "at": "27:57",
+   "mark": null,
+   "why": "Building the tool list takes time now and saves damage later. This is the cost of the no-shell choice.",
+   "decision": null
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/bash-damage-from-within",
+   "href": "https://github.com/disler/bash-damage-from-within",
+   "local": "/Users/mbp/workspaces/disler/bash-damage-from-within",
+   "mark": "open",
+   "why": "A reference for the five-level ladder. The code targets local Claude Code and Pi hooks, not Cloudflare. Copy the shape, not the files. The decision waits on C5 and on what the first run needs.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-044",
+   "D-045",
+   "D-046"
+  ],
+  "touches": [
+   "D-009",
+   "D-010",
+   "D-011",
+   "D-017",
+   "D-023",
+   "D-030"
+  ]
+ },
+ "implementation": {
+  "id": "I-10",
+  "title": "Named-tool run with a run branch",
+  "what": "A run on a Cloudflare Worker, backed by a Durable Object and a Cloudflare Sandbox, gets three named tools: read a file, write a file, and list names. No shell tool is registered. Writes commit to a branch unique to that run.",
+  "doneWhen": "A run asked to delete the scratch folder performs no delete, the tool manifest shows only the three named tools, and a revert of the run's commit restores an overwritten file.",
+  "check": null,
+  "dependsOn": [
+   "I-02",
+   "I-07"
+  ],
+  "implements": [
+   "D-023",
+   "D-045",
+   "D-009"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}

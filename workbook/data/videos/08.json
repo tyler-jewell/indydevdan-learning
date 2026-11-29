@@ -1,0 +1,168 @@
+{
+ "n": 8,
+ "name": "Damage control hooks",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Damage control is a set of guards around an agent's commands. Dan's point is that one wrong command, from a bad prompt or a hallucination, can delete a repo or a production database and erase months of work. Guards catch that before it runs.",
+  "The guards stack. A patterns file lists commands to block and commands to ask about. A path list sorts files into zero access, read-only, and no delete. A model-run prompt hook is the last layer and catches commands no rule covers yet. Each time that hook catches something new, Dan writes it into the patterns file, so the model check turns into a rule. Global hooks apply on the whole machine, and project hooks apply to one repo.",
+  "It matters because it turns trust into a setting. Dan says sandboxes can remove the need for guards altogether, but until a run is sandboxed, guards are cheap insurance. For Tyler, the same layers belong in front of every agent command in a run, with a pause for Tyler when a command is unclear."
+ ],
+ "frames": [
+  {
+   "t": "2:20",
+   "file": "frames/000138.250.jpg",
+   "alt": "Terminal: a command refused by a hook, with the hook's deny message printed.",
+   "caption": "A blocked command is stopped by the hook before it runs."
+  },
+  {
+   "t": "4:20",
+   "file": "frames/000256.750.jpg",
+   "alt": "Terminal: the install skill has finished and printed a summary of the hooks it set up.",
+   "caption": "One install step writes the hooks into the repo; the agent must restart to load them."
+  },
+  {
+   "t": "6:40",
+   "file": "frames/000395.000.jpg",
+   "alt": "Slide: 'Classic Hooks + PATTERNS.yaml. A simple way to block bash commands.'",
+   "caption": "Deterministic rules in one file are the main guard; the rest is extra."
+  },
+  {
+   "t": "10:10",
+   "file": "frames/000592.500.jpg",
+   "alt": "Editor: the hook settings file, with the pre-tool-use matcher for bash and its hook entries.",
+   "caption": "Every guard runs as a normal Claude Code hook on the bash, edit, and write tools."
+  },
+  {
+   "t": "17:20",
+   "file": "frames/001036.875.jpg",
+   "alt": "Editor: the damage control rules, listing blocked commands, ask patterns, and path levels.",
+   "caption": "One view of all the guard levels, which is what a run can be checked against."
+  }
+ ],
+ "code": [],
+ "noCode": "The repo disler/claude-code-damage-control is not cloned under /Users/mbp/workspaces/disler, and the catalog lists it only as a GitHub repo. Its source is at https://github.com/disler/claude-code-damage-control. Read it there before deciding on the skill.",
+ "items": [
+  {
+   "item": "Four guard layers: project, global, ask, prompt",
+   "at": "2:17",
+   "mark": null,
+   "why": "Tyler's harness needs the same stacking idea, with each layer doing a different job.",
+   "decision": null
+  },
+  {
+   "item": "Install skill asks scope and language",
+   "at": "3:05",
+   "mark": "open",
+   "why": "Interactive install is the same pattern the harness may use for setup. Its question flow is still open.",
+   "decision": "D-027"
+  },
+  {
+   "item": "Prompt hook judges every shell command",
+   "at": "4:15",
+   "mark": "open",
+   "why": "A model check on each command catches what no rule names yet. The cost is speed, and the model's source is not decided.",
+   "decision": "D-039"
+  },
+  {
+   "item": "Found dangerous command becomes a rule",
+   "at": "5:51",
+   "mark": "use",
+   "why": "Each model catch should move into the rule file, so the harness gets safer with every run.",
+   "decision": "D-038"
+  },
+  {
+   "item": "Patterns file blocks a command before it runs",
+   "at": "7:24",
+   "mark": "use",
+   "why": "The main guard for Tyler's runs: a deny match stops the command before any sandbox runs it.",
+   "decision": "D-038"
+  },
+  {
+   "item": "Ask tier pauses for a yes or skip",
+   "at": "8:12",
+   "mark": "use",
+   "why": "Some commands need Tyler's answer. The run must wait for that answer rather than fail or proceed.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Protected paths: zero access, read-only, no delete",
+   "at": "10:03",
+   "mark": "use",
+   "why": "Three levels of file protection let the harness keep agents out of secrets and config while still allowing edits elsewhere.",
+   "decision": "D-023"
+  },
+  {
+   "item": "Backup first, then the delete is blocked",
+   "at": "11:44",
+   "mark": null,
+   "why": "Dan shows the model making a backup before the blocked delete. Context only: the harness does not depend on the model's caution.",
+   "decision": null
+  },
+  {
+   "item": "Zero access blocks even a directory listing",
+   "at": "13:18",
+   "mark": "use",
+   "why": "Zero access must cover reads and listings too, not just writes. The harness rule should test that.",
+   "decision": "D-023"
+  },
+  {
+   "item": "Global hooks apply to every repo on the machine",
+   "at": "17:13",
+   "mark": "use",
+   "why": "A base guard set should apply to every repo the harness touches, not only the ones someone configured.",
+   "decision": "D-009"
+  },
+  {
+   "item": "Sandboxes can replace the guards",
+   "at": "21:14",
+   "mark": "use",
+   "why": "A sandboxed agent cannot reach what it should not, so the guards are a second layer inside it, not the first.",
+   "decision": "D-009"
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/claude-code-damage-control",
+   "href": "https://github.com/disler/claude-code-damage-control",
+   "local": null,
+   "mark": "open",
+   "why": "Not cloned. The rule-file layers (C1-C3) are the ideas to read for. Whether the harness uses this skill's files waits until it is read.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-038",
+   "D-039"
+  ],
+  "touches": [
+   "D-009",
+   "D-010",
+   "D-017",
+   "D-023",
+   "D-027",
+   "D-030"
+  ]
+ },
+ "implementation": {
+  "id": "I-08",
+  "title": "Rule check on each command",
+  "what": "Each agent command and file write in a run passes through a rule check in a Cloudflare Workflow step before the sandbox runs it. The rules come from a patterns file in the repo, with deny, ask, and three path tiers. An ask match waits on a Workflow event until Tyler approves or skips.",
+  "doneWhen": "A deny-matched command does not run, an ask-matched command waits and runs only after an approve event, and a write to a read-only path is refused, with all three recorded in the run log.",
+  "check": null,
+  "dependsOn": [
+   "I-01",
+   "I-07"
+  ],
+  "implements": [
+   "D-038",
+   "D-010",
+   "D-023"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}

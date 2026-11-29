@@ -1,0 +1,169 @@
+{
+ "n": 7,
+ "name": "Threads of agent work",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "A thread is one unit of work with two human points. You show up at the start with a prompt or plan, the agent runs a chain of tool calls in the middle, and you show up at the end to review or validate. Every prompt you send to an agent starts a thread.",
+  "Dan names six kinds. The base thread is one prompt and one review. Parallel threads run several at once. Chain threads split a long plan into phases with a review between each. Fusion threads send the same task to many agents and merge the best result. Big threads are prompts that call other agents. Long threads run for hours with little input. He adds a seventh, zero-touch, with no review step, and says it is the endgame.",
+  "The video measures progress by how many threads you run and how many tool calls they make. It matters for Tyler because it names the human checkpoints as the part you keep, and it says a thread is the thing to record and repeat."
+ ],
+ "frames": [
+  {
+   "t": "2:24",
+   "file": "frames/000129.305.jpg",
+   "alt": "Slide: the base thread, with prompt, agent work, and review nodes",
+   "caption": "The base thread. You show up at the prompt and at the review. The middle is the agent's work."
+  },
+  {
+   "t": "7:15",
+   "file": "frames/000427.701.jpg",
+   "alt": "Terminal with four agents running the same prompt, and a slide reading 4x compute",
+   "caption": "Parallel threads. The same prompt runs in several agents at once for more confidence."
+  },
+  {
+   "t": "9:42",
+   "file": "frames/000547.059.jpg",
+   "alt": "Slide: C-threads, phased workloads, with a checkpoint between phases",
+   "caption": "Chain threads. A risky plan is split into phases, and you review each phase before the next one starts."
+  },
+  {
+   "t": "12:54",
+   "file": "frames/000765.882.jpg",
+   "alt": "Slide: F-threads, fusion and selection, with many agents merged into one result",
+   "caption": "Fusion threads. Many agents try the task, and the results are merged or one is picked."
+  },
+  {
+   "t": "15:23",
+   "file": "frames/000915.080.jpg",
+   "alt": "Title slide: the B-thread, prompt agents that prompt agents",
+   "caption": "Big threads. One prompt fires off sub-agents, and the inside of the run is hidden from you."
+  }
+ ],
+ "code": [],
+ "noCode": "Curriculum lists no local repo for this video. The only repo cited is pvolok/mprocs, a GitHub project from the video description, left uncloned. The concepts here come from Dan's talk, not from a checkout.",
+ "items": [
+  {
+   "item": "Base thread: prompt, tool calls, review",
+   "at": "2:24",
+   "mark": "use",
+   "why": "The harness's unit of work is one prompt-to-review thread. Every run needs a start point and an end point that Tyler sees.",
+   "decision": "D-036"
+  },
+  {
+   "item": "Parallel threads in separate terminals or sandboxes",
+   "at": "4:00",
+   "mark": "use",
+   "why": "Each parallel run needs its own workspace, so the harness gives each agent its own sandbox.",
+   "decision": "D-009"
+  },
+  {
+   "item": "Chain threads: phases with review between them",
+   "at": "8:53",
+   "mark": "use",
+   "why": "A long or risky plan is cut into phases, and the run waits for Tyler between them.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Fusion threads: many agents, then merge or pick",
+   "at": "12:07",
+   "mark": "open",
+   "why": "A good rapid-prototyping pattern, but it multiplies cost. It stays open until a run's cost is measured.",
+   "decision": "D-037"
+  },
+  {
+   "item": "Big threads: agents that prompt sub-agents",
+   "at": "17:48",
+   "mark": "use",
+   "why": "Dan says agents plus code beat agents alone. The harness keeps code around the agents, so the steps are fixed.",
+   "decision": "D-008"
+  },
+  {
+   "item": "Long threads run on their own for hours",
+   "at": "19:23",
+   "mark": null,
+   "why": "Long autonomous runs are a later concern. The harness first has to make short runs reliable.",
+   "decision": null
+  },
+  {
+   "item": "Stop hook runs a check before the agent may finish",
+   "at": "21:01",
+   "mark": "use",
+   "why": "The harness does not trust the agent's claim that it is done. A check command decides, and a failure sends the run back.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Tool calls counted as the measure of progress",
+   "at": "23:23",
+   "mark": "refuse",
+   "why": "Counting tool calls is a fact worth recording. Making more tool calls the goal is the token-maxing trap the registry refuses.",
+   "decision": "D-025"
+  },
+  {
+   "item": "Scoped permissions instead of a skip flag",
+   "at": "24:12",
+   "mark": "refuse",
+   "why": "Dan does not run with a skip-permissions flag. The harness does not either, on Tyler's machine.",
+   "decision": "D-030"
+  },
+  {
+   "item": "Give the agent a way to verify its own work",
+   "at": "24:59",
+   "mark": "use",
+   "why": "A validation loop the agent can run itself is the base of the run check.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Zero-touch thread with no review step",
+   "at": "27:23",
+   "mark": "refuse",
+   "why": "Dan calls this the endgame. The registry refuses it, so the harness keeps a human review step.",
+   "decision": "D-017"
+  }
+ ],
+ "repos": [
+  {
+   "name": "pvolok/mprocs",
+   "href": "https://github.com/pvolok/mprocs",
+   "local": null,
+   "mark": "open",
+   "why": "A terminal process runner Dan uses to show several agents on one screen. Whether the harness shows runs in a terminal waits for the entry-point decision (D-015).",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-036",
+   "D-037"
+  ],
+  "touches": [
+   "D-008",
+   "D-009",
+   "D-010",
+   "D-011",
+   "D-017",
+   "D-025",
+   "D-030"
+  ]
+ },
+ "implementation": {
+  "id": "I-07",
+  "title": "Run record and run check",
+  "what": "Each prompt starts one Cloudflare Workflow run that records the prompt, start, tool-call count, and end. After the agent step, the Workflow runs a check command; a failed check sends the run back to the agent step. A plan with phases pauses at each phase boundary until Tyler approves.",
+  "doneWhen": "A run with a failing check goes back to the agent and only completes after the check passes, its record shows the tool-call count, and a three-phase plan stops after phase one until approval is recorded.",
+  "check": null,
+  "dependsOn": [
+   "I-01",
+   "I-06"
+  ],
+  "implements": [
+   "D-036",
+   "D-011",
+   "D-010"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}

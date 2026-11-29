@@ -1,0 +1,172 @@
+{
+ "n": 9,
+ "name": "Subscription versus API key",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Anthropic sells two ways to pay. A Pro or Max subscription gives you a long-lived OAuth token that bills against your plan. An API key bills per token. Dan's rule is one line: the subscription is for your own individual use. The moment another person is the intended user, or your code routes someone else's request through your seat, you need an API key.",
+  "He sorts usage into three tiers. Green is one human, one subscription, one beneficiary, such as personal scripts and your own CI. Gray covers shared outputs, team tools on one developer's token, and third-party agent harnesses, where he says to buy an API key and stop guessing. Red is bannable: shipping a product on the OAuth token, multi-tenant services, pooling one seat across a team, reselling access, and pulling tokens out of the local credential store.",
+  "It matters for Tyler's harness because the harness is a service. Once it runs on Cloudflare for anything beyond his own runs, the API-key rule applies. Dan's proof is in the run output: an API-key run reports the key source, and a subscription run reports a five-hour rate-limit event. A harness that records which credential each run used can show, not guess, which rule it followed."
+ ],
+ "frames": [
+  {
+   "t": "1:38",
+   "file": "frames/000098.671.jpg",
+   "alt": "Slide: Give it all away, with the one rule and the three tiers listed",
+   "caption": "The one rule and the three tiers, stated before anything else."
+  },
+  {
+   "t": "3:17",
+   "file": "frames/000197.343.jpg",
+   "alt": "Slide: Safe use, with the first bullets revealed",
+   "caption": "Safe use is one human, one subscription, one beneficiary."
+  },
+  {
+   "t": "13:09",
+   "file": "frames/000789.371.jpg",
+   "alt": "Slide: Controversial use, with the risky items listed and one highlighted",
+   "caption": "The gray cases: shared output, team tools on one token, third-party harnesses."
+  },
+  {
+   "t": "14:48",
+   "file": "frames/000888.042.jpg",
+   "alt": "Title card: OAuth vs API, how to use your subscription OAuth token",
+   "caption": "The split between subscription billing and API billing."
+  },
+  {
+   "t": "18:44",
+   "file": "frames/001124.853.jpg",
+   "alt": "Code editor showing the example scripts and the credential environment handling",
+   "caption": "The example scripts make the billed credential visible in the output."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/max-your-cc-sub/examples/01_oauth_cli.py",
+   "note": "The subscription path. It removes the API key from the subprocess environment, runs claude -p, and reads apiKeySource and rateLimitType from the stream."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/max-your-cc-sub/examples/03_api_key_cli.py",
+   "note": "The API-key path. The same signals appear with apiKeySource set to the key and no five-hour rate-limit event."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/max-your-cc-sub/justfile",
+   "note": "The recipes that split the two paths: oauth for personal use only, api for products and team tools."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "One rule: subscription for individual use only",
+   "at": "1:32",
+   "mark": "refuse",
+   "why": "The harness may only use a subscription token when Tyler is the only human whose work it runs.",
+   "decision": "D-041"
+  },
+  {
+   "item": "One human, one subscription, one beneficiary",
+   "at": "3:10",
+   "mark": "open",
+   "why": "The test Tyler can apply to each run. If the answer is one person, the subscription is allowed. The question is still open for the harness.",
+   "decision": "D-042"
+  },
+  {
+   "item": "Gray areas: shared outputs and team tools",
+   "at": "4:25",
+   "mark": null,
+   "why": "Anything multiple people benefit from is gray. The harness will not guess at these, so they default to an API key.",
+   "decision": null
+  },
+  {
+   "item": "Third-party harnesses: policy changes, docs decide",
+   "at": "8:23",
+   "mark": null,
+   "why": "Dan says to read the published docs, not posts. Tyler's harness is his own code, but it still needs a credential rule written down.",
+   "decision": null
+  },
+  {
+   "item": "Bannable: product on an OAuth token, reselling, extracted tokens",
+   "at": "13:26",
+   "mark": "refuse",
+   "why": "A deployed harness that serves a product or another user cannot use the subscription token. Those cases are refused outright.",
+   "decision": "D-041"
+  },
+  {
+   "item": "Two example pairs: OAuth and API key",
+   "at": "14:43",
+   "mark": "use",
+   "why": "Each credential has a CLI and an SDK example, so the harness can compare both paths before choosing one.",
+   "decision": "D-043"
+  },
+  {
+   "item": "apiKeySource and rate-limit event show the billed credential",
+   "at": "17:54",
+   "mark": "use",
+   "why": "A run can record its own credential from the stream. The harness can check the record instead of trusting config.",
+   "decision": "D-043"
+  },
+  {
+   "item": "Unset the API key or it overrides the OAuth token",
+   "at": "18:45",
+   "mark": "use",
+   "why": "An env var left in place silently bills the wrong credential. The harness must control which key each run sees.",
+   "decision": "D-040"
+  },
+  {
+   "item": "Generate the OAuth token with claude setup-token",
+   "at": "19:32",
+   "mark": "open",
+   "why": "This is the personal-use path only. It stays on Tyler's machine and is not a Worker secret.",
+   "decision": "D-042"
+  },
+  {
+   "item": "Compute is tight, so the policy will stay tight",
+   "at": "20:13",
+   "mark": null,
+   "why": "Context only. Expect the subscription rules to change, so the harness should not hard-code a policy reading.",
+   "decision": null
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/max-your-cc-sub",
+   "href": "https://github.com/disler/max-your-cc-sub",
+   "local": "/Users/mbp/workspaces/disler/max-your-cc-sub",
+   "mark": "open",
+   "why": "The reference for the two credential paths and the signals that name the billed credential. Porting the check to the harness is not decided. The harness itself runs on API keys.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-040",
+   "D-041",
+   "D-042",
+   "D-043"
+  ],
+  "touches": [
+   "D-001",
+   "D-003",
+   "D-016"
+  ]
+ },
+ "implementation": {
+  "id": "I-09",
+  "title": "Credential guard on model calls",
+  "what": "The workflow's model step reads an Anthropic API key from a Worker secret and calls the model through AI Gateway. Before any call, the step refuses to start if a subscription OAuth token is set in the environment. Each run record stores the credential label it used.",
+  "doneWhen": "With an OAuth token set in the environment, a run fails before any model call. Without it, the run completes and its record shows the api-key label.",
+  "check": null,
+  "dependsOn": [
+   "I-01",
+   "I-07"
+  ],
+  "implements": [
+   "D-040",
+   "D-043"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}
