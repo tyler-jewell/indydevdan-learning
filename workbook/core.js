@@ -31,7 +31,7 @@ window.WBX.ready.then(() => {
   const PR = WB.principles.principles;
   const byP = id => decisions.filter(d => d.principle === id);
   const implByP = id => impls.filter(i => i.principle === id);
-  sheet.append(note(WB.principles.title, 'Ten things the system does in a world-class way with minimal code and config. Every decision rolls up to exactly one. Each is tested by the internal benchmark, which also picks the best model for its tasks.'));
+  sheet.append(note('Core principles', 'Ten things the system does in a world-class way with minimal code and config. Every decision rolls up to exactly one. Each is tested by the internal benchmark, which also picks the best model for its tasks.'));
   const unplaced = decisions.filter(d => !d.principle).length;
   const plist = el('ol', { class: 'principles' }, PR.map(p => {
     const ds = byP(p.id), im = implByP(p.id);
