@@ -2753,7 +2753,13 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 14,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 22,
+     "note": "I-22 reads the team from a file that names the orchestrator, leads, and workers.",
+     "challenge": false
+    }
+   ],
    "proof": "A new team entry in the config file is picked up by the next run with no code change, and the run dispatches its roles in the listed order.",
    "check": null,
    "built": null,
