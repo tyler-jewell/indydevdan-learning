@@ -30,7 +30,7 @@ One page per video. The page shows frames from the mirror cache for the high-lev
 
 Pages are added when he asks, as he watches. Frames and transcripts stay in the mirror. A page points at them.
 
-Open the workbook at `https://workbook.localhost/indydevdan-learning/workbook/core.html`, served by portless (see [AGENTS.md](AGENTS.md)), or open [workbook/core.html](workbook/core.html) from disk. The core is the proof chart: every principle the harness keeps or turns down, and how far each one has climbed from heard to trusted. Video pages are in `workbook/videos/`. Videos 1 to 3 were read by an agent from transcripts and frames, and their marks stay proposals until Tyler watches and confirms them.
+Open the workbook at `https://workbook.localhost/indydevdan-learning/workbook/core.html`, served by portless (see [AGENTS.md](AGENTS.md)). The core holds Tyler's Agentic System Core Principles, overall progress, the build order, the decisions to make first, and the ledger of every decision. Each video page plays the video inline and tracks watched time, lists the decisions it raises with a choice for each, and shows its minimum implementation as a playable flow. Agents read every video from its transcript and frames, so every mark stays a proposal until Tyler chooses.
 
 ## Where this stands
 
