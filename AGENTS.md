@@ -26,7 +26,7 @@ Edits for this learning stay in this repo.
 
 ## Commits
 
-Commit often. Each commit covers one or two files. When this repo has checks, run them, then commit. Push the commit to `main`, and keep `main` even with what is committed.
+Commit often. Each commit covers one or two files. When this repo has checks, run them, then commit. Push the commit to `main`, and keep `main` even with what is committed. A straight push to `main` is allowed. A force-push to `main` is allowed.
 
 ## Finding his repos
 
