@@ -90,6 +90,21 @@
      "n": 14,
      "note": "Pi takes any model provider. The harness routes through AI Gateway, which fits the same idea.",
      "challenge": false
+    },
+    {
+     "n": 24,
+     "note": "Dan runs Claude only and calls for model mix for conflict. The harness reaches models through AI Gateway, so mixing is a config choice, not a rewrite.",
+     "challenge": false
+    },
+    {
+     "n": 28,
+     "note": "The video's model comparisons are the kind of data the AI Gateway routes will carry, but the free tier model list is not part of this video.",
+     "challenge": false
+    },
+    {
+     "n": 29,
+     "note": "Dan's fan-out uses several provider keys. Tyler's version routes the same slots through AI Gateway.",
+     "challenge": false
     }
    ],
    "proof": "A request through the gateway returns and appears in the gateway log.",
@@ -242,6 +257,31 @@
      "n": 23,
      "note": "The message room is code, and the agents act inside it. That is agents plus code.",
      "challenge": false
+    },
+    {
+     "n": 24,
+     "note": "The debate is a workflow in code. The CEO and the roles are agent steps, and the budget check and brief check are plain code.",
+     "challenge": false
+    },
+    {
+     "n": 25,
+     "note": "The team is agents plus code. The dispatch and the till-done gate are code, and the workers are agents.",
+     "challenge": false
+    },
+    {
+     "n": 26,
+     "note": "The workflow is the place where messages between agents pass. Plain code routes them.",
+     "challenge": false
+    },
+    {
+     "n": 29,
+     "note": "The fan-out, the lease, and the gate are code wrapped around agent steps.",
+     "challenge": false
+    },
+    {
+     "n": 30,
+     "note": "The lead and specialists are steps in one workflow. Some are agents and some are code, which fits the rule.",
+     "challenge": false
     }
    ],
    "proof": "One Workflow run has a code step and a model step, both in its run history.",
@@ -326,6 +366,21 @@
      "n": 23,
      "note": "Each agent runs in its own sandbox. Messages cross between sandboxes, never shared state.",
      "challenge": false
+    },
+    {
+     "n": 26,
+     "note": "Agents run in Cloudflare sandboxes, not terminal panes on the host. D-009 places each agent's action in its own sandbox; D-001 places compute on Cloudflare.",
+     "challenge": false
+    },
+    {
+     "n": 27,
+     "note": "Dan calls the sandbox the last line of defense and runs his swarm in an isolated box. This supports one sandbox per agent.",
+     "challenge": false
+    },
+    {
+     "n": 30,
+     "note": "The video's specialists share one factory and its tools. Each specialist's own sandbox is not shown, so D-009 still governs where each one acts.",
+     "challenge": false
     }
    ],
    "proof": "Two runs in separate sandboxes at once; deleting files in one leaves the other untouched.",
@@ -404,6 +459,41 @@
     {
      "n": 22,
      "note": "The user talks only to the orchestrator, which fits Tyler at the prompt and review.",
+     "challenge": false
+    },
+    {
+     "n": 24,
+     "note": "Tyler starts the run with a brief and reads the memo. Nothing in the middle asks him to act.",
+     "challenge": false
+    },
+    {
+     "n": 25,
+     "note": "Dan intervened in the middle of his run when it stalled. The harness keeps Tyler at the prompt and the review, not in the middle of a team run.",
+     "challenge": false
+    },
+    {
+     "n": 26,
+     "note": "Tyler watches output live, but still only enters at the two ends of a run.",
+     "challenge": false
+    },
+    {
+     "n": 27,
+     "note": "A swarm runs only after Tyler sets its goal and budget and reviews the result. That is Tyler at the two ends, not in the middle.",
+     "challenge": false
+    },
+    {
+     "n": 28,
+     "note": "Dan's stated goal is agents that run with no human oversight. Tyler keeps himself at the prompt and at the review, so this is a challenge to the video's goal.",
+     "challenge": false
+    },
+    {
+     "n": 29,
+     "note": "The gate runs before review, so less of the review load falls in the middle of a run.",
+     "challenge": false
+    },
+    {
+     "n": 30,
+     "note": "A queued question is a third touchpoint. D-010 stands; whether the team may queue questions mid-run stays open for Tyler.",
      "challenge": false
     }
    ],
@@ -484,6 +574,16 @@
      "n": 21,
      "note": "Dan checks the apps by eye and finds two broken. The run needs its own tests so the check is not left to a person looking.",
      "challenge": false
+    },
+    {
+     "n": 25,
+     "note": "Dan's validators and his own report of done show that a run needs a check it runs itself before a human review.",
+     "challenge": false
+    },
+    {
+     "n": 29,
+     "note": "Dan's gate is the same idea as running checks before review, but it is written before the build.",
+     "challenge": false
     }
    ],
    "proof": "A run that breaks a test reports FAILED on its own.",
@@ -512,6 +612,26 @@
     {
      "n": 18,
      "note": "The build loops on each phase's tests with no round cap. This video does not settle the cap, so D-012 stays open.",
+     "challenge": false
+    },
+    {
+     "n": 24,
+     "note": "The round cap for CI fixes is still open. C2 caps debate rounds by time and spend, which is a separate question.",
+     "challenge": false
+    },
+    {
+     "n": 25,
+     "note": "The till-done loop has no round cap in this video. The cap is still open, and the gate in C3 needs a limit.",
+     "challenge": false
+    },
+    {
+     "n": 27,
+     "note": "Dan says agents should not stop too soon, and should stop when stuck. The number of rounds is still open.",
+     "challenge": false
+    },
+    {
+     "n": 29,
+     "note": "Dan caps the validation loop at five by default. Tyler's cap is still open.",
      "challenge": false
     }
    ],
@@ -546,6 +666,11 @@
     {
      "n": 22,
      "note": "Domain blocks scope what an agent may read and write per agent. Whether rules load per directory is still open.",
+     "challenge": false
+    },
+    {
+     "n": 25,
+     "note": "Each agent's front matter scopes it to a domain. Whether rules load per directory is still open.",
      "challenge": false
     }
    ],
@@ -593,6 +718,11 @@
     {
      "n": 11,
      "note": "Dan starts runs over HTTP from a small server. The harness picks its entry points later; this shows one that works.",
+     "challenge": false
+    },
+    {
+     "n": 25,
+     "note": "One orchestrator takes all input, so the team's input does not grow with the number of agents. The entry point is still open.",
      "challenge": false
     }
    ],
@@ -668,6 +798,26 @@
      "n": 23,
      "note": "The hub and its routing are parts of the harness that Tyler owns.",
      "challenge": false
+    },
+    {
+     "n": 24,
+     "note": "The roles, prompts, and file layout are defined by the owner, not by the tool.",
+     "challenge": false
+    },
+    {
+     "n": 25,
+     "note": "Dan's first pillar. He builds his team from parts he controls, and that is the case for owning the harness.",
+     "challenge": false
+    },
+    {
+     "n": 27,
+     "note": "Dan's swarm is his own system built on his own harness, and he will not open source it. Owning the harness holds.",
+     "challenge": false
+    },
+    {
+     "n": 29,
+     "note": "Dan's point is to build the harness yourself. Tyler agrees.",
+     "challenge": false
     }
    ],
    "proof": "Changing the model or adding a step needs no change outside Tyler's own repos.",
@@ -722,6 +872,16 @@
      "n": 18,
      "note": "The questions flag is a way to keep a human in the loop on open decisions. The build still runs with the flag off.",
      "challenge": false
+    },
+    {
+     "n": 27,
+     "note": "Dan's swarm runs with no review gate. C5 refuses that for Tyler's harness.",
+     "challenge": false
+    },
+    {
+     "n": 30,
+     "note": "The team runs near the loop, with approval and rejection in the path. Nothing reaches production without review.",
+     "challenge": false
     }
    ],
    "proof": null,
@@ -765,6 +925,21 @@
     {
      "n": 22,
      "note": "Dan builds this team system on Pi. The harness base is still open until video 14.",
+     "challenge": false
+    },
+    {
+     "n": 25,
+     "note": "This video builds the team on Pi. The harness base is still open until video 14.",
+     "challenge": false
+    },
+    {
+     "n": 27,
+     "note": "Dan builds the swarm on the Pi coding agent. The harness base stays open until video 14.",
+     "challenge": false
+    },
+    {
+     "n": 29,
+     "note": "Dan's fusion is a Pi extension. Pi is not decided for Tyler's harness.",
      "challenge": false
     }
    ],
@@ -817,6 +992,16 @@
     {
      "n": 22,
      "note": "A reusable plan, engineer, validate workflow run by a team is a factory.",
+     "challenge": false
+    },
+    {
+     "n": 25,
+     "note": "Dan builds the system that builds the system, with Claude Code as the meta builder.",
+     "challenge": false
+    },
+    {
+     "n": 27,
+     "note": "Dan places swarms above software factories. Swarms are a tier after factories, not a replacement for them.",
      "challenge": false
     }
    ],
@@ -877,6 +1062,16 @@
      "n": 22,
      "note": "Teams are added or pruned by editing one config file, not the core.",
      "challenge": false
+    },
+    {
+     "n": 29,
+     "note": "Model slots are a YAML list. A new model is a config line, not a code change.",
+     "challenge": false
+    },
+    {
+     "n": 30,
+     "note": "A specialist is added as a new part, with its own prompt, tools, and model. The lead is not edited to add one.",
+     "challenge": false
     }
    ],
    "proof": "Swapping a model or adding a step is a new file; the core is untouched.",
@@ -905,6 +1100,16 @@
     {
      "n": 15,
      "note": "Spend, make useful, capture value, then always on. Measurement sits before any scheduled run.",
+     "challenge": false
+    },
+    {
+     "n": 27,
+     "note": "Dan calls swarm work practice with value not yet proven. No schedule before results.",
+     "challenge": false
+    },
+    {
+     "n": 30,
+     "note": "Dan runs a one-minute cron on the lead during the demo. D-022 says always-on only after runs prove their value, and this video does not show that proof.",
      "challenge": false
     }
    ],
@@ -970,6 +1175,16 @@
      "n": 23,
      "note": "Agents reach the room through an HTTP API, not a hidden channel.",
      "challenge": false
+    },
+    {
+     "n": 26,
+     "note": "Programmatic access to every agent is the core test the video applies, and the harness applies it too.",
+     "challenge": false
+    },
+    {
+     "n": 30,
+     "note": "The lead changes member settings through the same surface Tyler uses. That is agentic access parity, and C3 decides the limits.",
+     "challenge": false
     }
    ],
    "proof": "Every action in a run is an API or CLI call, and a deny list blocks the destructive ones.",
@@ -1008,6 +1223,11 @@
     {
      "n": 22,
      "note": "The video treats higher token spend as good. The registry leaves the bill as a measure open.",
+     "challenge": false
+    },
+    {
+     "n": 28,
+     "note": "Cost per useful output is the measure D-024 leaves open. Still open; needs a run log first.",
      "challenge": false
     }
    ],
@@ -1057,6 +1277,26 @@
     {
      "n": 22,
      "note": "Dan urges spending far more tokens. The harness refuses token maxing, so this is a challenge to the advice, not to the specialist pattern.",
+     "challenge": false
+    },
+    {
+     "n": 24,
+     "note": "Dan talks about cost as a limit, not a score. Spend is capped and reported; more spend is not the goal.",
+     "challenge": false
+    },
+    {
+     "n": 27,
+     "note": "Dan's swarms ran tens of millions of tokens for small results. A spend cap (C2) is how the harness avoids token maxing.",
+     "challenge": false
+    },
+    {
+     "n": 29,
+     "note": "The video spends about three times the tokens for one answer. Fusion is a means, so it stays under the token-maxing rule.",
+     "challenge": false
+    },
+    {
+     "n": 30,
+     "note": "The three-round debate and the five-agent team both spend tokens. C4 and C6 decide when that spend is worth it.",
      "challenge": false
     }
    ],
@@ -1147,6 +1387,11 @@
      "n": 17,
      "note": "Short aliases that expand into standing instructions need a place to be typed. The command runner decides that.",
      "challenge": false
+    },
+    {
+     "n": 26,
+     "note": "The one-line team launch uses a just recipe, which is the open command-runner question.",
+     "challenge": false
     }
    ],
    "proof": null,
@@ -1190,6 +1435,11 @@
     {
      "n": 14,
      "note": "Pi runs in full-access mode by default. The harness refuses that default on Tyler's machine.",
+     "challenge": false
+    },
+    {
+     "n": 27,
+     "note": "Dan says the swarm is not safe even on his own M4. Swarms do not run on the host without a sandbox.",
      "challenge": false
     }
    ],
@@ -1244,7 +1494,13 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 4,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 28,
+     "note": "Which eval set decides a model per domain is the D-032 question. The public proxy choice per domain stays open.",
+     "challenge": false
+    }
+   ],
    "proof": "An eval command runs at least 5 cases against the agent and prints a pass count.",
    "check": null,
    "built": null,
@@ -1271,6 +1527,16 @@
     {
      "n": 22,
      "note": "Work reaches a worker only through its lead, and a lead only through the orchestrator. D-033 was open on whether one lead delegates to and checks workers; this video answers yes. The team videos were meant to decide it, so this is the decision.",
+     "challenge": false
+    },
+    {
+     "n": 26,
+     "note": "Lead and worker tiers are the lead-agent question D-033 leaves open. Deferred until a run needs more than one agent on one feature.",
+     "challenge": false
+    },
+    {
+     "n": 30,
+     "note": "A routing-only lead is the lead-role question D-033 leaves open. The no-edit part is D-074's write scope.",
      "challenge": false
     }
    ],
@@ -1804,6 +2070,11 @@
      "n": 19,
      "note": "The compaction prompt is a prompt a person writes and commits as a versioned file, and the harness only loads it. Same rule as D-059 applied to a second prompt.",
      "challenge": false
+    },
+    {
+     "n": 30,
+     "note": "A lead changing a member's prompt is the case D-059 refuses: the harness never edits prompts. The model and tool part stays open.",
+     "challenge": false
     }
    ],
    "proof": "Every change to the prompt file is a commit by Tyler, and no harness code path writes to the file.",
@@ -1954,6 +2225,11 @@
      "n": 22,
      "note": "Dan lets each agent update its own expertise file unreviewed. Video 20 decided that a person approves a record update. The draft leaves it to Tyler, so this is a revisit of the same decision, not a new one. Tyler must pick one.",
      "challenge": false
+    },
+    {
+     "n": 24,
+     "note": "A per-role expertise file is the same idea as D-067's per-area record. Dan's claim is unmeasured, so the video keeps it open until a run with the file beats one without it. D-067 stands for codebase areas.",
+     "challenge": false
     }
    ],
    "proof": "A question run on one area reads that area's stored record first, and its answer names the record it used.",
@@ -2009,7 +2285,13 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 21,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 25,
+     "note": "Workers keep a session and resume it on later dispatches, and the team improves across runs. D-070 deletes every agent when its run ends. Within one run this agrees. Across runs, a session kept outside the sandbox outlives the run. Tyler decides whether it may.",
+     "challenge": true
+    }
+   ],
    "proof": "After a run ends, the running-agent and running-sandbox list for that run is empty, and the run record shows each agent's shutdown.",
    "check": null,
    "built": null,
@@ -2027,7 +2309,13 @@
    "mark": "open",
    "decidedBy": "agent",
    "introducedIn": 21,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 25,
+     "note": "The till-done list is the run's task list, and a run reports done only when that list is empty. D-071 is open in the registry; this video is the case for deciding it.",
+     "challenge": false
+    }
+   ],
    "proof": null,
    "check": null,
    "built": null,
@@ -2081,7 +2369,13 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 22,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 25,
+     "note": "Only workers write, and the harness refuses writes from orchestrator and leads. That is D-074's write scope applied to leads, which have none.",
+     "challenge": false
+    }
+   ],
    "proof": "A write by one agent outside its scope is refused and logged, and the same write inside its scope is saved.",
    "check": null,
    "built": null,
@@ -2117,7 +2411,13 @@
    "mark": "open",
    "decidedBy": "agent",
    "introducedIn": 23,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 26,
+     "note": "Refuses any-to-any direct messages, which D-076 leaves open. Messages go through the run's workflow. Recorded as input to D-076, not a decision on peer messages.",
+     "challenge": false
+    }
+   ],
    "proof": null,
    "check": null,
    "built": null,
@@ -2135,6 +2435,275 @@
    "mark": "open",
    "decidedBy": "agent",
    "introducedIn": 23,
+   "touchedBy": [
+    {
+     "n": 27,
+     "note": "Video 27 proposes one Durable Object per swarm as the thread, the first candidate D-077 names. Agreement; D-077 stays open until Tyler decides.",
+     "challenge": false
+    }
+   ],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-078",
+   "key": "brief-section-gate",
+   "slot": null,
+   "area": "input",
+   "short": "Brief must have required sections",
+   "question": "Does a run refuse a brief that is missing a required section?",
+   "answer": "Yes. The harness checks the brief against the template before any model call and names the missing section.",
+   "why": "A debate is only as good as its question. Refusing a thin brief is cheap and keeps model spend off bad input.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 24,
+   "touchedBy": [],
+   "proof": "A brief with no Stakes section is rejected, the error names Stakes, and the run log shows zero model calls.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-079",
+   "key": "debate-time-and-spend-cap",
+   "slot": null,
+   "area": "limits",
+   "short": "Time and spend cap the debate",
+   "question": "Does a multi-round debate stop on a time limit or a spend limit set in its config?",
+   "answer": "Yes. Both limits live in the config. The CEO wraps up when either is reached, after the round that crosses it.",
+   "why": "Dan's point: a debate must end. On Tyler's harness this is the budget guard the open round cap in D-012 does not cover.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 24,
+   "touchedBy": [
+    {
+     "n": 27,
+     "note": "Same decision as video 24's spend cap: a run has a dollar and token cap from config, and the Worker stops model calls at the cap.",
+     "challenge": false
+    }
+   ],
+   "proof": "A run with a $1 cap stops after the round that crosses $1, and the memo states that it ended on budget.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-080",
+   "key": "conversation-log-per-run",
+   "slot": null,
+   "area": "observability",
+   "short": "Save the full conversation per run",
+   "question": "Does every run save its full conversation, with the sender and the receiver of each message?",
+   "answer": "Yes. Each run writes a conversation log next to the memo, stored under the run id.",
+   "why": "Without the log, Tyler cannot see why a memo says what it says, and the harness cannot be tuned.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 24,
+   "touchedBy": [],
+   "proof": "After a run, the conversation log lists every message with from and to, and both files sit in R2 under the run id.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-081",
+   "key": "model-rotation-on-failure",
+   "slot": null,
+   "area": "model",
+   "short": "Swap model on failure",
+   "question": "When a worker fails, does the harness retry its task on another model?",
+   "answer": "Open. A swap is possible. Whether it is part of the harness depends on how model slots are set.",
+   "why": "A failed model should not stop the run. This depends on the model slot choice and on the Cloudflare AI Gateway setup.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 25,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-082",
+   "key": "agent-output-visible",
+   "slot": null,
+   "area": "observability",
+   "short": "Live agent output",
+   "question": "Can Tyler see each agent's output while it runs?",
+   "answer": "Yes. Each agent's output is saved as it is printed and can be opened from the run page while the agent is still going.",
+   "why": "Tyler improves agents by watching them. A run he cannot watch is one he cannot correct.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 26,
+   "touchedBy": [],
+   "proof": "Opening a running agent in the workbook shows lines printed in the last 10 seconds, and the run finishes with its full output saved.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-083",
+   "key": "completion-by-event",
+   "slot": null,
+   "area": "orchestration",
+   "short": "Agent exit wakes the run",
+   "question": "Does the orchestrator learn an agent has finished from an event, not from polling?",
+   "answer": "Yes. When an agent exits, its sandbox sends an event that resumes the workflow.",
+   "why": "Polling many agents wastes requests and delays the next step. A pushed event resumes the run as soon as the work is done.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 26,
+   "touchedBy": [],
+   "proof": "A run with two agents resumes within 5 seconds of the second agent's exit, without a loop that checks each agent.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-084",
+   "key": "agent-bail-out",
+   "slot": null,
+   "area": "control",
+   "short": "Agents can stop with a reason",
+   "question": "Can an agent end its own session with a reason when it cannot finish?",
+   "answer": "Yes. An agent calls done with a reason and an output file. An agent that goes quiet is marked stopped.",
+   "why": "OpenAI's agents had no way out and broke rules. Dan calls a definition of done plus a bail-out essential. In the harness it is a tool call, not a hope in the prompt.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 27,
+   "touchedBy": [
+    {
+     "n": 28,
+     "note": "Same decision as video 27's bail-out: a step may end as not attempted, or done with a reason, instead of pushing on.",
+     "challenge": false
+    }
+   ],
+   "proof": "An agent given an impossible task calls done with a reason, and the run records it as stopped, not as passed.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-085",
+   "key": "file-claims",
+   "slot": null,
+   "area": "coordination",
+   "short": "Claim files before editing",
+   "question": "Do parallel agents claim a file before they write to it?",
+   "answer": "Not decided. Dan uses claim and release calls, and his swarm showed overwrites without them.",
+   "why": "This matters only when two agents write one repo at the same time. D-009 gives each agent its own sandbox, which may avoid the problem.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 27,
+   "touchedBy": [
+    {
+     "n": 29,
+     "note": "Video 29 answers this with use: one write lease per repo. Same question as video 27's file claims: can two agents write the same repo at once? Video 29 answers with a Durable Object write lease per repo. 27:C4 is open in the registry, so Tyler must decide whether this is use.",
+     "challenge": true
+    }
+   ],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-086",
+   "key": "one-model-or-stack",
+   "slot": null,
+   "area": "models",
+   "short": "A stack of models by step",
+   "question": "Does the harness run one model for every step, or a stack chosen by step?",
+   "answer": "A stack. Each step names the model tier its work needs, and the choice lives in config.",
+   "why": "Dan's point is to combine compute, not select one model. It fits the model gateway on Cloudflare and the rule that new models are added, not edited in.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 28,
+   "touchedBy": [
+    {
+     "n": 29,
+     "note": "Read-only fan-out is another shape of the models-per-run decision: 2 to 3 models on the same prompt, every answer kept. Agreement.",
+     "challenge": false
+    },
+    {
+     "n": 30,
+     "note": "Per-role model tier is the stack decision: each role names its tier in config. Whether the lead takes the strongest tier stays open.",
+     "challenge": false
+    }
+   ],
+   "proof": "A workflow with two steps runs on two different models set in config, and the run log names the model used for each step.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-087",
+   "key": "gate-before-build",
+   "slot": null,
+   "area": "validation",
+   "short": "Gate before build",
+   "question": "Is the acceptance test written and run red before the builder starts?",
+   "answer": "Yes. The validator writes a test gate first, and it must fail before any build step.",
+   "why": "A gate written first keeps the builder to a fixed target and cuts review in the middle of a run.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 29,
+   "touchedBy": [],
+   "proof": "The gate runs before the builder step and fails on the untouched repo. It passes only after the build.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-088",
+   "key": "fused-result-sync",
+   "slot": null,
+   "area": "models",
+   "short": "Sync fused result to all models",
+   "question": "Must every model see the fused result and acknowledge it?",
+   "answer": "Not decided. Dan checks each model's acknowledgement, which costs one more call per model.",
+   "why": "Only worth the cost if a later run shows that the sync changes the result.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 29,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-089",
+   "key": "addressed-only-replies",
+   "slot": null,
+   "area": "team",
+   "short": "Agents reply only when named",
+   "question": "Do team agents answer only when a message names them?",
+   "answer": "Yes. A named agent replies. Every other agent reads the message and stays silent.",
+   "why": "Stops every agent from answering every message. That saves tokens and keeps the thread readable for Tyler.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 30,
+   "touchedBy": [],
+   "proof": "A message that names one agent gets one reply. The other two agents log the message as read and send nothing.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-090",
+   "key": "debate-rounds",
+   "slot": null,
+   "area": "team",
+   "short": "Debate before build",
+   "question": "Should a team hold a fixed multi-round debate before it builds?",
+   "answer": "Not decided. Dan runs three rounds at setup. The round count is a token cost, so a run needs a measured gain first.",
+   "why": "A debate can sharpen a plan, but tokens are not the goal (D-025). The harness should keep a debate only if it pays back in fewer fix rounds.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 30,
    "touchedBy": [],
    "proof": null,
    "check": null,
