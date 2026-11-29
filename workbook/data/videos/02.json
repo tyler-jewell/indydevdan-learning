@@ -170,6 +170,93 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start a run",
+     "detail": "Same entry point as I-01."
+    },
+    {
+     "id": "reg",
+     "kind": "code",
+     "label": "Load step registry",
+     "detail": "The workflow reads its steps from a registry. Adding a step is a new file.",
+     "decision": "D-021"
+    },
+    {
+     "id": "cfg",
+     "kind": "code",
+     "label": "Read model from config",
+     "detail": "The model is one config line, not code.",
+     "decision": "D-016"
+    },
+    {
+     "id": "s1",
+     "kind": "agent",
+     "label": "Step from the registry",
+     "detail": "An existing step runs with the configured model."
+    },
+    {
+     "id": "s2",
+     "kind": "agent",
+     "label": "Newly added step",
+     "detail": "A step added as a new file runs without the workflow file changing."
+    },
+    {
+     "id": "chk",
+     "kind": "gate",
+     "label": "Run passes?",
+     "detail": "The run checks its own result before it finishes."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Passed with a new step and model",
+     "detail": "Counts as implemented when a new step and a swapped model run without editing the workflow file."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Report what broke",
+     "detail": "A failing run names the step that broke."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "reg"
+    },
+    {
+     "from": "reg",
+     "to": "cfg"
+    },
+    {
+     "from": "cfg",
+     "to": "s1"
+    },
+    {
+     "from": "s1",
+     "to": "s2"
+    },
+    {
+     "from": "s2",
+     "to": "chk"
+    },
+    {
+     "from": "chk",
+     "to": "done",
+     "label": "pass"
+    },
+    {
+     "from": "chk",
+     "to": "bad",
+     "kind": "fail",
+     "label": "fail"
+    }
+   ]
+  }
  }
 }

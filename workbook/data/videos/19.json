@@ -1,0 +1,173 @@
+{
+ "n": 19,
+ "name": "Agent-driven compaction",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "The context window is the scarce resource for any long agent run. Most tools compact on a fixed percentage the user sets, and the agent has no say. Dan lets the agent watch its own context gauge and decide when to compact.",
+  "The gauge has three levels: a notice line, a warning line, and a hard cutoff. At the notice the agent gets a hint. At the warning it is told to write a note to itself and compact soon. Past the hard cutoff, every tool except the self-compact tool is blocked. The agent writes a note_to_self, the context is compacted with a prompt the harness controls, and the exact note comes back as the next message.",
+  "It matters for out-loop work. A swarm of agents that runs for hours cannot wait for a person to clear the context. Without this, runs either lose their intent when the context fills or burn money on context rot. The prompts and thresholds are part of the harness, so Tyler can tune them."
+ ],
+ "frames": [
+  {
+   "t": "11:19",
+   "file": "frames/000673.275.jpg",
+   "alt": "Slide: the cliff at 272K tokens, with a context bar and a price tag",
+   "caption": "Thresholds set below a price tier, so the agent can wrap up before costs double."
+  },
+  {
+   "t": "22:31",
+   "file": "frames/001346.549.jpg",
+   "alt": "Terminal: a warning message, then a note to self, then a compaction line",
+   "caption": "The sequence in a live run: warning, note, compaction."
+  },
+  {
+   "t": "25:46",
+   "file": "frames/001544.571.jpg",
+   "alt": "Terminal: the compaction message, the note, and the handoff in the next turn",
+   "caption": "The note comes back verbatim, so the next turn resumes the work."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/self-compact-pi-agent/apps/self-compact/extensions/self-compact/self-compact.ts",
+   "note": "The self_compact tool (around line 508) and the tool_call hook (around line 787) that blocks every other tool past the hard cutoff. Start here."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/self-compact-pi-agent/apps/self-compact/extensions/self-compact/thresholds.ts",
+   "note": "How the notice, warning, and hard cutoff are parsed as tokens or percent and checked against the model window."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/self-compact-pi-agent/apps/self-compact/extensions/self-compact/prompts.ts",
+   "note": "The compaction prompt override. The harness, not the model vendor, decides what the summary is asked to keep."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/self-compact-pi-agent/apps/self-compact/.pi/self-compact/USER_PROMPT_COMPACTION_MESSAGE.md",
+   "note": "The compaction prompt as a plain file that can be edited without touching code."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "The agent decides when to compact",
+   "at": "0:48",
+   "mark": "use",
+   "why": "This is the core idea the harness would copy. The model, not a fixed setting, picks the compaction point.",
+   "decision": "D-064"
+  },
+  {
+   "item": "Out-loop swarms need self-compaction",
+   "at": "1:37",
+   "mark": "use",
+   "why": "Runs that last hours without a person cannot rely on a human to clear the context.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Harness owns the compaction prompt",
+   "at": "4:52",
+   "mark": "use",
+   "why": "The summary is asked to keep what Tyler says matters. Vendor defaults do not get the final word.",
+   "decision": "D-059"
+  },
+  {
+   "item": "Notice, warning, and hard cutoff",
+   "at": "5:41",
+   "mark": "open",
+   "why": "Three levels give the agent room to finish a step before it is forced to compact. The values are still open.",
+   "decision": "D-065"
+  },
+  {
+   "item": "Note to self carried through compaction",
+   "at": "8:53",
+   "mark": "use",
+   "why": "The note is the handoff from one context to the next. A compaction alone loses the next action.",
+   "decision": "D-066"
+  },
+  {
+   "item": "Price doubles past a context tier",
+   "at": "11:19",
+   "mark": "open",
+   "why": "The cutoff depends on the model's price tiers. Tyler's first model decides where it sits.",
+   "decision": "D-065"
+  },
+  {
+   "item": "One model hit 98 percent context",
+   "at": "16:57",
+   "mark": null,
+   "why": "Context explosion is a real failure. Model choice shows up in how fast a run fills its window.",
+   "decision": null
+  },
+  {
+   "item": "Warning, then the agent compacts itself",
+   "at": "21:44",
+   "mark": "use",
+   "why": "The first end-to-end proof that a run can cross a threshold and keep going.",
+   "decision": "D-064"
+  },
+  {
+   "item": "Tool calls locked until compaction runs",
+   "at": "24:56",
+   "mark": "use",
+   "why": "A hard stop that is enforced in code. The agent cannot start new work past the cutoff.",
+   "decision": "D-064"
+  },
+  {
+   "item": "Note comes back as the next message",
+   "at": "25:46",
+   "mark": "use",
+   "why": "The handoff is what makes the restart work with no human message in between.",
+   "decision": "D-066"
+  },
+  {
+   "item": "Extensions added, core left alone",
+   "at": "28:58",
+   "mark": "use",
+   "why": "Compaction is one more extension on the harness. The core loop is not edited to add it.",
+   "decision": "D-021"
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/self-compact-pi-agent",
+   "href": "https://github.com/disler/self-compact-pi-agent",
+   "local": "/Users/mbp/workspaces/disler/self-compact-pi-agent",
+   "mark": "open",
+   "why": "The reference for the self-compact tool, thresholds, and handoff. It is built on Pi, and the harness base is still open (D-018), so the code is read, not adopted.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-064",
+   "D-065",
+   "D-066"
+  ],
+  "touches": [
+   "D-010",
+   "D-016",
+   "D-018",
+   "D-021",
+   "D-059"
+  ]
+ },
+ "implementation": {
+  "id": "I-19",
+  "title": "Self-compacting step with a handoff",
+  "what": "The I-02 workflow runs the agent loop as Cloudflare Workflow steps, with model calls through AI Gateway. A Durable Object keeps the token count from each response and the saved note. Past the hard cutoff, only a self_compact tool is allowed; it saves the note, a compaction step runs with the prompt file from the repo, and the next step starts with the note as its first message.",
+  "doneWhen": "A run past its hard cutoff calls self_compact, the compaction step runs with the prompt file, and the next step starts with the saved note as its first message, with no other tool call accepted in between.",
+  "check": null,
+  "dependsOn": [
+   "I-02",
+   "I-04"
+  ],
+  "implements": [
+   "D-064",
+   "D-066",
+   "D-059"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}

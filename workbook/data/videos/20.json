@@ -1,0 +1,147 @@
+{
+ "n": 20,
+ "name": "Agent experts that learn",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "An agent expert is an agent that keeps what it learns. A generic agent runs a task and forgets it. An expert runs a task, then updates a working record of the area it touched, so the next run starts from more than the prompt.",
+  "The record is a plain file: a mental model of one part of the codebase, read before the agent plans. A self-improve step runs after a change, compares the record with what the code now does, and proposes an update. The code stays the source of truth. The record is a guide that can be wrong.",
+  "This matters for Tyler's harness because agents otherwise rediscover the same area every run and spend tokens doing it. A record per area is a small part he can add, read, and correct, and it keeps each run's start point visible."
+ ],
+ "frames": [
+  {
+   "t": "1:40",
+   "file": "frames/000098.609.jpg",
+   "alt": "Slide: an agent that executes and forgets next to one that executes and learns.",
+   "caption": "The gap between an agent and an expert is whether it keeps what it learns."
+  },
+  {
+   "t": "9:30",
+   "file": "frames/000562.070.jpg",
+   "alt": "Terminal with the database expert's report streaming in.",
+   "caption": "The expert answers from its stored model, then checks it against the code."
+  },
+  {
+   "t": "14:10",
+   "file": "frames/000838.174.jpg",
+   "alt": "Editor open on a websocket expert's prompt file.",
+   "caption": "The expert is plain files, so a person can read and edit what it knows."
+  },
+  {
+   "t": "18:00",
+   "file": "frames/001064.974.jpg",
+   "alt": "Terminal showing several agents finishing one question.",
+   "caption": "Several agents answer one question and their results are composed."
+  }
+ ],
+ "code": [],
+ "noCode": "The video builds its own multi-agent orchestration app, and the curriculum and the mirror catalog list no repo for this video. The source is only in the video itself, so there is no local checkout to read.",
+ "items": [
+  {
+   "item": "Agents forget between runs",
+   "at": "0:48",
+   "mark": null,
+   "why": "This is the problem the harness has to answer. Without a record, every run starts cold.",
+   "decision": null
+  },
+  {
+   "item": "Meta prompts and agents are not experts yet",
+   "at": "6:53",
+   "mark": null,
+   "why": "Building agents that build agents helps output, but nothing learns unless a step writes back what it found.",
+   "decision": null
+  },
+  {
+   "item": "Expertise file as a working mental model",
+   "at": "7:17",
+   "mark": "use",
+   "why": "A stored record per area is the first piece of memory the harness would keep.",
+   "decision": "D-067"
+  },
+  {
+   "item": "The expertise file is not a source of truth",
+   "at": "8:56",
+   "mark": "use",
+   "why": "The record guides the agent. It never overrides what the code does.",
+   "decision": "D-068"
+  },
+  {
+   "item": "Validate the record against the code",
+   "at": "10:08",
+   "mark": "use",
+   "why": "Each run checks its claims against the code before it reports, so a stale record shows up as a disagreement.",
+   "decision": "D-068"
+  },
+  {
+   "item": "Three agents answer one question",
+   "at": "11:43",
+   "mark": "open",
+   "why": "Fan-out buys confidence with tokens. D-025 refuses token maxing, so this stays open until the cost is justified.",
+   "decision": "D-037"
+  },
+  {
+   "item": "Plan, build, and self-improve as one chain",
+   "at": "13:57",
+   "mark": "use",
+   "why": "A run is a fixed sequence of steps where each step is an agent or plain code. That is the workflow shape already decided.",
+   "decision": "D-008"
+  },
+  {
+   "item": "Nobody tracks what changed without a step",
+   "at": "14:47",
+   "mark": "use",
+   "why": "A run needs a recorded change and a check of its own work. The self-improve step is where the record is updated.",
+   "decision": "D-011"
+  },
+  {
+   "item": "The top agent's context is protected by delegation",
+   "at": "17:11",
+   "mark": "use",
+   "why": "Each step returns a summary and not its full work. The next step gets the summary, which keeps the run's own context small.",
+   "decision": "D-069"
+  },
+  {
+   "item": "Context, model, prompt, tools: the core four",
+   "at": "18:29",
+   "mark": null,
+   "why": "Whatever wrapper is built, the expert is still these four parts. The harness can swap any of them without changing the rest.",
+   "decision": null
+  }
+ ],
+ "repos": [],
+ "decisions": {
+  "introduces": [
+   "D-067",
+   "D-068",
+   "D-069"
+  ],
+  "touches": [
+   "D-008",
+   "D-011",
+   "D-013",
+   "D-021",
+   "D-025",
+   "D-037"
+  ]
+ },
+ "implementation": {
+  "id": "I-20",
+  "title": "Area expertise record in R2",
+  "what": "A workflow run for one codebase area loads that area's expertise record from R2 before it plans. After the change passes lint and tests, a self-improve step proposes an edited record, and a person approves it before it is saved. The run reports any claim in the record that the code contradicts.",
+  "doneWhen": "A run on one area reads its stored record first, a planted false claim is reported as a disagreement with the code, and the proposed record change is held until a person approves it.",
+  "check": null,
+  "dependsOn": [
+   "I-02",
+   "I-11"
+  ],
+  "implements": [
+   "D-067",
+   "D-068",
+   "D-021"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}

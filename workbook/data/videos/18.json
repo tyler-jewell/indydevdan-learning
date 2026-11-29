@@ -1,0 +1,188 @@
+{
+ "n": 18,
+ "name": "Plans as living artifacts",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan rebuilds his plan skill, planf3, for the newest Mythos-class models. The skill takes one user prompt and writes one HTML plan. The plan has a fixed template: a metadata header, purpose, problem, solution, relevant files, phases with checklists, a validation loop, notes, and an amendment log.",
+  "The skill is a meta skill. It is one entry point with five workflows: create a plan, update it, update its references, build it, and generate its images. Each workflow is its own file. The build workflow reads the whole plan, works the phases top to bottom, and marks each task idle, in progress, done, or failed. It loops on each phase's tests until they pass.",
+  "The point is that the plan is an artifact that lives in the codebase, not a one-time chat output. Dan spends more tokens up front on the plan so that less review is needed later. He keeps a human question section that can be turned on, so open decisions are surfaced instead of silently decided."
+ ],
+ "frames": [
+  {
+   "t": "10:58",
+   "file": "frames/000658.079.jpg",
+   "alt": "Editor with the draft plan template open, sections laid out in order",
+   "caption": "The plan template is the contract the agent fills in and must otherwise leave alone."
+  },
+  {
+   "t": "36:23",
+   "file": "frames/002183.627.jpg",
+   "alt": "Skill folder tree with a workflows directory and a table of when to call each workflow",
+   "caption": "One skill, five workflows. Adding a workflow means adding a file."
+  },
+  {
+   "t": "42:12",
+   "file": "frames/002532.608.jpg",
+   "alt": "HTML plan template in the editor with metadata header and phase checklists",
+   "caption": "The template carries status markers and an append-only metadata header, so the plan records its own history."
+  },
+  {
+   "t": "56:20",
+   "file": "frames/003380.135.jpg",
+   "alt": "Generated plan opened in a browser with a header, diagrams, and phase sections",
+   "caption": "The finished plan. One file a person can read and an agent can build from."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/planf3/.claude/skills/planf3/SKILL.md",
+   "note": "The entry point: variables, instructions, the workflow routing, and the plan template with repeat blocks and status markers."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/planf3/.claude/skills/planf3/workflows/build-plan.md",
+   "note": "The build loop: locate the plan, read it whole, run each phase's tests, loop until they pass, mark each task, then update metadata."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/planf3/.claude/skills/planf3/workflows/update-plan.md",
+   "note": "How an existing plan changes: surgical edits and an append to the amendment section, never a rewrite."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/planf3/.claude/skills/planf3/scripts/generate_gpt_image.py",
+   "note": "A single-file image script the skill calls per section. The image step is a separate tool, not part of the plan logic."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Planning is where Tyler types",
+   "at": "0:47",
+   "mark": "use",
+   "why": "The plan prompt is the one place Tyler writes by hand before any agent runs. That fits the two ends of a run.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Write the intent down before the agent starts",
+   "at": "2:22",
+   "mark": null,
+   "why": "A raw notes file is the context for both the agent and Tyler. The harness should accept a written intent as its input.",
+   "decision": null
+  },
+  {
+   "item": "Performance over speed over cost",
+   "at": "4:47",
+   "mark": "refuse",
+   "why": "Tokens are paid on purpose for a better plan. D-025 says token spend is not a goal. The plan step spends tokens only where the plan needs them.",
+   "decision": "D-025"
+  },
+  {
+   "item": "Fixed plan template with repeat blocks",
+   "at": "12:00",
+   "mark": "use",
+   "why": "The template is what makes every plan the same shape. Video 6 already gates the headings. This video adds the status markers and the header.",
+   "decision": "D-062"
+  },
+  {
+   "item": "Closed loop: no phase exits until its checks pass",
+   "at": "13:35",
+   "mark": "use",
+   "why": "A phase is done when its own tests pass. This matches the validate-in-loop decision and leaves the round cap open.",
+   "decision": "D-011"
+  },
+  {
+   "item": "A meta skill writes other plans",
+   "at": "19:57",
+   "mark": "use",
+   "why": "The plan step is one stage of a factory. It produces the work that the build stage consumes.",
+   "decision": "D-020"
+  },
+  {
+   "item": "Five workflows, each its own file",
+   "at": "21:33",
+   "mark": "use",
+   "why": "A new workflow is a new file. The skill's core does not change when a workflow is added.",
+   "decision": "D-021"
+  },
+  {
+   "item": "Append-only metadata and an amendment log",
+   "at": "41:33",
+   "mark": "use",
+   "why": "Every change to a plan adds a row. Nothing is overwritten, so the plan keeps its history across runs.",
+   "decision": "D-063"
+  },
+  {
+   "item": "Build reads the plan and marks each task",
+   "at": "42:22",
+   "mark": "use",
+   "why": "The build agent updates the plan file as it works. The plan is the state of the work, not a side log.",
+   "decision": "D-062"
+  },
+  {
+   "item": "Questions toggle for open decisions",
+   "at": "45:33",
+   "mark": "use",
+   "why": "The question section keeps a person near the loop when a decision is open, without a human in every step.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Images for each section, parallel generation",
+   "at": "52:46",
+   "mark": "open",
+   "why": "Images cost tokens and time on every plan. Whether they help review is not yet known, so the harness does not commit to them.",
+   "decision": "D-055"
+  },
+  {
+   "item": "HTML as the plan format",
+   "at": "58:21",
+   "mark": "open",
+   "why": "HTML gives the plan more room for diagrams and checklists. Whether the harness stores plans as HTML is still open.",
+   "decision": "D-055"
+  }
+ ],
+ "repos": [
+  {
+   "name": "planf3",
+   "href": "https://github.com/disler/planf3",
+   "local": "/Users/mbp/workspaces/disler/planf3",
+   "mark": "open",
+   "why": "The reference for a plan template with status markers and append-only metadata. Whether the harness reuses the skill itself waits until the plan step exists.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-062",
+   "D-063"
+  ],
+  "touches": [
+   "D-010",
+   "D-011",
+   "D-012",
+   "D-017",
+   "D-020",
+   "D-021",
+   "D-025",
+   "D-055"
+  ]
+ },
+ "implementation": {
+  "id": "I-18",
+  "title": "Build run writes plan status",
+  "what": "After video 6's plan gate passes, a Cloudflare Workflow step runs the build over a stored plan in R2. The step marks each task in progress, then done or failed, in the plan file. It appends one entry to the plan's run and commit lists. A second run skips tasks already marked done.",
+  "doneWhen": "A build run on a stored plan leaves a done or failed marker on every task and adds exactly one run entry, and a second run starts at the first unmarked task.",
+  "check": null,
+  "dependsOn": [
+   "I-06",
+   "I-07"
+  ],
+  "implements": [
+   "D-062",
+   "D-063",
+   "D-020"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}

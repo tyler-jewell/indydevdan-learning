@@ -1,0 +1,194 @@
+{
+ "n": 21,
+ "name": "Multi-agent orchestration",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan runs a team of agents instead of one. A primary agent builds a task list, creates a team, and starts one agent per task. Each agent has its own context window and works in parallel. When the work is done, the agents shut down and the team is deleted.",
+  "The task list is the hub. Every agent reads and updates work through it. Messages between agents go through the same team. Dan uses tmux panes so each agent is visible while it runs, and his observability server records every tool call and event, filterable per agent.",
+  "For Tyler this is the shape of a run: a team with a shared task list, a fresh context for each agent, and a log of what each one did. Dan's version runs on his own machine. Tyler's runs on Cloudflare, so the team shape carries over but the panes do not."
+ ],
+ "frames": [
+  {
+   "t": "1:38",
+   "file": "frames/000098.767.jpg",
+   "alt": "Title card reading Observe to orchestrate",
+   "caption": "The video treats observability and orchestration as one idea."
+  },
+  {
+   "t": "3:17",
+   "file": "frames/000197.534.jpg",
+   "alt": "Terminal split into tmux panes, each one an agent with a status line",
+   "caption": "Each sub-agent gets its own pane, which is how the team is seen while it works."
+  },
+  {
+   "t": "8:33",
+   "file": "frames/000513.589.jpg",
+   "alt": "Observability dashboard with one swim lane per agent",
+   "caption": "One lane per agent, so a run can be read agent by agent."
+  },
+  {
+   "t": "16:08",
+   "file": "frames/000967.918.jpg",
+   "alt": "Slide of the Claude Code task system: a task list between the engineer and the primary agent",
+   "caption": "The task list sits at the centre of the run."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/claude-code-hooks-multi-agent-observability/.claude/agents/team/builder.md",
+   "note": "The builder agent: one task at a time, with PostToolUse checks after each write."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/claude-code-hooks-multi-agent-observability/.claude/agents/team/validator.md",
+   "note": "The validator agent: read-only. It has no write or edit tools, so it cannot change the work it checks."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/claude-code-hooks-multi-agent-observability/README.md",
+   "note": "The Orchestration Workflow section, lines 446 to 455: the six steps from team create to team delete."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Agents run in visible tmux panes",
+   "at": "1:42",
+   "mark": "use",
+   "why": "The panes let Tyler watch a team on his own screen. The harness runs on Cloudflare, so the watching has to come from the event log and the workbook instead.",
+   "decision": "D-001"
+  },
+  {
+   "item": "Eight agents explore eight repos at once",
+   "at": "3:20",
+   "mark": "open",
+   "why": "Parallel fan-out is the first real use of a team. How many run at once is still open, and it depends on cost.",
+   "decision": "D-072"
+  },
+  {
+   "item": "Specialised agents finish and stop",
+   "at": "4:09",
+   "mark": "use",
+   "why": "The primary agent keeps only the summaries. Its context stays small, at 31 percent after eight agents.",
+   "decision": "D-070"
+  },
+  {
+   "item": "Each agent in a team runs its own setup",
+   "at": "6:05",
+   "mark": "use",
+   "why": "Every agent runs the sandbox skill in its own sandbox. Each one has its own context, so nothing is shared between them.",
+   "decision": "D-009"
+  },
+  {
+   "item": "Each agent has its own identity",
+   "at": "9:23",
+   "mark": null,
+   "why": "Each agent has a session id, a name, a model, and a context window. The harness needs each agent traceable to its run and its task.",
+   "decision": null
+  },
+  {
+   "item": "Daily plan limit reached, switched to API billing",
+   "at": "10:33",
+   "mark": "open",
+   "why": "Parallel agents use up the budget fast. The API bill is a cost the harness has to track per run.",
+   "decision": "D-024"
+  },
+  {
+   "item": "Create, work, shut down, delete",
+   "at": "16:10",
+   "mark": "use",
+   "why": "A team lives for one run only. The harness creates the team, works it, and deletes it at the end.",
+   "decision": "D-070"
+  },
+  {
+   "item": "Deleting agents resets their context",
+   "at": "16:59",
+   "mark": "use",
+   "why": "A fresh start for each agent is the point. The next run does not inherit the last run's threads.",
+   "decision": "D-070"
+  },
+  {
+   "item": "Six of eight sandboxes checked by eye",
+   "at": "17:33",
+   "mark": "use",
+   "why": "Dan checks the apps by opening them. The harness has to check each sandbox with a test or health check, not by looking.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Three tool groups: team, task, message",
+   "at": "20:56",
+   "mark": "open",
+   "why": "The task list is the hub that every agent reads and writes. The harness keeps its run state there.",
+   "decision": "D-071"
+  },
+  {
+   "item": "Every event is traced to one place",
+   "at": "21:44",
+   "mark": "open",
+   "why": "Any step can be traced after the fact. That is the reason for an event log, and where it lives is still open.",
+   "decision": "D-073"
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/claude-code-hooks-multi-agent-observability",
+   "href": "https://github.com/disler/claude-code-hooks-multi-agent-observability",
+   "local": "/Users/mbp/workspaces/disler/claude-code-hooks-multi-agent-observability",
+   "mark": "open",
+   "why": "The hook capture and event server show the pattern for the event log. Where Tyler's log lives (C6) is not decided, so the code is not chosen yet.",
+   "decision": null
+  },
+  {
+   "name": "disler/agent-sandbox-skill",
+   "href": "https://github.com/disler/agent-sandbox-skill",
+   "local": "/Users/mbp/workspaces/disler/agent-sandbox-skill",
+   "mark": "refuse",
+   "why": "It runs agents in E2B sandboxes. The harness plans Cloudflare sandboxes (D-001), so E2B is not used.",
+   "decision": null
+  },
+  {
+   "name": "tmux/tmux",
+   "href": "https://github.com/tmux/tmux",
+   "local": null,
+   "mark": "refuse",
+   "why": "Local panes do not fit a harness hosted on Cloudflare (C4).",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-070",
+   "D-071",
+   "D-072",
+   "D-073"
+  ],
+  "touches": [
+   "D-001",
+   "D-009",
+   "D-010",
+   "D-011",
+   "D-023",
+   "D-024",
+   "D-035"
+  ]
+ },
+ "implementation": {
+  "id": "I-21",
+  "title": "Run a team with a task list",
+  "what": "Given a list of tasks, a Cloudflare Workflow starts one builder and one read-only validator per task, each in its own Cloudflare Sandbox. The open tasks and each agent's status are kept in a Durable Object, and the team and its sandboxes are deleted when the last task ends.",
+  "doneWhen": "A run with three tasks ends with each task marked done or failed, a validator verdict recorded for each, and zero sandboxes still running for that run.",
+  "check": null,
+  "dependsOn": [
+   "I-06",
+   "I-11"
+  ],
+  "implements": [
+   "D-070",
+   "D-035",
+   "D-009"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}

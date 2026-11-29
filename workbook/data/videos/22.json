@@ -1,0 +1,158 @@
+{
+ "n": 22,
+ "name": "Multi-team agents with domains",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan runs a team of agents instead of one agent. An orchestrator sits at the top and talks to the user. Under it are team leads, and under each lead are workers. The user only talks to the orchestrator, and each tier delegates to the tier below it. The leads plan and delegate, and the workers do the file work.",
+  "The team is set up in one config file. It names the orchestrator, the leads, and the workers, with a system prompt path and a tool list for each. Each agent also has a domain: the directories it may read and the directories it may write. A front-end worker can read the back-end but cannot write to it. Each agent keeps its own expertise file, which it reads on boot and updates after its runs. Shared skills are composed into agents by listing them.",
+  "This matters because the limit on one agent is context and scope, not raw intelligence. Splitting work by domain keeps each agent's context small and its permissions narrow. Tyler's cognitive effort stays at the one orchestrator, and adding or removing a team is an edit to the config."
+ ],
+ "frames": [
+  {
+   "t": "1:35",
+   "file": "frames/000089.403.jpg",
+   "alt": "Terminal chat with an orchestrator, its team leads, and workers in a tree",
+   "caption": "The user talks to one orchestrator, which delegates to leads and workers."
+  },
+  {
+   "t": "11:15",
+   "file": "frames/000665.555.jpg",
+   "alt": "Slide titled Managing Teams of Agents over a network of agent nodes",
+   "caption": "Teams are set up as configuration, not as one-off prompts."
+  },
+  {
+   "t": "14:30",
+   "file": "frames/000864.227.jpg",
+   "alt": "Editor showing an agent's front matter with a domain block of read and write paths",
+   "caption": "The domain block says what an agent may read and what it may write."
+  },
+  {
+   "t": "22:40",
+   "file": "frames/001331.109.jpg",
+   "alt": "Editor showing an agent's mental model file of notes kept across sessions",
+   "caption": "Each agent keeps its own expertise file and maintains it between runs."
+  }
+ ],
+ "code": [],
+ "noCode": "No repo is listed for this video in the curriculum or the mirror catalog (repos and github_repos are both empty). Dan says the multi-team tool is not a public code base and is shared only with Agentic Horizon members. Nothing to read locally. The config and domain pattern is described in the video itself.",
+ "items": [
+  {
+   "item": "Talk to one orchestrator, not the agents",
+   "at": "1:32",
+   "mark": "use",
+   "why": "Tyler's prompt and review stay at the two ends. The orchestrator is the one place he talks to, so the harness needs one entry point for a team run.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Leads delegate when a task is outside their domain",
+   "at": "2:21",
+   "mark": "use",
+   "why": "A lead that cannot touch a file hands the work to the worker who can. The harness has to refuse the write and route it, not let the lead do it.",
+   "decision": "D-074"
+  },
+  {
+   "item": "Agents load memory and expertise on boot",
+   "at": "3:57",
+   "mark": null,
+   "why": "Every run starts with a large context. The harness must keep each agent's boot context small enough to pay for.",
+   "decision": null
+  },
+  {
+   "item": "A classifier labels each prompt low, medium, or high",
+   "at": "5:34",
+   "mark": "open",
+   "why": "Simple prompts can go to a cheaper model. This is a routing choice, and it is still open for Tyler.",
+   "decision": "D-075"
+  },
+  {
+   "item": "Every agent reads the shared conversation log",
+   "at": "7:57",
+   "mark": null,
+   "why": "Agents see what other agents said in the same session. Whether they should read the full log each turn costs context, so it is open.",
+   "decision": null
+  },
+  {
+   "item": "Teams are listed in one config file",
+   "at": "11:11",
+   "mark": "use",
+   "why": "Adding, removing, or changing a team is one config edit. That is the extensible shape the harness already wants.",
+   "decision": "D-021"
+  },
+  {
+   "item": "Leads and orchestrator on a stronger model, workers on a cheaper one",
+   "at": "12:48",
+   "mark": null,
+   "why": "The model slot per tier is a config value. It can differ by tier without changing the agents.",
+   "decision": null
+  },
+  {
+   "item": "Domain block sets what each agent can read and write",
+   "at": "14:24",
+   "mark": "use",
+   "why": "The write scope is what keeps a worker inside its own directory. This is the core of the first candidate.",
+   "decision": "D-074"
+  },
+  {
+   "item": "Back-end writes only back-end, front-end writes only front-end",
+   "at": "21:49",
+   "mark": "use",
+   "why": "Two agents can read each other's files and write only their own. The harness can check this on every write.",
+   "decision": "D-074"
+  },
+  {
+   "item": "Agent maintains its own mental model, unreviewed",
+   "at": "22:38",
+   "mark": "use",
+   "why": "Dan lets the agent keep and update its own memory file and does not touch it. Tyler has to decide whether he accepts that.",
+   "decision": "D-067"
+  },
+  {
+   "item": "Spend more tokens to do more work",
+   "at": "30:38",
+   "mark": "refuse",
+   "why": "This is the token maxing the registry refuses. The harness can use specialists without a spend goal.",
+   "decision": "D-025"
+  }
+ ],
+ "repos": [],
+ "decisions": {
+  "introduces": [
+   "D-074",
+   "D-075"
+  ],
+  "touches": [
+   "D-008",
+   "D-009",
+   "D-010",
+   "D-013",
+   "D-016",
+   "D-018",
+   "D-020",
+   "D-021",
+   "D-024",
+   "D-025",
+   "D-033",
+   "D-067"
+  ]
+ },
+ "implementation": {
+  "id": "I-22",
+  "title": "Team config with domain-checked writes",
+  "what": "The run Worker reads a team file that names one orchestrator, its leads, and their workers. Each agent has a system prompt path, a tool list, and a write scope. Every file write from an agent goes through one function that checks the scope and logs each refusal or save.",
+  "doneWhen": "A worker's write to a directory outside its scope is refused and logged, a write inside its scope is saved, and removing a worker from the team file removes it from the next run with no code change.",
+  "check": null,
+  "dependsOn": [
+   "I-14",
+   "I-21"
+  ],
+  "implements": [
+   "D-074",
+   "D-021"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}

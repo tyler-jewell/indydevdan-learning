@@ -1,0 +1,176 @@
+{
+ "n": 23,
+ "name": "Peer agents in one room",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan runs several Pi coding agents that message each other as equals. No agent is the boss. Any agent can send a prompt to any other agent on the network, get back a message ID, and wait for the reply or check on it later. He shows a production agent and a dev agent sharing a bug fix, with personal data kept on the production side.",
+  "Most multi-agent setups send work one way, from a parent to a child, or through a queue that one agent runs. Two-way messages let the agent who holds the best information speak up. The cost is real. Each agent adds tokens, each bounce adds cost, and sloppy prompts can start loops. He says to add agents only when a job needs them.",
+  "The most useful idea for a harness is focus. He keeps each agent on one job with only its own skill loaded, so its context stays small and its errors drop. Splitting a sandbox tool comparison across two agents is his example. This video also shows that the agents are only as good as the tools they can reach, and that the harness has to be owned to add this at all."
+ ],
+ "frames": [
+  {
+   "t": "1:00",
+   "file": "frames/000059.488.jpg",
+   "alt": "Four terminal panes of agents with arrows between them, labeled as a simple pool",
+   "caption": "Agents as peers in one pool, each able to send to any other."
+  },
+  {
+   "t": "4:00",
+   "file": "frames/000237.953.jpg",
+   "alt": "Terminal panes showing the agents sending and awaiting messages in the pool",
+   "caption": "A message gets an ID, and the sender can await the reply."
+  },
+  {
+   "t": "8:00",
+   "file": "frames/000465.991.jpg",
+   "alt": "Diagram of coms-net: planner, coder, researcher and reviewer agents linked peer to peer across devices",
+   "caption": "Any agent can reach any other, with no parent in the middle."
+  },
+  {
+   "t": "32:00",
+   "file": "frames/001913.536.jpg",
+   "alt": "Slide listing pros and cons of Pi-to-Pi communication",
+   "caption": "The trade-offs: focus and flatness on one side, prompt risk and cost on the other."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-vs-claude-code/extensions/coms-net.ts",
+   "note": "The client extension. Four tools: list, send, get, and await. Each agent registers with the hub and sends by message ID."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-vs-claude-code/scripts/coms-net-server.ts",
+   "note": "The Bun HTTP and SSE hub that routes messages between agents. Read it for the routing shape, then judge what the Cloudflare version needs."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-vs-claude-code/extensions/coms.ts",
+   "note": "The same idea on one machine, over local sockets. Skip it for the harness. It shows the simplest form of the message contract."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Agents as equals in one pool",
+   "at": "0:50",
+   "mark": "open",
+   "why": "The harness would let any agent message any other, not only its parent. That is a new shape for a run, not a child call.",
+   "decision": "D-076"
+  },
+  {
+   "item": "Production data stays on its side",
+   "at": "1:18",
+   "mark": null,
+   "why": "Personal data stays inside one agent's sandbox. Only redacted messages leave. The harness needs the same rule for any run that touches private data.",
+   "decision": null
+  },
+  {
+   "item": "Hierarchies lose the best information",
+   "at": "8:11",
+   "mark": "open",
+   "why": "The argument for peer messages is that the worker who knows the system should be able to speak up. For a run, that means a worker agent can push back on a plan.",
+   "decision": "D-076"
+  },
+  {
+   "item": "Swap one sandbox tool for another",
+   "at": "12:33",
+   "mark": "use",
+   "why": "Dan compares two sandbox tools with one agent per tool. For Tyler, the sandbox stays on Cloudflare. A second provider waits until a run needs one.",
+   "decision": "D-001"
+  },
+  {
+   "item": "Focused context beats one big context",
+   "at": "15:04",
+   "mark": "use",
+   "why": "Each agent carries one job and one skill. Loading both tool sets into one agent raises the error rate. The harness should keep each agent's context small on purpose.",
+   "decision": "D-031"
+  },
+  {
+   "item": "Feature parity document as the spec",
+   "at": "20:40",
+   "mark": "use",
+   "why": "The first agent writes a feature list for the second to build against. A run can use that list as its acceptance check.",
+   "decision": "D-001"
+  },
+  {
+   "item": "A validator checks each claim",
+   "at": "24:51",
+   "mark": "use",
+   "why": "A second agent tests what the first one said it did. D-011 covers lint and tests. This covers claims, which tests miss.",
+   "decision": "D-057"
+  },
+  {
+   "item": "Context limits and model mix",
+   "at": "25:39",
+   "mark": "use",
+   "why": "Two reasons to split work: a context window fills with unrelated problems, and different models catch different errors. Both push toward focused agents.",
+   "decision": "D-031"
+  },
+  {
+   "item": "Sloppy prompts make loops",
+   "at": "30:52",
+   "mark": null,
+   "why": "Peer messages can bounce forever. A run needs an end state and a cap on messages, or the token bill grows with no result.",
+   "decision": null
+  },
+  {
+   "item": "Peer messaging can slide back to a boss",
+   "at": "31:42",
+   "mark": "open",
+   "why": "Dan says to build the orchestrator only when a job needs one. The harness should start flat and add a hub agent only with a reason.",
+   "decision": "D-076"
+  },
+  {
+   "item": "Own the harness to add this",
+   "at": "34:04",
+   "mark": "use",
+   "why": "The pattern needs the harness to route messages and set agent rules. A rented harness cannot add the hub.",
+   "decision": "D-016"
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/pi-vs-claude-code",
+   "href": "https://github.com/disler/pi-vs-claude-code",
+   "local": "/Users/mbp/workspaces/disler/pi-vs-claude-code",
+   "mark": "open",
+   "why": "The reference for peer messages as extensions and a hub. Whether the harness uses Pi waits for D-018, which video 14 covers.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-076",
+   "D-077"
+  ],
+  "touches": [
+   "D-001",
+   "D-008",
+   "D-009",
+   "D-016",
+   "D-023",
+   "D-031",
+   "D-057"
+  ]
+ },
+ "implementation": {
+  "id": "I-23",
+  "title": "Two agents in one room",
+  "what": "A Worker routes to one Durable Object room. Two agents, each in its own Cloudflare sandbox and loaded with only its own skill, post a message to the room over HTTP and await the reply by message ID. The room logs each hop.",
+  "doneWhen": "Agent A sends a message and gets an ID, agent B replies, and A's await returns B's reply, with both hops in the log and no context shared between the two agents.",
+  "check": null,
+  "dependsOn": [
+   "I-04",
+   "I-11"
+  ],
+  "implements": [
+   "D-031",
+   "D-001",
+   "D-023"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}

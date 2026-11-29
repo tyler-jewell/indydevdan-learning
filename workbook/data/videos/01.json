@@ -142,6 +142,61 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start a run",
+     "detail": "A run starts with a fixed input, so every run is comparable."
+    },
+    {
+     "id": "read",
+     "kind": "code",
+     "label": "Read the input",
+     "detail": "Plain code loads the input. No model is involved."
+    },
+    {
+     "id": "model",
+     "kind": "agent",
+     "label": "Model call via AI Gateway",
+     "detail": "One model step. The call goes through AI Gateway, so it is logged.",
+     "decision": "D-003"
+    },
+    {
+     "id": "store",
+     "kind": "store",
+     "label": "Save result to R2",
+     "detail": "Plain code writes the model's output to R2.",
+     "decision": "D-001"
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Run history shows 3 steps",
+     "detail": "Counts as implemented when the run history shows all three steps and the stored result can be read back.",
+     "decision": "D-008"
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "read"
+    },
+    {
+     "from": "read",
+     "to": "model"
+    },
+    {
+     "from": "model",
+     "to": "store"
+    },
+    {
+     "from": "store",
+     "to": "done"
+    }
+   ]
+  }
  }
 }

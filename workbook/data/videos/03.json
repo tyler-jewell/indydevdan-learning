@@ -150,6 +150,73 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Run install",
+     "detail": "One command installs the harness."
+    },
+    {
+     "id": "script",
+     "kind": "code",
+     "label": "Install script writes a log",
+     "detail": "The script does the work and logs every step. It is the source of truth.",
+     "decision": "D-026"
+    },
+    {
+     "id": "read",
+     "kind": "agent",
+     "label": "Agent reads the log",
+     "detail": "An agent reads the log and works out what worked and what failed."
+    },
+    {
+     "id": "chk",
+     "kind": "gate",
+     "label": "Every step ok?",
+     "detail": "The report has to say SUCCESS or FAILED.",
+     "decision": "D-011"
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "SUCCESS report",
+     "detail": "Lists what worked and the next steps."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "FAILED report with reason",
+     "detail": "Lists what failed, why, and what to do next."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "script"
+    },
+    {
+     "from": "script",
+     "to": "read"
+    },
+    {
+     "from": "read",
+     "to": "chk"
+    },
+    {
+     "from": "chk",
+     "to": "done",
+     "label": "all ok"
+    },
+    {
+     "from": "chk",
+     "to": "bad",
+     "kind": "fail",
+     "label": "a step failed"
+    }
+   ]
+  }
  }
 }
