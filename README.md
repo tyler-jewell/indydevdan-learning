@@ -30,6 +30,8 @@ One page per video. The page shows frames from the mirror cache for the high-lev
 
 Pages are added when he asks, as he watches. Frames and transcripts stay in the mirror. A page points at them.
 
+Open [workbook/core.html](workbook/core.html) in a browser. The core is the proof chart: every principle the harness keeps or turns down, and how far each one has climbed from heard to trusted. Video pages are in `workbook/videos/`. Videos 1 to 3 were read by an agent from transcripts and frames, and their marks stay proposals until Tyler watches and confirms them.
+
 ## Where this stands
 
 Done:
