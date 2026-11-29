@@ -144,7 +144,8 @@
     bar.append(play, step, failBtn || '', reset, status);
 
     const scroller = h('div', { class: 'fx-scroll' });
-    const svg = s('svg', { class: 'fx-svg', viewBox: `0 0 ${L.width} ${L.height}`, width: L.width, height: L.height, role: 'group', 'aria-label': 'Flow diagram. Use Tab to move between steps.' });
+    // Scales down to fit the column (never below 60%); wider flows then scroll.
+    const svg = s('svg', { class: 'fx-svg', viewBox: `0 0 ${L.width} ${L.height}`, width: '100%', style: `max-width:${L.width}px;min-width:${Math.round(L.width * 0.6)}px`, role: 'group', 'aria-label': 'Flow diagram. Use Tab to move between steps.' });
     s('defs', {}, svg).innerHTML = '<marker id="fx-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>';
     const gEdges = s('g', {}, svg), gNodes = s('g', {}, svg), gTokens = s('g', {}, svg);
     const edgeEls = new Map(), nodeEls = new Map();

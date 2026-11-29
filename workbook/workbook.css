@@ -384,3 +384,49 @@ ol.tree a:hover { text-decoration: underline; text-decoration-color: var(--blue)
 ol.sug { columns: 2 18em; column-gap: 32px; margin: 8px 0 0; padding-left: 0; list-style: none; font: 400 15px/1.6 var(--display); }
 ol.sug li { break-inside: avoid; }
 ol.sug a { color: var(--ink); }
+
+/* ---------- Inline watching ---------- */
+.wv-frame { position: relative; aspect-ratio: 16 / 9; background: var(--ink); border: 1.5px solid var(--ink); max-width: 960px; }
+.wv-frame iframe, .wv-frame > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.wv-frame .try-empty { position: static; height: auto; }
+.wv-panel { max-width: 960px; margin-top: 10px; }
+.wv-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; font-family: var(--display); }
+.wv-pct { font-weight: 750; font-size: 22px; font-variant-numeric: tabular-nums; }
+.wv-meta { color: var(--ink-soft); font-size: 14px; }
+.wv-row .fx-btn { margin-left: auto; }
+.wv-strip { display: flex; gap: 1px; height: 8px; margin: 2px 0 8px; }
+.wv-strip i { flex: 1; background: var(--grid-major); }
+.wv-strip i.part { background: var(--blue-wash); }
+.wv-strip i.on { background: var(--blue); }
+.cell-watch { display: block; height: 3px; background: var(--grid-major); margin-top: 4px; }
+.cell-watch span { display: block; height: 100%; background: var(--blue); }
+
+/* ---------- Decision cards and the four-way control ---------- */
+.dcards { display: grid; gap: 18px; max-width: 52em; }
+article.dcard { background: var(--panel); border-left: 3px solid var(--ink-faint); padding: 16px 18px; scroll-margin-top: 24px; }
+article.dcard:has(.dc.chosen) { border-left-color: var(--blue); }
+.dcard-head { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: baseline; }
+.dcard-head .did { font: 600 13px var(--display); }
+.dcard-head h3 { font: 600 19px/1.3 var(--display); margin: 0; }
+.dcard-mark { grid-column: 2; margin-top: 4px; }
+.dcard-what { margin: 10px 0; font-size: 17px; }
+dl.dcard-facts { margin: 0 0 12px; display: grid; gap: 6px; font-size: 15px; }
+dl.dcard-facts div { display: grid; grid-template-columns: minmax(0, 9.5em) 1fr; gap: 10px; }
+dl.dcard-facts dt { font: 600 13px/1.6 var(--display); color: var(--ink-soft); }
+dl.dcard-facts dd { margin: 0; }
+@media (max-width: 600px) { dl.dcard-facts div { grid-template-columns: 1fr; gap: 0; } }
+.dc { border-top: 1px solid var(--grid-major); padding-top: 12px; }
+.dc-options { display: flex; flex-wrap: wrap; gap: 0; }
+.dc-opt { display: inline-flex; align-items: center; gap: 6px; font: 600 14px var(--display); border: 1.5px solid var(--ink); margin: 0 -1.5px -1.5px 0; padding: 0 12px; min-height: 40px; cursor: pointer; background: var(--paper); }
+.dc-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.dc-opt:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; position: relative; z-index: 1; }
+.dc-opt:has(input:checked) { background: var(--ink); color: var(--paper); }
+.dc-opt.dc-use:has(input:checked) { background: var(--blue); border-color: var(--blue); }
+.dc-opt.dc-refuse:has(input:checked) { background: var(--red); border-color: var(--red); }
+.dc-opt:has(input:checked) svg * { stroke: currentColor; fill: currentColor; }
+.dc-opt.dc-open:has(input:checked) svg path { fill: currentColor; }
+.dc-note { display: block; width: 100%; margin: 10px 0 8px; font: 400 15px/1.5 var(--body); color: var(--ink); background: var(--paper); border: 1px solid var(--ink-faint); padding: 8px 10px; resize: vertical; }
+.dc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.dc-save, .dc-clear { font: 600 13px var(--display); color: var(--ink); background: transparent; border: 1px solid var(--ink-faint); min-height: 32px; padding: 0 10px; cursor: pointer; }
+.dc-status { font: 400 13px var(--display); color: var(--ink-soft); }
+.ddetail .dc { margin-top: 12px; }
