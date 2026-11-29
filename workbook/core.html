@@ -7,212 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,750&family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap" rel="stylesheet">
-<style>
-/* Engineering computation pad: pale green sheet, graphite, blue pencil for what is proven, red pencil for what is refused or failing. */
-:root {
-  --paper: #e6eedf;
-  --grid: #d3dfc8;
-  --grid-major: #c0d1b2;
-  --margin-rule: #b98a6a;
-  --ink: #263028;
-  --ink-soft: #56645a;
-  --ink-faint: #8a9a88;
-  --blue: #2459a8;
-  --blue-wash: #d4e0ee;
-  --red: #b4362c;
-  --panel: #eef4e9;
-  --focus: #2459a8;
-  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
-  --body: "Literata", Georgia, serif;
-  --mono: "IBM Plex Mono", ui-monospace, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #17221c; --grid: #1f2d25; --grid-major: #283a30; --margin-rule: #7c5a45;
-    --ink: #dbe6d5; --ink-soft: #a3b3a0; --ink-faint: #6b7d6c;
-    --blue: #8fb5f2; --blue-wash: #22344a; --red: #f08a7e; --panel: #1c2922; --focus: #8fb5f2;
-  }
-}
-:root[data-theme="dark"] {
-  --paper: #17221c; --grid: #1f2d25; --grid-major: #283a30; --margin-rule: #7c5a45;
-  --ink: #dbe6d5; --ink-soft: #a3b3a0; --ink-faint: #6b7d6c;
-  --blue: #8fb5f2; --blue-wash: #22344a; --red: #f08a7e; --panel: #1c2922; --focus: #8fb5f2;
-}
-
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  color: var(--ink);
-  background-color: var(--paper);
-  background-image:
-    linear-gradient(var(--grid-major) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
-  font: 400 17px/1.65 var(--body);
-}
-a { color: var(--blue); text-underline-offset: 3px; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
-
-.sheet {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 32px 16px 96px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-@media (min-width: 900px) {
-  .sheet { grid-template-columns: 216px minmax(0, 1fr); padding: 40px 32px 120px; }
-  .sheet > * { grid-column: 2; }
-  .sheet > .margin-note { grid-column: 1; }
-}
-
-/* Title block, as printed on the pad */
-.title-block {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border: 1.5px solid var(--ink);
-  margin: 0;
-  overflow: hidden;
-  background: var(--panel);
-  font-family: var(--display);
-}
-@media (min-width: 640px) { .title-block { grid-template-columns: 2fr repeat(4, 1fr); } }
-.title-block div { padding: 8px 12px; box-shadow: 1px 1px 0 var(--ink-faint); }
-.title-block div:first-child { grid-column: 1 / -1; }
-@media (min-width: 640px) { .title-block div:first-child { grid-column: auto; } }
-.title-block dt { font-size: 12px; color: var(--ink-soft); }
-.title-block dd { margin: 0; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
-
-header.intro { margin: 56px 0 40px; }
-h1 {
-  font-family: var(--display);
-  font-weight: 750;
-  font-size: clamp(56px, 11vw, 120px);
-  line-height: .9;
-  letter-spacing: -0.035em;
-  margin: 0 0 24px;
-}
-.lede { max-width: 38em; font-size: 19px; margin: 0; }
-.lede + .lede { margin-top: 12px; color: var(--ink-soft); font-size: 17px; }
-
-h2 {
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: 28px;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  margin: 0 0 8px;
-}
-.margin-note {
-  font-family: var(--display);
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--ink-soft);
-  padding-right: 24px;
-  margin: 0 0 12px;
-}
-@media (min-width: 900px) {
-  .margin-note { text-align: right; border-right: 1.5px solid var(--margin-rule); padding-top: 6px; margin: 0; }
-}
-.margin-note strong { display: block; color: var(--ink); font-size: 16px; font-weight: 600; }
-
-section.block { margin-bottom: 72px; }
-@media (min-width: 900px) { section.block, .main-col { padding-left: 32px; } }
-
-/* The proof chart: the one loud thing on the page */
-.chart-wrap { overflow-x: auto; margin: 0 -16px; padding: 0 16px; }
-table.chart { border-collapse: collapse; width: 100%; min-width: 560px; font-family: var(--display); }
-.chart th, .chart td { padding: 0; }
-.chart thead th {
-  font-weight: 600; font-size: 14px; text-align: center; padding: 0 4px 10px;
-  color: var(--ink-soft); vertical-align: bottom; width: 76px;
-}
-.chart thead th:first-child { text-align: left; width: auto; }
-.chart tbody.group th[scope="rowgroup"] {
-  text-align: left; font-size: 13px; font-weight: 600; color: var(--ink-soft);
-  padding: 18px 0 6px; border-bottom: 1.5px solid var(--ink);
-}
-.chart tbody.group tr.row { border-bottom: 1px solid var(--grid-major); }
-.chart tr.row th {
-  text-align: left; font-weight: 400; font-size: 16px; padding: 9px 12px 9px 0;
-}
-.chart tr.row th a { color: var(--ink); text-decoration: none; }
-.chart tr.row th a:hover { text-decoration: underline; text-decoration-color: var(--blue); }
-.chart tr.row.refused th a { text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 2px; }
-.chart td { text-align: center; }
-.chart td.empty-row { text-align: left; font-family: var(--body); font-style: italic; color: var(--ink-soft); padding: 10px 0; font-size: 15px; }
-.mark { display: inline-block; width: 22px; height: 22px; vertical-align: middle; }
-.mark circle, .mark path { vector-effect: non-scaling-stroke; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .mark .ink { transform-box: fill-box; transform-origin: center; animation: ink-in .38s cubic-bezier(.2,.8,.3,1.3) both; animation-delay: var(--d, 0ms); }
-  @keyframes ink-in { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-}
-
-.key { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 20px 0 0; font-family: var(--display); font-size: 14px; color: var(--ink-soft); }
-.key span { display: inline-flex; align-items: center; gap: 6px; }
-
-/* The ladder: a real sequence, so it is numbered */
-ol.ladder { list-style: none; margin: 16px 0 0; padding: 0; counter-reset: rung; display: grid; gap: 0; }
-@media (min-width: 720px) { ol.ladder { grid-template-columns: repeat(5, 1fr); } }
-ol.ladder li {
-  counter-increment: rung; padding: 14px 16px 16px; border-top: 1.5px solid var(--ink);
-  background: var(--panel); border-left: 1px solid var(--grid-major);
-}
-ol.ladder li::before {
-  content: counter(rung); font-family: var(--display); font-weight: 750; font-size: 32px; line-height: 1; color: var(--blue); display: block; margin-bottom: 6px;
-}
-ol.ladder b { font-family: var(--display); font-weight: 600; font-size: 18px; display: block; }
-ol.ladder p { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
-
-/* Principle entries */
-article.principle { padding: 28px 0 32px; border-top: 1px solid var(--grid-major); max-width: 44em; scroll-margin-top: 24px; }
-article.principle:first-of-type { border-top: 1.5px solid var(--ink); }
-article.principle:target { background: linear-gradient(90deg, var(--blue-wash), transparent 70%); margin-left: -16px; padding-left: 16px; }
-article.principle h3 { font-family: var(--display); font-weight: 600; font-size: 22px; line-height: 1.25; margin: 0 0 6px; }
-article.principle.refused h3 { text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 2px; }
-.facts { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 14px; font-family: var(--display); font-size: 14px; color: var(--ink-soft); }
-.facts dt { display: inline; }
-.facts dd { display: inline; margin: 0 0 0 4px; color: var(--ink); font-weight: 600; }
-.facts dd.use { color: var(--blue); }
-.facts dd.refuse { color: var(--red); }
-.principle p { margin: 0 0 12px; }
-.proof { margin: 18px 0 0; padding: 14px 16px; background: var(--panel); border-left: 3px solid var(--blue); }
-.proof.unbuilt { border-left-color: var(--ink-faint); }
-.proof h4 { font-family: var(--display); font-weight: 600; font-size: 15px; margin: 0 0 4px; }
-.proof p { font-size: 16px; margin: 0; }
-.cmd { display: flex; gap: 8px; align-items: stretch; margin-top: 10px; }
-.cmd code {
-  flex: 1; min-width: 0; overflow-x: auto; white-space: pre; display: block;
-  font: 400 13.5px/1.55 var(--mono); padding: 8px 10px; background: var(--paper); border: 1px solid var(--grid-major);
-}
-button.copy {
-  font: 600 14px var(--display); color: var(--ink); background: transparent; border: 1.5px solid var(--ink);
-  padding: 0 12px; cursor: pointer; min-height: 36px;
-}
-button.copy:hover { background: var(--ink); color: var(--paper); }
-.figure { margin: 12px 0 14px; }
-.figure img { display: block; width: 100%; max-width: 320px; height: auto; border: 1px solid var(--ink-faint); }
-.figure figcaption { font-family: var(--display); font-size: 13px; color: var(--ink-soft); margin-top: 4px; }
-
-ul.log { list-style: none; margin: 14px 0 0; padding: 0; font-size: 15px; }
-ul.log li { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 4px 0; border-bottom: 1px dotted var(--ink-faint); }
-ul.log time { font-family: var(--display); font-variant-numeric: tabular-nums; color: var(--ink-soft); }
-ul.log .fail { color: var(--red); }
-.log-head { font-family: var(--display); font-weight: 600; font-size: 15px; margin: 18px 0 0; }
-
-.empty {
-  padding: 22px 0 26px; border-top: 1.5px solid var(--ink); max-width: 40em;
-}
-.empty p { margin: 0 0 8px; }
-.empty a.next { font-family: var(--display); font-weight: 600; font-size: 17px; }
-
-footer { font-family: var(--display); font-size: 14px; color: var(--ink-soft); max-width: 44em; }
-footer code { font-family: var(--mono); font-size: 13px; }
-</style>
+<link rel="stylesheet" href="workbook.css">
 </head>
 <body>
 <main class="sheet" id="sheet"></main>
@@ -221,7 +16,9 @@ footer code { font-family: var(--mono); font-size: 13px; }
   The core's data. Agents edit this block and commit it; the page renders from it.
   rung: 0 heard, 1 decided, 2 built, 3 tried, 4 trusted.
   mark: "use" | "refuse" | "open"   (refuse and open stop at decided)
-  source.video: index in README (1-50) or null for Tyler's own decisions.
+  source.videos: README indexes (1-50) the principle came from; by: Tyler or agent.
+  decidedBy: tyler | agent. An agent's decision shows as proposed until Tyler confirms it.
+  readByAgent: videos an agent read from transcript and frames. watched: videos Tyler watched.
   frame: path relative to this file, into the read-only mirror cache.
 -->
 <script type="application/json" id="core-data">
@@ -229,11 +26,68 @@ footer code { font-family: var(--mono); font-size: 13px; }
   "updated": "2026-11-28",
   "watched": [],
   "strata": [
-    { "id": "decided", "name": "Decided before watching", "note": "Tyler's own calls. They hold until a video gives a reason to change them.", "videos": null },
-    { "id": "basics", "name": "Basics", "note": "What the job is, and the habits that keep one agent from hurting the work.", "videos": [1, 10], "next": { "n": 1, "title": "I Studied Stripe's AI Agents... Vibe Coding Is Already Dead", "url": "https://www.youtube.com/watch?v=V5A1IU8VVp4" } },
-    { "id": "footing", "name": "A footing", "note": "Skills, one agent you can see and review, then more than one agent.", "videos": [11, 27], "next": { "n": 11, "title": "Mac Mini Agents: OpenClaw is a NIGHTMARE... Use these SKILLS instead", "url": "https://www.youtube.com/watch?v=LOazLNQnB80" } },
-    { "id": "slots", "name": "Know the slots", "note": "Which model sits in which slot. A note, not the architecture.", "videos": [28, 36], "next": { "n": 28, "title": "Agentic Engineering Benchmarks: How I RANK Astra, Fable 5.1, and Open-Weights", "url": "https://www.youtube.com/watch?v=9weiIHy9T_0" } },
-    { "id": "factories", "name": "Software factories", "note": "The stance, the smallest factory, scale, then living beside the work.", "videos": [37, 50], "next": { "n": 37, "title": "FORGET Loop Engineering. Agentic Engineering is about THIS", "url": "https://www.youtube.com/watch?v=VQy50fuxI34" } }
+    {
+      "id": "decided",
+      "name": "Decided before watching",
+      "note": "Tyler's own calls. They hold until a video gives a reason to change them.",
+      "videos": null
+    },
+    {
+      "id": "basics",
+      "name": "Basics",
+      "note": "What the job is, and the habits that keep one agent from hurting the work.",
+      "videos": [
+        1,
+        10
+      ],
+      "next": {
+        "n": 4,
+        "title": "TOP 2% Engineering: /PLAN 2026",
+        "url": "https://www.youtube.com/watch?v=u-SQ0Jsv4mI"
+      }
+    },
+    {
+      "id": "footing",
+      "name": "A footing",
+      "note": "Skills, one agent you can see and review, then more than one agent.",
+      "videos": [
+        11,
+        27
+      ],
+      "next": {
+        "n": 11,
+        "title": "Mac Mini Agents: OpenClaw is a NIGHTMARE... Use these SKILLS instead",
+        "url": "https://www.youtube.com/watch?v=LOazLNQnB80"
+      }
+    },
+    {
+      "id": "slots",
+      "name": "Know the slots",
+      "note": "Which model sits in which slot. A note, not the architecture.",
+      "videos": [
+        28,
+        36
+      ],
+      "next": {
+        "n": 28,
+        "title": "Agentic Engineering Benchmarks: How I RANK Astra, Fable 5.1, and Open-Weights",
+        "url": "https://www.youtube.com/watch?v=9weiIHy9T_0"
+      }
+    },
+    {
+      "id": "factories",
+      "name": "Software factories",
+      "note": "The stance, the smallest factory, scale, then living beside the work.",
+      "videos": [
+        37,
+        50
+      ],
+      "next": {
+        "n": 37,
+        "title": "FORGET Loop Engineering. Agentic Engineering is about THIS",
+        "url": "https://www.youtube.com/watch?v=VQy50fuxI34"
+      }
+    }
   ],
   "principles": [
     {
@@ -244,10 +98,20 @@ footer code { font-family: var(--mono); font-size: 13px; }
       "why": "One platform for compute, state, queues, and model calls keeps the harness small enough to hold in your head.",
       "mark": "use",
       "rung": 1,
-      "source": { "video": null, "by": "Tyler" },
+      "source": {
+        "videos": [],
+        "by": "Tyler"
+      },
       "proof": "Counts as working when a deployed Worker answers a health request and starts a Workflow run you can see in the dashboard.",
       "check": null,
-      "log": [ { "date": "2026-11-28", "rung": 1, "note": "Recorded in README and AGENTS.md." } ]
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 1,
+          "note": "Recorded in README and AGENTS.md."
+        }
+      ],
+      "decidedBy": "tyler"
     },
     {
       "id": "tunnel-to-local",
@@ -257,10 +121,20 @@ footer code { font-family: var(--mono); font-size: 13px; }
       "why": "Local models stay on local hardware. The harness reaches them the same way it reaches anything else.",
       "mark": "use",
       "rung": 1,
-      "source": { "video": null, "by": "Tyler" },
+      "source": {
+        "videos": [],
+        "by": "Tyler"
+      },
       "proof": "Counts as working when a Worker calls a local model through the tunnel and gets an answer back.",
       "check": null,
-      "log": [ { "date": "2026-11-28", "rung": 1, "note": "Recorded in README and AGENTS.md." } ]
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 1,
+          "note": "Recorded in README and AGENTS.md."
+        }
+      ],
+      "decidedBy": "tyler"
     },
     {
       "id": "ai-gateway-models",
@@ -270,10 +144,20 @@ footer code { font-family: var(--mono); font-size: 13px; }
       "why": "Cheap, logged model calls while the shape of the harness is still moving.",
       "mark": "use",
       "rung": 1,
-      "source": { "video": null, "by": "Tyler" },
+      "source": {
+        "videos": [],
+        "by": "Tyler"
+      },
       "proof": "Counts as working when a request through the gateway returns and appears in the gateway log.",
       "check": null,
-      "log": [ { "date": "2026-11-28", "rung": 1, "note": "Recorded in README and AGENTS.md." } ]
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 1,
+          "note": "Recorded in README and AGENTS.md."
+        }
+      ],
+      "decidedBy": "tyler"
     },
     {
       "id": "mirror-read-only",
@@ -283,10 +167,20 @@ footer code { font-family: var(--mono); font-size: 13px; }
       "why": "What you learn from stays exactly as he published it, so every page can be checked against the source.",
       "mark": "use",
       "rung": 2,
-      "source": { "video": null, "by": "Tyler" },
+      "source": {
+        "videos": [],
+        "by": "Tyler"
+      },
       "proof": "Counts as working when every checkout under the mirror has no local changes.",
       "check": "cd /Users/mbp/workspaces/disler && for d in */; do [ -d \"$d/.git\" ] && git -C \"$d\" status --porcelain | sed \"s|^|$d |\"; done; echo done",
-      "log": [ { "date": "2026-11-28", "rung": 2, "note": "38 checkouts, none with local changes." } ]
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 2,
+          "note": "38 checkouts, none with local changes."
+        }
+      ],
+      "decidedBy": "tyler"
     },
     {
       "id": "frames-not-video",
@@ -296,10 +190,20 @@ footer code { font-family: var(--mono); font-size: 13px; }
       "why": "Frames are enough to point at a concept, and they keep the mirror small.",
       "mark": "use",
       "rung": 2,
-      "source": { "video": null, "by": "Tyler" },
+      "source": {
+        "videos": [],
+        "by": "Tyler"
+      },
       "proof": "Counts as working when all 50 path videos have a frame index and the cache holds no video files.",
       "check": "cd /Users/mbp/workspaces/disler/media/youtube && ls cache/*/frames.json | wc -l && find cache -name '*.mp4' -o -name '*.webm' | wc -l",
-      "log": [ { "date": "2026-11-28", "rung": 2, "note": "50 frame indexes cached." } ]
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 2,
+          "note": "50 frame indexes cached."
+        }
+      ],
+      "decidedBy": "tyler"
     },
     {
       "id": "human-first",
@@ -309,10 +213,20 @@ footer code { font-family: var(--mono); font-size: 13px; }
       "why": "The agent helps with what Tyler understood. It does not stand in for understanding it.",
       "mark": "use",
       "rung": 1,
-      "source": { "video": null, "by": "Tyler" },
+      "source": {
+        "videos": [],
+        "by": "Tyler"
+      },
       "proof": "Counts as working when every video page records a watched date before its first build commit.",
       "check": null,
-      "log": [ { "date": "2026-11-28", "rung": 1, "note": "No pages yet." } ]
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 1,
+          "note": "No pages yet."
+        }
+      ],
+      "decidedBy": "tyler"
     },
     {
       "id": "no-skill-yet",
@@ -322,11 +236,411 @@ footer code { font-family: var(--mono); font-size: 13px; }
       "why": "A hand-made skill would test the agent that wrote it, not the harness.",
       "mark": "use",
       "rung": 1,
-      "source": { "video": null, "by": "Tyler" },
+      "source": {
+        "videos": [],
+        "by": "Tyler"
+      },
       "proof": "Counts as working when the first skill in .agents/skills was committed by the harness, not by a person or a chat agent.",
       "check": "cd /Users/mbp/workspaces/indydevdan-learning && ls .agents/skills 2>/dev/null | wc -l",
-      "log": [ { "date": "2026-11-28", "rung": 1, "note": "No skills present." } ]
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 1,
+          "note": "No skills present."
+        }
+      ],
+      "decidedBy": "tyler"
+    },
+    {
+      "id": "agents-plus-code",
+      "stratum": "basics",
+      "short": "Agents plus code",
+      "claim": "A run is a workflow in code. Some steps are an agent, some steps are plain code, and each step does what it is best at.",
+      "why": "Lint, commit, push, and test are code. Reading and writing are an agent. Agents plus code beats either one alone. Cloudflare Workflows has exactly this shape.",
+      "mark": "use",
+      "rung": 1,
+      "source": {
+        "videos": [
+          1,
+          2,
+          3
+        ],
+        "by": "agent"
+      },
+      "decidedBy": "agent",
+      "proof": "Counts as working when one Workflow run has at least one code step and one model step, and both appear in its run history.",
+      "check": null,
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 1,
+          "note": "Proposed by an agent from the transcript. Waiting for Tyler."
+        }
+      ],
+      "frame": {
+        "file": "../../disler/media/youtube/cache/V5A1IU8VVp4/frames/001438.755.jpg",
+        "at": "24:50",
+        "video": 1,
+        "alt": "Stripe blog section on blueprints"
+      }
+    },
+    {
+      "id": "sandbox-per-agent",
+      "stratum": "basics",
+      "short": "One sandbox per agent",
+      "claim": "Every agent run gets its own isolated sandbox, and it may act freely only inside it.",
+      "why": "Isolation is what makes it safe to drop the permission prompts, and it lets runs happen in parallel.",
+      "mark": "use",
+      "rung": 1,
+      "source": {
+        "videos": [
+          1
+        ],
+        "by": "agent"
+      },
+      "decidedBy": "agent",
+      "proof": "Counts as working when two runs execute at the same time in separate sandboxes, and deleting files in one leaves the other untouched.",
+      "check": null,
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 1,
+          "note": "Proposed by an agent from the transcript. Waiting for Tyler."
+        }
+      ]
+    },
+    {
+      "id": "out-loop",
+      "stratum": "basics",
+      "short": "Tyler at the two ends",
+      "claim": "Tyler shows up at the prompt and at the review, and not in the middle.",
+      "why": "His time is the scarce resource. A run that needs him halfway through is not finished.",
+      "mark": "use",
+      "rung": 1,
+      "source": {
+        "videos": [
+          1
+        ],
+        "by": "agent"
+      },
+      "decidedBy": "agent",
+      "proof": "Counts as working when a task goes from one message to a reviewable change with no human input in between.",
+      "check": null,
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 1,
+          "note": "Proposed by an agent from the transcript. Waiting for Tyler."
+        }
+      ],
+      "frame": {
+        "file": "../../disler/media/youtube/cache/V5A1IU8VVp4/frames/000625.114.jpg",
+        "at": "10:30",
+        "video": 1,
+        "alt": "Diagram: prompt, agent work, review"
+      }
+    },
+    {
+      "id": "validate-in-loop",
+      "stratum": "basics",
+      "short": "Every run checks its own work",
+      "claim": "Each run validates its output with lint and tests before it asks for review, and reports what passed.",
+      "why": "This is where confidence comes from. A run that can't say whether it worked can't be trusted.",
+      "mark": "use",
+      "rung": 1,
+      "source": {
+        "videos": [
+          1,
+          3
+        ],
+        "by": "agent"
+      },
+      "decidedBy": "agent",
+      "proof": "Counts as working when a run that breaks a test reports FAILED on its own, without Tyler finding it.",
+      "check": null,
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 1,
+          "note": "Proposed by an agent from the transcript. Waiting for Tyler."
+        }
+      ]
+    },
+    {
+      "id": "own-the-harness",
+      "stratum": "basics",
+      "short": "Own the harness",
+      "claim": "The harness is Tyler's own, built from small parts he can swap, not a tool he rents.",
+      "why": "Whoever controls the harness controls the results. Which base it starts from is still open.",
+      "mark": "use",
+      "rung": 1,
+      "source": {
+        "videos": [
+          1,
+          2
+        ],
+        "by": "agent"
+      },
+      "decidedBy": "agent",
+      "proof": "Counts as working when changing the model or adding a step needs no change outside Tyler's own repos.",
+      "check": null,
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 1,
+          "note": "Proposed by an agent from the transcript. Waiting for Tyler."
+        }
+      ],
+      "frame": {
+        "file": "../../disler/media/youtube/cache/2KcITKKJikA/frames/000138.425.jpg",
+        "at": "2:30",
+        "video": 2,
+        "alt": "Slide: rent vs own"
+      }
+    },
+    {
+      "id": "factories-not-features",
+      "stratum": "basics",
+      "short": "Factories, not features",
+      "claim": "Work goes into the system that builds the feature, not into the feature itself.",
+      "why": "A factory produces the same quality again and again. Hand-built features don't compound.",
+      "mark": "use",
+      "rung": 1,
+      "source": {
+        "videos": [
+          2
+        ],
+        "by": "agent"
+      },
+      "decidedBy": "agent",
+      "proof": "Counts as working when one prompt produces a planned, built, and validated change through the factory.",
+      "check": null,
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 1,
+          "note": "Proposed by an agent from the transcript. Waiting for Tyler."
+        }
+      ]
+    },
+    {
+      "id": "extensible-harness",
+      "stratum": "basics",
+      "short": "Add, don't modify",
+      "claim": "A new model, tool, or step is added as a new part. The core is not edited.",
+      "why": "Models and tools change every month. A harness that needs surgery for each change falls behind.",
+      "mark": "use",
+      "rung": 1,
+      "source": {
+        "videos": [
+          2
+        ],
+        "by": "agent"
+      },
+      "decidedBy": "agent",
+      "proof": "Counts as working when swapping a model is a one-file change and the rest of the harness runs untouched.",
+      "check": null,
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 1,
+          "note": "Proposed by an agent from the transcript. Waiting for Tyler."
+        }
+      ]
+    },
+    {
+      "id": "useful-before-always-on",
+      "stratum": "basics",
+      "short": "Useful before always on",
+      "claim": "No agent runs on a schedule until its runs have been shown to be worth their cost.",
+      "why": "Cron Triggers make always-on trivial. The gate is what keeps it from burning the free tier on nothing.",
+      "mark": "use",
+      "rung": 1,
+      "source": {
+        "videos": [
+          2,
+          3
+        ],
+        "by": "agent"
+      },
+      "decidedBy": "agent",
+      "proof": "Counts as working when every scheduled agent links to a note that shows what its runs produced.",
+      "check": null,
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 1,
+          "note": "Proposed by an agent from the transcript. Waiting for Tyler."
+        }
+      ],
+      "frame": {
+        "file": "../../disler/media/youtube/cache/2KcITKKJikA/frames/000889.875.jpg",
+        "at": "15:00",
+        "video": 2,
+        "alt": "Slide: always on agents, economic funnel"
+      }
+    },
+    {
+      "id": "agentic-access",
+      "stratum": "basics",
+      "short": "Agents reach things through APIs",
+      "claim": "Anything the harness should do, it can reach through a CLI or an API. Destructive actions stay locked.",
+      "why": "Agents can only command what they can reach. Clicking through a UI by hand is a token tax.",
+      "mark": "use",
+      "rung": 1,
+      "source": {
+        "videos": [
+          2
+        ],
+        "by": "agent"
+      },
+      "decidedBy": "agent",
+      "proof": "Counts as working when every action in a factory run is an API or CLI call, and a deny list blocks the destructive ones.",
+      "check": null,
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 1,
+          "note": "Proposed by an agent from the transcript. Waiting for Tyler."
+        }
+      ]
+    },
+    {
+      "id": "install-and-maintain",
+      "stratum": "basics",
+      "short": "Installs and maintains itself",
+      "claim": "Each repo has one command that installs it and one that maintains it. A script does the work, and an agent reads the log and reports.",
+      "why": "A report saying what worked and what failed is something Tyler can check. A README is not.",
+      "mark": "use",
+      "rung": 1,
+      "source": {
+        "videos": [
+          3
+        ],
+        "by": "agent"
+      },
+      "decidedBy": "agent",
+      "proof": "Counts as working when the install command on a fresh sandbox ends in a SUCCESS report, and a broken step ends in FAILED with the reason.",
+      "check": null,
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 1,
+          "note": "Proposed by an agent from the transcript. Waiting for Tyler."
+        }
+      ],
+      "frame": {
+        "file": "../../disler/media/youtube/cache/3_mwKbYvbUg/frames/000494.891.jpg",
+        "at": "8:30",
+        "video": 3,
+        "alt": "The install.md prompt"
+      }
+    },
+    {
+      "id": "scoped-rules",
+      "stratum": "basics",
+      "short": "Rules scoped by directory",
+      "claim": "Agent rules load only for the directory being worked in.",
+      "why": "Matters at large scale. This repo has one AGENTS.md and does not need it yet.",
+      "mark": "open",
+      "rung": 1,
+      "source": {
+        "videos": [
+          1
+        ],
+        "by": "agent"
+      },
+      "decidedBy": "agent",
+      "proof": null,
+      "check": null,
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 1,
+          "note": "Proposed by an agent from the transcript. Waiting for Tyler."
+        }
+      ]
+    },
+    {
+      "id": "toolshed",
+      "stratum": "basics",
+      "short": "A tool that picks tools",
+      "claim": "One meta tool selects from many MCP tools, so they don't all load at once.",
+      "why": "Worth it once the tunnel exposes many MCP tools. There are none yet.",
+      "mark": "open",
+      "rung": 1,
+      "source": {
+        "videos": [
+          1
+        ],
+        "by": "agent"
+      },
+      "decidedBy": "agent",
+      "proof": null,
+      "check": null,
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 1,
+          "note": "Proposed by an agent from the transcript. Waiting for Tyler."
+        }
+      ]
+    },
+    {
+      "id": "no-zero-touch",
+      "stratum": "basics",
+      "short": "Prompt to production, no review",
+      "claim": "Changes go from prompt to production with no human review.",
+      "why": "The curriculum keeps the human near the loop. Nothing reaches production before Tyler has seen it.",
+      "mark": "refuse",
+      "rung": 1,
+      "source": {
+        "videos": [
+          1
+        ],
+        "by": "agent"
+      },
+      "decidedBy": "agent",
+      "proof": null,
+      "check": null,
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 1,
+          "note": "Proposed by an agent from the transcript. Waiting for Tyler."
+        }
+      ]
+    },
+    {
+      "id": "no-skip-on-host",
+      "stratum": "basics",
+      "short": "Skipping permissions on the host",
+      "claim": "Agents run with permission checks skipped on Tyler's own machine.",
+      "why": "Skipping permissions is allowed only inside a sandbox. Dan's install repo does it on the host.",
+      "mark": "refuse",
+      "rung": 1,
+      "source": {
+        "videos": [
+          3
+        ],
+        "by": "agent"
+      },
+      "decidedBy": "agent",
+      "proof": null,
+      "check": null,
+      "log": [
+        {
+          "date": "2026-11-28",
+          "rung": 1,
+          "note": "Proposed by an agent from the transcript. Waiting for Tyler."
+        }
+      ]
     }
+  ],
+  "readByAgent": [
+    1,
+    2,
+    3
   ]
 }
 </script>
@@ -358,12 +672,22 @@ footer code { font-family: var(--mono); font-size: 13px; }
     return s;
   };
   let delay = 0;
+  const PROPOSED_RING = '<circle cx="11" cy="11" r="10" fill="none" stroke="var(--blue)" stroke-width="1.2" stroke-dasharray="2.5 2"/>';
   const markFor = (p, i) => {
+    const m = markCore(p, i);
+    if (i === 1 && p.decidedBy === 'agent') {
+      m.querySelector('svg').insertAdjacentHTML('afterbegin', PROPOSED_RING);
+      m.setAttribute('aria-label', m.getAttribute('aria-label') + ', proposed by an agent');
+    }
+    return m;
+  };
+  const markCore = (p, i) => {
     const label = `${RUNGS[i].name}: `;
     const closed = p.mark !== 'use';
     if (i <= p.rung && !(closed && i === 1)) {
       const d = (delay += 45);
-      return svg(`<circle class="ink" style="--d:${d}ms" cx="11" cy="11" r="7" fill="var(--blue)" stroke="var(--blue)" stroke-width="1.5"/>`, label + 'reached');
+      const r = i === 1 && p.decidedBy === 'agent' ? 4.5 : 7;
+      return svg(`<circle class="ink" style="--d:${d}ms" cx="11" cy="11" r="${r}" fill="var(--blue)" stroke="var(--blue)" stroke-width="1.5"/>`, label + 'reached');
     }
     if (closed && i === 1) {
       if (p.mark === 'refuse') return svg(`<path d="M5 5l12 12M17 5L5 17" stroke="var(--red)" stroke-width="2.2" stroke-linecap="round" fill="none"/>`, label + 'will not use');
@@ -377,12 +701,15 @@ footer code { font-family: var(--mono); font-size: 13px; }
   const sheet = document.getElementById('sheet');
   const P = data.principles;
   const watchedN = data.watched.length;
+  const readBy = data.readByAgent || [];
+  const pending = P.filter(p => p.decidedBy === 'agent').length;
+  const page = n => `videos/${String(n).padStart(2, '0')}.html`;
   const trusted = P.filter(p => p.mark === 'use' && p.rung >= 4).length;
   const tried = P.filter(p => p.mark === 'use' && p.rung >= 3).length;
 
   // Title block
   const tb = el('dl', { class: 'title-block' });
-  [['Sheet', 'The core'], ['Videos watched', `${watchedN} of 50`], ['Principles', P.length], ['Tried by Tyler', tried], ['Updated', data.updated]]
+  [['Sheet', 'The core'], ['Watched by Tyler', `${watchedN} of 50`], ['Read by agent', `${readBy.length} of 50`], ['Tried by Tyler', tried], ['Updated', data.updated]]
     .forEach(([k, v]) => tb.append(el('div', {}, el('dt', {}, k), el('dd', {}, String(v)))));
   sheet.append(tb);
 
@@ -391,7 +718,8 @@ footer code { font-family: var(--mono); font-size: 13px; }
     el('p', { class: 'lede' }, 'What the harness stands on, one principle at a time. When all 50 videos are watched, this sheet is the system: every principle Tyler kept, every one he turned down, and the proof that each one works.'),
     el('p', { class: 'lede' }, trusted === 0
       ? 'Nothing here is trusted yet. That is the honest starting point. A principle earns trust only by climbing the ladder below.'
-      : `${trusted} of ${P.filter(p => p.mark === 'use').length} kept principles are trusted.`)
+      : `${trusted} of ${P.filter(p => p.mark === 'use').length} kept principles are trusted.`),
+    pending ? el('p', { class: 'lede' }, `${pending} of ${P.length} decisions were proposed by an agent that read the videos, not by Tyler. They count as decided only when he confirms them.`) : null
   ));
 
   // Proof chart
@@ -419,7 +747,8 @@ footer code { font-family: var(--mono); font-size: 13px; }
     el('span', {}, svg('<circle cx="11" cy="11" r="7" fill="var(--blue)"/>', ''), 'Reached'),
     el('span', {}, svg('<circle cx="11" cy="11" r="7" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 2.5"/>', ''), 'Next to earn'),
     el('span', {}, svg('<circle cx="11" cy="11" r="7" fill="none" stroke="var(--ink)" stroke-width="1.5"/><path d="M11 4a7 7 0 0 1 0 14z" fill="var(--ink-soft)"/>', ''), 'Not decided'),
-    el('span', {}, svg('<path d="M5 5l12 12M17 5L5 17" stroke="var(--red)" stroke-width="2.2" stroke-linecap="round" fill="none"/>', ''), 'Will not use')
+    el('span', {}, svg('<path d="M5 5l12 12M17 5L5 17" stroke="var(--red)" stroke-width="2.2" stroke-linecap="round" fill="none"/>', ''), 'Will not use'),
+    el('span', {}, svg(PROPOSED_RING + '<circle cx="11" cy="11" r="4.5" fill="var(--blue)"/>', ''), 'Proposed by an agent')
   );
   key.querySelectorAll('.mark').forEach(m => m.setAttribute('aria-hidden', 'true'));
   sheet.append(el('section', { class: 'block', 'aria-label': 'Proof chart' }, el('div', { class: 'chart-wrap' }, table), key));
@@ -437,18 +766,26 @@ footer code { font-family: var(--mono); font-size: 13px; }
     const rows = P.filter(p => p.stratum === s.id);
     const watchedHere = s.videos ? data.watched.filter(n => n >= s.videos[0] && n <= s.videos[1]).length : null;
     const total = s.videos ? s.videos[1] - s.videos[0] + 1 : null;
+    const readHere = s.videos ? readBy.filter(n => n >= s.videos[0] && n <= s.videos[1]) : [];
     sheet.append(el('p', { class: 'margin-note', id: 'stratum-' + s.id },
       el('strong', {}, s.name),
-      s.videos ? `${watchedHere} of ${total} watched` : `${rows.length} principles`));
+      s.videos ? `${watchedHere} of ${total} watched by Tyler` : `${rows.length} principles`,
+      readHere.length ? el('span', { style: 'display:block' }, `${readHere.length} read by agent`) : null,
+      readHere.length ? el('span', { style: 'display:block' }, 'Pages: ', readHere.map((n, i) => [i ? ', ' : '', el('a', { href: page(n) }, String(n))])) : null));
     const sec = el('section', { class: 'block', 'aria-labelledby': 'h-' + s.id },
       el('h2', { id: 'h-' + s.id }, s.name),
       el('p', { style: 'margin:0 0 20px;color:var(--ink-soft);max-width:40em' }, s.note));
     if (!rows.length && s.next) {
       sec.append(el('div', { class: 'empty' },
-        el('p', {}, 'No principles from this part yet. Watch the first video, then ask for its page. What you keep from it lands here.'),
+        el('p', {}, `No principles from this part yet. Watch video ${s.next.n}, then ask for its page. What you keep from it lands here.`),
         el('a', { class: 'next', href: s.next.url, target: '_blank', rel: 'noopener' }, `Watch video ${s.next.n}: ${s.next.title}`)));
     }
     rows.forEach(p => sec.append(entry(p)));
+    if (rows.length && s.next) {
+      sec.append(el('div', { class: 'empty' },
+        el('p', {}, 'Up next in this part:'),
+        el('a', { class: 'next', href: s.next.url, target: '_blank', rel: 'noopener' }, `Watch video ${s.next.n}: ${s.next.title}`)));
+    }
     sheet.append(sec);
   });
 
@@ -462,12 +799,15 @@ footer code { font-family: var(--mono); font-size: 13px; }
     const pair = (k, v, cls) => facts.append(el('div', {}, el('dt', {}, k), el('dd', { class: cls }, v)));
     pair('Mark', MARK_TEXT[p.mark], p.mark);
     pair('Reached', RUNGS[p.mark === 'use' ? p.rung : Math.min(p.rung, 1)].name);
-    pair('From', p.source.video ? `Video ${p.source.video}` : p.source.by);
+    const vids = p.source.videos || [];
+    const fromDd = el('dd', {}, vids.length ? vids.map((n, i) => [i ? ', ' : '', el('a', { href: page(n) }, `Video ${n}`)]) : p.source.by);
+    facts.append(el('div', {}, el('dt', {}, 'From'), fromDd));
+    if (p.decidedBy === 'agent') pair('Decided by', 'An agent, waiting for Tyler', 'proposed');
     a.append(facts);
     if (p.frame) {
       a.append(el('figure', { class: 'figure' },
         el('img', { src: p.frame.file, alt: p.frame.alt || '', loading: 'lazy', width: 320, height: 180 }),
-        el('figcaption', {}, `Video ${p.source.video} at ${p.frame.at}`)));
+        el('figcaption', {}, el('a', { href: page(p.frame.video) }, `Video ${p.frame.video}`), ` at ${p.frame.at}`)));
     }
     a.append(el('p', {}, p.why));
     if (p.mark === 'use') {
