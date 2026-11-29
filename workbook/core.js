@@ -1,6 +1,6 @@
 // Renders the core: overall progress, the build order, conflicts, the decision ledger, and the implementation chain.
-(() => {
-  const { WB, pad, D, V, C, phaseOf, AGENT_STEPS, OUR_STEPS, progress, impls, implsFor, rung, el, GLYPH, MARK, svg, verdict, note, bar, stepDots, copyButton } = window.WBX;
+window.WBX.ready.then(() => {
+  const { decisionControl, consequences, watchedPct, WB, pad, D, V, C, phaseOf, AGENT_STEPS, OUR_STEPS, progress, impls, implsFor, rung, el, GLYPH, MARK, svg, verdict, note, bar, stepDots, copyButton } = window.WBX;
   const RUNGS = [
     { name: 'Heard', text: 'A video or Tyler named it.' },
     { name: 'Decided', text: 'Marked will use, will not use, or not decided. An agent may propose; only Tyler confirms.' },
@@ -60,7 +60,7 @@
   sheet.append(note('Progress', 'Done counts what Tyler and the system have finished. Agent prep counts what an agent has made ready for him.'));
   const prow = (label, pct, n, total, help) => el('div', { class: 'prow' },
     el('div', { class: 'prow-head' }, el('span', { class: 'prow-label' }, label), el('span', { class: 'prow-pct' }, `${pct}%`)),
-    bar(pct, label), el('p', { class: 'prow-help' }, `${n} of ${total} steps. ${help}`));
+    bar(pct, label), el('p', { class: 'prow-help' }, /minutes/.test(help) ? `${n} of ${total} ${help}` : `${n} of ${total} steps. ${help}`));
   const phaseRows = WB.curriculum.phases.map(ph => {
     const ns = []; for (let n = ph.videos[0]; n <= ph.videos[1]; n++) ns.push(n);
     const p = progress(ns);
@@ -68,9 +68,13 @@
       el('th', { scope: 'row' }, `${ph.name}`, el('span', { class: 'feeds' }, `Videos ${ph.videos[0]}–${ph.videos[1]}`)),
       el('td', {}, `${p.oursPct}%`), el('td', {}, `${p.agentPct}%`));
   });
+  const totalS = WB.curriculum.videos.reduce((a, c) => a + c.duration_s, 0);
+  const seenS = WB.curriculum.videos.reduce((a, c) => a + c.duration_s * watchedPct(c.n) / 100, 0);
+  const watchPct = Math.round(100 * seenS / totalS);
   sheet.append(el('section', { class: 'block', 'aria-labelledby': 'h-progress' },
     el('h2', { id: 'h-progress' }, 'How far along'),
     el('div', { class: 'progress' },
+      prow('Watched', watchPct, Math.round(seenS / 60), Math.round(totalS / 60), 'minutes, tracked in this browser as you play videos on their pages.'),
       prow('Done', P.oursPct, P.ours, P.oursTotal, `Per video: ${OUR_STEPS.map(s => s.name.toLowerCase()).join(', ')}.`),
       prow('Agent prep', P.agentPct, P.agent, P.agentTotal, `Per video: ${AGENT_STEPS.map(s => s.name.toLowerCase()).join(', ')}.`)),
     el('table', { class: 'index phases' },
@@ -88,7 +92,8 @@
         el('span', { class: 'cell-n' }, n),
         el('span', { class: 'cell-name' }, v?.name || c.title),
         v?.implementation ? el('span', { class: 'cell-impl' }, `${v.implementation.id} ${v.implementation.title}`) : null,
-        stepDots(v))));
+        stepDots(v, n),
+        watchedPct(n) ? el('span', { class: 'cell-watch', title: `${watchedPct(n)}% watched in this browser` }, el('span', { style: `width:${watchedPct(n)}%` })) : null)));
     }
     map.append(el('div', { class: 'phase' }, el('h3', {}, ph.name, el('span', { class: 'feeds' }, `Videos ${ph.videos[0]}–${ph.videos[1]}`)), el('ol', { class: 'cells' }, cells)));
   });
@@ -142,9 +147,9 @@
   // Decision ledger
   sheet.append(note('Decision ledger', 'One row per decision, grouped by the video that raised it. Select a row for the full decision.'));
   const filters = [
-    ['all', 'All', () => true], ['waiting', 'Waiting for Tyler', d => d.decidedBy === 'agent'],
-    ['use', 'Will use', d => d.mark === 'use'], ['refuse', 'Will not use', d => d.mark === 'refuse'],
-    ['open', 'Not decided', d => d.mark === 'open'], ['challenged', 'Challenged', d => (d.touchedBy || []).some(t => t.challenge)]
+    ['all', 'All', () => true], ['waiting', 'Waiting for Tyler', d => d.decidedBy === 'agent'], ['mine', 'Chosen by Tyler', d => d.decidedBy === 'tyler'],
+    ['use', 'Will use', d => d.mark === 'use'], ['refuse', 'Do not use', d => d.mark === 'refuse'],
+    ['open', 'Not sure yet', d => d.mark === 'open'], ['other', 'Other', d => d.mark === 'other'], ['challenged', 'Challenged', d => (d.touchedBy || []).some(t => t.challenge)]
   ];
   const filterBar = el('div', { class: 'filters', role: 'group', 'aria-label': 'Filter decisions' });
   const table = el('table', { class: 'chart' });
@@ -157,7 +162,8 @@
       const ring = agent ? PROPOSED_RING : '';
       const why = agent ? ', proposed by an agent' : '';
       if (d.mark === 'refuse') return svg(ring + GLYPH.refuse, lab + 'will not use' + why);
-      if (d.mark === 'open') return svg(ring + GLYPH.open, lab + 'not decided' + why);
+      if (d.mark === 'open') return svg(ring + GLYPH.open, lab + 'not sure yet' + why);
+      if (d.mark === 'other') return svg(ring + GLYPH.other, lab + 'other' + why);
       return svg(ring + `<circle class="ink" style="--d:${(delay += 12)}ms" cx="11" cy="11" r="${agent ? 4.5 : 7}" fill="var(--blue)"/>`, lab + 'reached' + why);
     }
     if (i === 0 || i <= r) return svg(`<circle class="ink" style="--d:${(delay += 12)}ms" cx="11" cy="11" r="7" fill="var(--blue)"/>`, lab + 'reached');
@@ -181,6 +187,10 @@
         d.difficulty ? el('div', {}, el('dt', {}, 'Difficulty'), el('dd', {}, d.difficulty)) : null),
       (d.touchedBy || []).length ? el('ul', { class: 'log' }, d.touchedBy.map(t => el('li', {},
         el('span', {}, el('a', { href: page(t.n) }, `Video ${t.n}`)), el('span', { class: t.challenge ? 'fail' : null }, (t.challenge ? 'Challenge. ' : 'Revisited. ') + t.note)))) : null);
+    if (d.what) box.insertBefore(el('p', {}, d.what), box.children[1]);
+    const cons = consequences(d);
+    if (cons.length) box.append(el('dl', { class: 'dcard-facts' }, cons.map(([k, val]) => el('div', {}, el('dt', {}, k), el('dd', {}, val)))));
+    box.append(decisionControl(d, () => repaint(d)));
     if (d.mark === 'use') {
       const proof = el('div', { class: 'proof' + (rung(d) < 2 ? ' unbuilt' : '') },
         el('h4', {}, rung(d) < 2 ? 'Not built yet' : 'Try it'), el('p', {}, d.proof),
@@ -189,6 +199,12 @@
       box.append(proof);
     }
     return box;
+  };
+  const rowOf = {};
+  const repaint = d => {
+    const tr = rowOf[d.id]; if (!tr) return;
+    tr.classList.toggle('refused', d.mark === 'refuse');
+    [...tr.querySelectorAll('td')].forEach((td, i) => td.replaceChildren(cell(d, i)));
   };
   const groups = {};
   decisions.forEach(d => (groups[d.introducedIn] ||= []).push(d));
@@ -208,6 +224,7 @@
       });
       tbody.append(tr, xr);
       rows.push({ d, tr, xr, tbody });
+      rowOf[d.id] = tr;
     });
     table.append(tbody);
   });
@@ -267,4 +284,4 @@
     el('p', {}, 'Rendered from ', el('code', {}, 'workbook/data/'), ' through ', el('code', {}, 'workbook/build.mjs'), ', which refuses to build when a decision is made twice, two will-use answers fill the same choice, or an implementation builds on a later one.')));
 
   if (location.hash) openHash();
-})();
+});
