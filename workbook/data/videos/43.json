@@ -1,0 +1,290 @@
+{
+ "n": 43,
+ "name": "Cloudflare's code review factory",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Cloudflare runs AI code review as a software factory. A merge request starts a CI job, and a coordinator agent runs a team of specialist reviewers for security, performance, code quality, docs, release, and compliance. The coordinator merges their findings into one review comment. Dan's point is that review is one of two bottlenecks in agent work, next to planning, and Cloudflare chose to attack review.",
+  "Each part of the factory is a small, swappable piece. Reviewers are plugins with bootstrap, configure, and post-configure steps. Each reviewer reads only its slice of the diff, which was saved to a file first. Reviewers write findings as JSONL, so a partial run still gives valid output. Models come in three tiers, and the team size scales with the change: a typo fix gets two agents, a large change gets the full set.",
+  "Dan ranks the factory on tokenomics. The median review costs about a dollar, and most of the value comes from critical findings, not from volume. The lesson for Tyler's harness is the mix: agents for judgment, code for routing, retries, and cost, with the human at the approval edge rather than in the middle."
+ ],
+ "frames": [
+  {
+   "t": "7:50",
+   "file": "frames/000457.091.jpg",
+   "alt": "Cloudflare blog page with a flow diagram for the review plugins",
+   "caption": "The entry point hands all configuration to plugins that compose into one review run."
+  },
+  {
+   "t": "10:45",
+   "file": "frames/000635.953.jpg",
+   "alt": "Cloudflare blog section headed How we use OpenCode under the hood",
+   "caption": "The coding agent is OpenCode, chosen because the team already uses it and it has a programmatic SDK."
+  },
+  {
+   "t": "25:10",
+   "file": "frames/001480.577.jpg",
+   "alt": "Blog table of risk tiers with a diagram of which agents run at each tier",
+   "caption": "Team size scales with the change, so a trivial diff never gets the full team."
+  },
+  {
+   "t": "33:40",
+   "file": "frames/002017.162.jpg",
+   "alt": "Blog pie chart and token usage table by model tier",
+   "caption": "Top-tier models use about half the tokens, so the cost of each tier is measured, not guessed."
+  },
+  {
+   "t": "38:10",
+   "file": "frames/002285.455.jpg",
+   "alt": "Dan's agentic engineering tier list, with the factory's ranking",
+   "caption": "Dan's scorecard. Zero-touch engineering is the top tier, and he says no one has reached it yet."
+  }
+ ],
+ "code": [],
+ "noCode": "No checkout for this video, and the video names no GitHub repo. The source is Cloudflare's engineering blog post on its AI code review system, which the video links in its description. It is not in the disler mirror, so there is no code to read here.",
+ "items": [
+  {
+   "item": "Review is the bottleneck, not planning",
+   "at": "2:28",
+   "mark": null,
+   "why": "Tyler's harness has to treat review as a stage of the factory, with its own capacity and cost, not as a manual step at the end.",
+   "decision": null
+  },
+  {
+   "item": "Specialist reviewers under one coordinator",
+   "at": "5:06",
+   "mark": "use",
+   "why": "Several narrow agents beat one generalist with a long prompt. The coordinator is an agent, and the checks around it are code.",
+   "decision": "D-008"
+  },
+  {
+   "item": "Reviewers are plugins with lifecycle hooks",
+   "at": "7:05",
+   "mark": "use",
+   "why": "Each review step is a plugin with bootstrap, configure, and post-configure hooks. That fits the add-don't-modify rule for the core.",
+   "decision": "D-021"
+  },
+  {
+   "item": "One custom tool starts the whole review",
+   "at": "10:39",
+   "mark": "use",
+   "why": "Dan questions this. The harness will keep the workflow in code and expose small named tools, so a single tool does not hide a pipeline.",
+   "decision": "D-008"
+  },
+  {
+   "item": "Reviewers write JSONL as they run",
+   "at": "12:23",
+   "mark": "use",
+   "why": "A line-per-finding file stays readable while the run is still going. It gives the harness live progress and a partial result if a run dies.",
+   "decision": "D-034"
+  },
+  {
+   "item": "Three model tiers chosen by job",
+   "at": "16:17",
+   "mark": "use",
+   "why": "Only the hardest agent gets the top model. The free-tier gateway models can cover the standard and light tiers during development.",
+   "decision": "D-086"
+  },
+  {
+   "item": "Diffs saved to files, reviewers read their slice",
+   "at": "19:00",
+   "mark": "use",
+   "why": "Dan credits this with keeping token cost from multiplying by the number of agents. The harness should pass file paths, not whole diffs.",
+   "decision": "D-103"
+  },
+  {
+   "item": "Approve with comments, block on serious findings",
+   "at": "21:25",
+   "mark": "use",
+   "why": "A warning alone does not block. Only critical findings do, and a human can break the glass. This is the approval edge Tyler keeps for himself.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Risk tiers size the reviewer team",
+   "at": "24:11",
+   "mark": "use",
+   "why": "A one-line fix gets two agents and a large change gets the full set. The harness sizes each run before it starts.",
+   "decision": "D-102"
+  },
+  {
+   "item": "Timeouts, retry budget, and model fallback",
+   "at": "25:48",
+   "mark": "open",
+   "why": "A run has a bounded number of retries and falls back to another model when the failure is the model's fault. Stripe's two-round cap is still open for Tyler.",
+   "decision": "D-012"
+  },
+  {
+   "item": "Cost per review, per agent, and per tier",
+   "at": "31:12",
+   "mark": "open",
+   "why": "Dan measures cost per run and per agent. That is the kind of number the API bill question needs, and it is still open.",
+   "decision": "D-024"
+  },
+  {
+   "item": "Zero-touch engineering as the North Star",
+   "at": "38:06",
+   "mark": "refuse",
+   "why": "Dan calls zero-touch the top tier and says few have reached it. Tyler's refusal of prompt-to-production with no review still holds.",
+   "decision": "D-017"
+  }
+ ],
+ "repos": [],
+ "decisions": {
+  "introduces": [
+   "D-102",
+   "D-103"
+  ],
+  "touches": [
+   "D-008",
+   "D-010",
+   "D-012",
+   "D-016",
+   "D-017",
+   "D-020",
+   "D-021",
+   "D-022",
+   "D-024",
+   "D-034",
+   "D-086"
+  ]
+ },
+ "implementation": {
+  "id": "I-43",
+  "title": "Risk-sized review team on Workflows",
+  "what": "A Cloudflare Workflow reads a diff, counts its lines and files, and starts a small or full team of reviewers. It writes each reviewer's slice of the diff to R2, runs each reviewer on the model for its tier from config, and has each reviewer append JSONL findings that the run reads as they arrive.",
+  "doneWhen": "A one-line test diff and a 500-line test diff each produce a run log: the small run starts two reviewers and the large run starts the full set, and every line of every findings file parses as JSON.",
+  "check": null,
+  "dependsOn": [
+   "I-16",
+   "I-29",
+   "I-32"
+  ],
+  "implements": [
+   "D-086",
+   "D-102",
+   "D-103",
+   "D-034",
+   "D-008"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Diff starts a review",
+     "detail": "A diff from a merge request starts one Workflow run."
+    },
+    {
+     "id": "size",
+     "kind": "code",
+     "label": "Size the team",
+     "detail": "The Workflow counts the diff's lines and files, and picks a small or full team."
+    },
+    {
+     "id": "slice",
+     "kind": "store",
+     "label": "Write slices to R2",
+     "detail": "Each reviewer's slice of the diff is written to R2 before any reviewer starts."
+    },
+    {
+     "id": "ra",
+     "kind": "agent",
+     "label": "Reviewer 1 on slice",
+     "detail": "Reads its slice and appends JSONL findings. The model comes from its tier in config."
+    },
+    {
+     "id": "rb",
+     "kind": "agent",
+     "label": "Reviewer 2 on slice",
+     "detail": "Reads its slice and appends JSONL findings. Runs in both small and full teams."
+    },
+    {
+     "id": "rc",
+     "kind": "agent",
+     "label": "Reviewer 3, large only",
+     "detail": "Runs only on a large change. A small change starts two reviewers instead."
+    },
+    {
+     "id": "join",
+     "kind": "code",
+     "label": "Read findings as they arrive",
+     "detail": "The run reads each reviewer's JSONL findings as they arrive."
+    },
+    {
+     "id": "chk",
+     "kind": "gate",
+     "label": "Every line parses?",
+     "detail": "Checks that every line of every findings file parses as JSON."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Run logs with valid findings",
+     "detail": "A small and a large test diff each produce a run log, with the right team size and only valid JSON lines."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Report bad findings file",
+     "detail": "A findings file with a line that does not parse is reported by name."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "size"
+    },
+    {
+     "from": "size",
+     "to": "slice"
+    },
+    {
+     "from": "slice",
+     "to": "ra",
+     "kind": "fork"
+    },
+    {
+     "from": "slice",
+     "to": "rb",
+     "kind": "fork"
+    },
+    {
+     "from": "slice",
+     "to": "rc",
+     "kind": "fork"
+    },
+    {
+     "from": "ra",
+     "to": "join"
+    },
+    {
+     "from": "rb",
+     "to": "join"
+    },
+    {
+     "from": "rc",
+     "to": "join"
+    },
+    {
+     "from": "join",
+     "to": "chk"
+    },
+    {
+     "from": "chk",
+     "to": "done",
+     "label": "pass"
+    },
+    {
+     "from": "chk",
+     "to": "bad",
+     "kind": "fail",
+     "label": "fail"
+    }
+   ]
+  }
+ }
+}

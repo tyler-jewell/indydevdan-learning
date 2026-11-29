@@ -1,0 +1,231 @@
+{
+ "n": 36,
+ "name": "Defend agent IP",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan argues that a model lab's aggregate use data steers what it builds next. Prompts, traces, and outputs are anonymized and pooled. The pool shows which domains make money, and labs then move into them. He points to coding, design, legal, and security as examples.",
+  "Not all agent work is equally exposed. Commodity work, like CRUD, glue code, and boilerplate, does little harm if a lab sees it. IP work, with business know-how, domain logic, and hand-built evals, does. His test: would a competitor reading the full agent trace matter? For IP work he climbs a sovereignty ladder, from the consumer plan up to renting GPUs and running open-weight models you control.",
+  "For Tyler's harness the lesson is about ownership. The harness should own its traces, evals, and routing, so it can switch models without losing what it learned. Dan's defense is the same in every scenario he lays out: own the traces, own the evals, and keep a second model that passes."
+ ],
+ "frames": [
+  {
+   "t": "1:39",
+   "file": "frames/000089.524.jpg",
+   "alt": "Title slide: Is Anthropic stealing your data while you pay for it",
+   "caption": "The video's question. The answer is no, but usage is pooled in aggregate."
+  },
+  {
+   "t": "15:01",
+   "file": "frames/000855.452.jpg",
+   "alt": "Slide: two types of agentic coding",
+   "caption": "Commodity agents and IP agents. This split decides what needs defending."
+  },
+  {
+   "t": "17:41",
+   "file": "frames/001054.394.jpg",
+   "alt": "Slide: the sovereignty ladder, start",
+   "caption": "Each rung gives more control over the model and the traces."
+  },
+  {
+   "t": "23:41",
+   "file": "frames/001352.808.jpg",
+   "alt": "Slide: the sovereignty ladder with its upper tiers",
+   "caption": "The higher rungs own the model or the control plane. The commercial API is the lowest protection."
+  },
+  {
+   "t": "26:06",
+   "file": "frames/001551.750.jpg",
+   "alt": "Slide: three scenarios, best, mid, and worst case, with one shared defense",
+   "caption": "Whatever the labs do, the defense is the same: own the traces, own the evals, keep a second model."
+  }
+ ],
+ "code": [],
+ "noCode": "The video names no repo, and the curriculum lists none. Its source is the video itself, YouTube id qh4vLlit97I, and its transcript in the mirror.",
+ "items": [
+  {
+   "item": "Usage is pooled and anonymized, then read as trends",
+   "at": "3:21",
+   "mark": null,
+   "why": "Context for the risk. Tyler's prompts and traces feed a market map he does not control.",
+   "decision": null
+  },
+  {
+   "item": "Platforms see usage, learn trends, and enter the vertical",
+   "at": "4:55",
+   "mark": null,
+   "why": "Context. Any domain that makes money on agents may be entered by a lab.",
+   "decision": null
+  },
+  {
+   "item": "Consumer and commercial terms protect data differently",
+   "at": "8:19",
+   "mark": null,
+   "why": "Context. The account tier matters, and the harness should not assume one tier's protections for all work.",
+   "decision": null
+  },
+  {
+   "item": "Commodity agents versus IP agents",
+   "at": "14:14",
+   "mark": "open",
+   "why": "The split the harness needs before it routes any model call.",
+   "decision": "D-094"
+  },
+  {
+   "item": "Would a competitor reading the full trace matter?",
+   "at": "15:01",
+   "mark": "open",
+   "why": "The test Dan gives. Tyler's harness would need to answer it per run.",
+   "decision": "D-094"
+  },
+  {
+   "item": "The sovereignty ladder, from the subscription up to owned models",
+   "at": "17:41",
+   "mark": "use",
+   "why": "IP work moves up the ladder. The rungs are the choices for where IP model calls can go.",
+   "decision": "D-002"
+  },
+  {
+   "item": "The commercial API samples only aggregate data",
+   "at": "20:03",
+   "mark": null,
+   "why": "Context on the terms, not a decision. Terms are not the same as enforcement.",
+   "decision": null
+  },
+  {
+   "item": "Open-weight models on rented GPUs as the escape hatch",
+   "at": "23:41",
+   "mark": "use",
+   "why": "The likely host for IP work. Whether the tunnel reaches it is the open part.",
+   "decision": "D-002"
+  },
+  {
+   "item": "Discounted overseas APIs are a risk for IP work",
+   "at": "25:17",
+   "mark": "refuse",
+   "why": "A line the harness can draw now, for IP work only.",
+   "decision": "D-095"
+  },
+  {
+   "item": "Own the traces, the evals, and a second passing model",
+   "at": "26:06",
+   "mark": "use",
+   "why": "The harness keeps every run's full trace in storage Tyler controls.",
+   "decision": "D-001"
+  },
+  {
+   "item": "Own a router that reaches any configured model",
+   "at": "28:27",
+   "mark": "use",
+   "why": "The gateway idea. AI Gateway fits development; the router's role in production is not decided here.",
+   "decision": "D-003"
+  }
+ ],
+ "repos": [],
+ "decisions": {
+  "introduces": [
+   "D-094",
+   "D-095"
+  ],
+  "touches": [
+   "D-001",
+   "D-002",
+   "D-003",
+   "D-016"
+  ]
+ },
+ "implementation": {
+  "id": "I-36",
+  "title": "Trace store per run",
+  "what": "Each run writes its full trace (every prompt, tool call, and output) through a Worker to an R2 bucket, keyed by run id. The run record in Durable Object state points to that key, so the trace lives in Tyler's Cloudflare account.",
+  "doneWhen": "A finished run is read back from R2 by its run id, with every prompt, tool call, and output present, and no provider log is consulted.",
+  "check": null,
+  "dependsOn": [
+   "I-11",
+   "I-24"
+  ],
+  "implements": [
+   "D-001"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start a run",
+     "detail": "A run starts from one prompt and gets a run id."
+    },
+    {
+     "id": "run",
+     "kind": "agent",
+     "label": "Run the steps",
+     "detail": "The agent runs each step, with each prompt, tool call, and output produced in turn."
+    },
+    {
+     "id": "trace",
+     "kind": "store",
+     "label": "Write trace to R2",
+     "detail": "A Worker writes every prompt, tool call, and output to an R2 bucket, keyed by run id."
+    },
+    {
+     "id": "ptr",
+     "kind": "store",
+     "label": "Point run record at trace",
+     "detail": "The run record in Durable Object state stores the R2 key of the trace."
+    },
+    {
+     "id": "read",
+     "kind": "gate",
+     "label": "Trace complete in R2?",
+     "detail": "The trace is read back from R2 by run id and checked for every prompt, tool call, and output."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Trace read back from R2",
+     "detail": "A finished run reads back from R2 by its run id, with every prompt, tool call, and output present, and no provider log consulted."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Report the missing entry",
+     "detail": "The run names the trace entry missing from R2."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "run"
+    },
+    {
+     "from": "run",
+     "to": "trace"
+    },
+    {
+     "from": "trace",
+     "to": "ptr"
+    },
+    {
+     "from": "ptr",
+     "to": "read"
+    },
+    {
+     "from": "read",
+     "to": "done",
+     "kind": "next",
+     "label": "pass"
+    },
+    {
+     "from": "read",
+     "to": "bad",
+     "kind": "fail",
+     "label": "fail"
+    }
+   ]
+  }
+ }
+}

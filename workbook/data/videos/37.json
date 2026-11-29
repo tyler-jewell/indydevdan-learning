@@ -1,0 +1,237 @@
+{
+ "n": 37,
+ "name": "Named workflows per work type",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan asks people to drop the phrase loop engineering. A loop is one small piece: an agent builds, a check runs, and a failed check goes back to the agent. The bigger unit is an AI developer workflow, made of three actors: engineers, agents, and plain code. Each actor goes where it does best.",
+  "The engineer shows up at the two ends, writing the prompt and reviewing the result. In between, each agent gets its own sandbox. Code runs lint, type checks, and tests. That code costs no tokens and behaves the same every time. Work types such as chore, bug, feature, and hotfix each get their own workflow, and a router picks one from the ticket.",
+  "This matters because the workflow is the thing you improve. A repeatable run can be multiplied across many tickets. Start with one simple workflow and run it by hand first. Then move the checks out of the skill and into code as you head toward production, so each step can be tested on its own."
+ ],
+ "frames": [
+  {
+   "t": "5:38",
+   "file": "frames/000338.029.jpg",
+   "alt": "Diagram: engineer prompt, build agent, a lint check, a fail arrow back to the build agent, and a pass arrow to engineer review.",
+   "caption": "The first loop: one code check routes a failure back to the build agent."
+  },
+  {
+   "t": "7:47",
+   "file": "frames/000467.275.jpg",
+   "alt": "Diagram: build agent, a highlighted test agent, and engineer review, with the test step circled in green.",
+   "caption": "Scaling the checks into one test agent adds confidence before review."
+  },
+  {
+   "t": "17:33",
+   "file": "frames/001053.855.jpg",
+   "alt": "Diagram: several specialized workflow lanes, each a row of boxes, branching from one routing point.",
+   "caption": "A software factory is many named workflows behind one router."
+  },
+  {
+   "t": "26:20",
+   "file": "frames/001580.783.jpg",
+   "alt": "Diagram: a box labeled your actors of value creation, with three branches: engineers, agents, and code.",
+   "caption": "Every workflow combines the three actors: engineers, agents, and code."
+  }
+ ],
+ "code": [],
+ "noCode": "Dan's video has no repo. It is a talk with diagrams, not a code walkthrough. The source for the idea is his tactical agentic coding course and the thinking-in-threads blog, both linked in the description and not in the mirror.",
+ "items": [
+  {
+   "item": "Drop the phrase loop engineering",
+   "at": "0:48",
+   "mark": null,
+   "why": "Context only. The harness should name its units as workflows, not loops.",
+   "decision": null
+  },
+  {
+   "item": "Three actors: engineers, agents, code",
+   "at": "3:39",
+   "mark": "use",
+   "why": "Each step in a Cloudflare workflow is either an agent step or a code step. Agents plus code is the base rule.",
+   "decision": "D-008"
+  },
+  {
+   "item": "A failed lint routes back to the build agent",
+   "at": "5:33",
+   "mark": "use",
+   "why": "The first validation loop. The harness runs lint and tests before review and reports what passed.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Engineer shows up at the start and the end",
+   "at": "6:53",
+   "mark": "use",
+   "why": "Tyler writes the prompt and reviews the result. Nothing between them needs his input.",
+   "decision": "D-010"
+  },
+  {
+   "item": "One sandbox per agent, not shared work trees",
+   "at": "9:13",
+   "mark": "use",
+   "why": "Dan calls work trees a start, not an end. The harness gives each agent its own sandbox.",
+   "decision": "D-009"
+  },
+  {
+   "item": "A ticket is the intake for a run",
+   "at": "11:56",
+   "mark": "open",
+   "why": "Whether a ticket can start a run with no rewrite is still open. Intake is an entry point question.",
+   "decision": "D-015"
+  },
+  {
+   "item": "Hotfix: parallel sandboxes race, first pass wins",
+   "at": "15:28",
+   "mark": "open",
+   "why": "A racing pattern costs several runs of tokens at once. Not decided for the harness yet.",
+   "decision": "D-037"
+  },
+  {
+   "item": "The factory routes each work type to its own workflow",
+   "at": "17:49",
+   "mark": "use",
+   "why": "Chores, bugs, features, and hotfixes each get their own named Workflow. A router picks one.",
+   "decision": "D-096"
+  },
+  {
+   "item": "Dan says mature teams drop engineering review",
+   "at": "21:02",
+   "mark": "refuse",
+   "why": "This disagrees with the harness. Tyler's harness refuses changes that reach production with no review.",
+   "decision": "D-017"
+  },
+  {
+   "item": "Separate code from the agent's skill",
+   "at": "27:29",
+   "mark": "use",
+   "why": "Lint and tests become code steps. A failure goes back to the same agent session.",
+   "decision": "D-008"
+  },
+  {
+   "item": "Move skill work into code for speed and reliability",
+   "at": "30:09",
+   "mark": "use",
+   "why": "Code costs no tokens, runs at one speed, and does not hallucinate. Agents only where they earn the cost.",
+   "decision": "D-008"
+  }
+ ],
+ "repos": [],
+ "decisions": {
+  "introduces": [
+   "D-096"
+  ],
+  "touches": [
+   "D-008",
+   "D-009",
+   "D-010",
+   "D-011",
+   "D-012",
+   "D-015",
+   "D-017",
+   "D-020",
+   "D-025",
+   "D-037"
+  ]
+ },
+ "implementation": {
+  "id": "I-37",
+  "title": "Ticket routes to a named workflow",
+  "what": "A Cloudflare Worker takes a ticket. A router step picks one named Workflow by work type. Each workflow runs lint as a code step, and a failure goes back to the same agent session. Only the code steps are separate from the agent steps.",
+  "doneWhen": "A chore ticket and a bug ticket start two different named workflows, and a failing lint step returns its output to the same agent session.",
+  "check": null,
+  "dependsOn": [
+   "I-06",
+   "I-07"
+  ],
+  "implements": [
+   "D-096",
+   "D-008",
+   "D-020"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Ticket arrives at Worker",
+     "detail": "A Cloudflare Worker takes a ticket, and the ticket is the run's prompt."
+    },
+    {
+     "id": "route",
+     "kind": "agent",
+     "label": "Route ticket by work type",
+     "detail": "A router step reads the ticket and picks one named Workflow by work type, such as chore, bug, feature, or hotfix."
+    },
+    {
+     "id": "wf",
+     "kind": "code",
+     "label": "Start the named Workflow",
+     "detail": "The chosen named Workflow starts with its own steps."
+    },
+    {
+     "id": "impl",
+     "kind": "agent",
+     "label": "Agent works the ticket",
+     "detail": "An agent session does the work for the ticket. A failed lint returns to this same session."
+    },
+    {
+     "id": "lint",
+     "kind": "code",
+     "label": "Run lint",
+     "detail": "Lint runs as a code step. It costs no tokens and returns its output."
+    },
+    {
+     "id": "gate",
+     "kind": "gate",
+     "label": "Lint passes?",
+     "detail": "A passing lint finishes the workflow. A failing lint sends its output back to the agent session."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Two work types, two workflows",
+     "detail": "A chore ticket and a bug ticket start two different named Workflows, and a failing lint step returns its output to the same agent session."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "route"
+    },
+    {
+     "from": "route",
+     "to": "wf"
+    },
+    {
+     "from": "wf",
+     "to": "impl"
+    },
+    {
+     "from": "impl",
+     "to": "lint"
+    },
+    {
+     "from": "lint",
+     "to": "gate"
+    },
+    {
+     "from": "gate",
+     "to": "done",
+     "kind": "next",
+     "label": "pass"
+    },
+    {
+     "from": "gate",
+     "to": "impl",
+     "kind": "loop",
+     "label": "lint output back",
+     "times": 2
+    }
+   ]
+  }
+ }
+}

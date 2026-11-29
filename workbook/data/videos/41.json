@@ -1,0 +1,241 @@
+{
+ "n": 41,
+ "name": "Liquid software factories",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "A tiny software factory is a template you copy next to a real codebase, then customize. Dan runs three steps: init (copy the empty factory in), configure (run a long plan prompt against it), and specialize (change it for one problem). Dan calls the result liquid software, because it is built to change shape as the problem gets clearer.",
+  "This lesson adds features to that template. A light model writes a one-line summary of each tool call, so a person can read what an agent did at a glance. Each subagent gets its own model tier, system prompt, tools, time limit, and spend limit. The factory also has agentic access parity: every button and setting in the UI has a command that an agent can run instead.",
+  "Why it matters for Tyler: the run is watched at its two ends, and the middle has to be readable and capped. Summaries make the middle readable. Time and spend caps keep a run from growing past its value. Command parity lets an agent operate the system without a person in the seat. Dan's own rule is to measure first and make the system always on later."
+ ],
+ "frames": [
+  {
+   "t": "3:00",
+   "file": "frames/000177.327.jpg",
+   "alt": "Feature map of the factory, with a Foundations group of feature tiles",
+   "caption": "The level two factory adds features in groups, each placed by effort and value."
+  },
+  {
+   "t": "6:00",
+   "file": "frames/000354.653.jpg",
+   "alt": "VS Code window of the factory codebase with the command palette open",
+   "caption": "Init mounts the factory files into the target project."
+  },
+  {
+   "t": "9:00",
+   "file": "frames/000531.980.jpg",
+   "alt": "Agent chat panel with tool calls grouped into a single summary",
+   "caption": "Tool summaries group raw calls into lines a person can scan."
+  },
+  {
+   "t": "12:00",
+   "file": "frames/000719.158.jpg",
+   "alt": "Settings page for subagents, with budgets, tiers, and traces listed",
+   "caption": "Subagent limits and traces sit in one settings page, where they can be read back."
+  },
+  {
+   "t": "15:00",
+   "file": "frames/000896.485.jpg",
+   "alt": "Title card reading Running Factory with the TSF logo",
+   "caption": "The end state: an empty template configured into a running factory."
+  }
+ ],
+ "code": [],
+ "noCode": "The video names no repo in the curriculum or the mirror catalog. The tiny software factory template is not checked out under disler. The top-level disler README mentions Tiny Software Factories. Read the factory's own skill and README from the video description before choosing a code path.",
+ "items": [
+  {
+   "item": "Init, configure, specialize: three steps from empty factory",
+   "at": "4:16",
+   "mark": "open",
+   "why": "Tyler needs a repeatable way to mount a factory into a project. Whether that copies code or points at one Worker is open (C3).",
+   "decision": "D-019"
+  },
+  {
+   "item": "A long plan prompt configures the mounted factory",
+   "at": "7:11",
+   "mark": "use",
+   "why": "The plan is the input to the factory, not the feature itself. This matches D-020.",
+   "decision": "D-020"
+  },
+  {
+   "item": "Tool summaries turn raw tool calls into sentences",
+   "at": "8:12",
+   "mark": "use",
+   "why": "Runs get reviewed at the end, so each tool call needs a one-line summary in the run log.",
+   "decision": "D-100"
+  },
+  {
+   "item": "The agent changes its own summary settings",
+   "at": "8:59",
+   "mark": "refuse",
+   "why": "An agent that can raise its own limits breaks the caps Tyler wants. The harness must not let it (C4).",
+   "decision": "D-101"
+  },
+  {
+   "item": "Subagents get their own tier, prompt, tools, and budget",
+   "at": "10:02",
+   "mark": "use",
+   "why": "Each agent gets a narrow job and a fixed limit, so a run never takes on more than it needs.",
+   "decision": "D-079"
+  },
+  {
+   "item": "Each run capped at a set spend and a set time",
+   "at": "10:31",
+   "mark": "use",
+   "why": "A spend cap turns token use into a limit, not a goal. D-025 says more tokens are not the aim.",
+   "decision": "D-079"
+  },
+  {
+   "item": "Subagent traces show the prompt, synthesis, and output",
+   "at": "11:38",
+   "mark": null,
+   "why": "Tyler can read what a subagent was given and what it returned. This is the raw input for the summaries in C1.",
+   "decision": null
+  },
+  {
+   "item": "Agentic access parity: any UI action has a command",
+   "at": "12:31",
+   "mark": "use",
+   "why": "The agent can run the same steps a person runs in the UI. This is the same idea as D-023.",
+   "decision": "D-023"
+  },
+  {
+   "item": "Factory runs near the loop, not with a person in the seat",
+   "at": "14:45",
+   "mark": "use",
+   "why": "The person is at the prompt and at the review, not in the middle. This matches D-010.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Small agent teams come in the next lesson",
+   "at": "15:32",
+   "mark": null,
+   "why": "Context only. Teams are a later video, so nothing here is decided for them.",
+   "decision": null
+  }
+ ],
+ "repos": [],
+ "decisions": {
+  "introduces": [
+   "D-100",
+   "D-101"
+  ],
+  "touches": [
+   "D-010",
+   "D-019",
+   "D-020",
+   "D-023",
+   "D-025",
+   "D-079"
+  ]
+ },
+ "implementation": {
+  "id": "I-41",
+  "title": "Run caps and tool summaries",
+  "what": "Each agent run is a Cloudflare Workflow with a spend cap and a time cap read from config. Every tool call is summarized to one line by a cheap model through AI Gateway and written to the run log. A run stops when it hits a cap and records which cap.",
+  "doneWhen": "A run with a small spend cap and a short time cap stops at the cap, and its log has one summary line per tool call.",
+  "check": null,
+  "dependsOn": [
+   "I-15",
+   "I-27"
+  ],
+  "implements": [
+   "D-100",
+   "D-079"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start an agent run",
+     "detail": "The run starts from the same entry point as any agent run."
+    },
+    {
+     "id": "cfg",
+     "kind": "code",
+     "label": "Read caps from config",
+     "detail": "The spend cap and the time cap are read from config, not code."
+    },
+    {
+     "id": "run",
+     "kind": "agent",
+     "label": "Next tool call",
+     "detail": "The agent makes its next tool call inside the Cloudflare Workflow run."
+    },
+    {
+     "id": "sum",
+     "kind": "agent",
+     "label": "Summarize the call",
+     "detail": "A cheap model writes one line about the tool call, through AI Gateway."
+    },
+    {
+     "id": "log",
+     "kind": "store",
+     "label": "Write summary to log",
+     "detail": "The one-line summary is written to the run log."
+    },
+    {
+     "id": "cap",
+     "kind": "gate",
+     "label": "Within both caps?",
+     "detail": "Checks the spend and time caps after each tool call. Under the caps, the run loops for another call."
+    },
+    {
+     "id": "stop",
+     "kind": "code",
+     "label": "Stop and name the cap",
+     "detail": "The run stops and records which cap it hit."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Stopped at cap, logged",
+     "detail": "The run stops at the cap, and its log has one summary line per tool call."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "cfg"
+    },
+    {
+     "from": "cfg",
+     "to": "run"
+    },
+    {
+     "from": "run",
+     "to": "sum"
+    },
+    {
+     "from": "sum",
+     "to": "log"
+    },
+    {
+     "from": "log",
+     "to": "cap"
+    },
+    {
+     "from": "cap",
+     "to": "stop",
+     "label": "cap hit"
+    },
+    {
+     "from": "stop",
+     "to": "done"
+    },
+    {
+     "from": "cap",
+     "to": "run",
+     "kind": "loop",
+     "label": "under cap",
+     "times": 3
+    }
+   ]
+  }
+ }
+}

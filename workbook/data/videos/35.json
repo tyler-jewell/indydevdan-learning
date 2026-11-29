@@ -1,0 +1,214 @@
+{
+ "n": 35,
+ "name": "Tokens, tiers, and classifiers",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Token use across the market keeps rising, and the real question is what each token buys. Dan reads OpenRouter's weekly totals as a sign that demand keeps growing. He says the test that matters is whether spend turns into useful work, not how many tokens an agent burns.",
+  "The video sorts models into slots. A workhorse model is cheap and good enough for most steps, so it does the daily work. Frontier models take the hard steps. A small classifier model makes a fast zero-shot decision and sits in front of the big calls, sending each piece of work to the right model. Dan says this saves him about 20 percent of token spend in his own agent.",
+  "For Tyler's harness this means three things. Each step should name a model slot, not a fixed model. Each run should record what it spent per step, so the spend can be judged. Free hosted models may keep prompts, so they stay away from private code. The classifier is a candidate, not a decision yet."
+ ],
+ "frames": [
+  {
+   "t": "3:00",
+   "file": "frames/000178.633.jpg",
+   "alt": "Dashboard tiles of spend, growth, and run-rate figures",
+   "caption": "The headline numbers Dan uses to argue that token demand is still climbing."
+  },
+  {
+   "t": "12:00",
+   "file": "frames/000714.532.jpg",
+   "alt": "Pi agent test UI comparing the cost of runs with and without a classifier model",
+   "caption": "The one benchmark behind the 20 percent saving claim. It is a single agent on one prompt size."
+  },
+  {
+   "t": "18:00",
+   "file": "frames/001071.797.jpg",
+   "alt": "Slide with napkin-math token totals of 228 trillion and 140 trillion",
+   "caption": "Dan's check that market share on one router is only a slice of total traffic."
+  },
+  {
+   "t": "21:00",
+   "file": "frames/001190.886.jpg",
+   "alt": "Top apps ranking on OpenRouter with Pi near Claude Code",
+   "caption": "The ranking that shows owning the agent harness is gaining ground."
+  }
+ ],
+ "code": [],
+ "noCode": "This video names no repos. Dan's Pi coding agent and his model stack are described on screen and in the transcript, not checked out in the mirror for this video.",
+ "items": [
+  {
+   "item": "Token totals keep rising, but volume is not value",
+   "at": "1:36",
+   "mark": "refuse",
+   "why": "Token volume alone is not a goal for the harness. A run is judged by what it finished.",
+   "decision": "D-025"
+  },
+  {
+   "item": "Is token spend buying useful work?",
+   "at": "3:12",
+   "mark": "use",
+   "why": "The harness has to show, per run, what spend bought. That is the record C2 would keep.",
+   "decision": "D-056"
+  },
+  {
+   "item": "A workhorse model does most daily work",
+   "at": "5:53",
+   "mark": "use",
+   "why": "Default steps can use a cheap workhorse slot, with frontier models reserved for steps that need them.",
+   "decision": "D-086"
+  },
+  {
+   "item": "OpenRouter counts only traffic that goes through OpenRouter",
+   "at": "6:41",
+   "mark": null,
+   "why": "Market-share charts show one slice of traffic. The harness does not pick providers from them.",
+   "decision": null
+  },
+  {
+   "item": "Classifier models are a new species for fast decisions",
+   "at": "10:33",
+   "mark": "open",
+   "why": "A small classifier could route work before a big model is called. Whether it earns its place is open.",
+   "decision": "D-075"
+  },
+  {
+   "item": "A classifier cuts about 20 percent of token spend in Dan's agent",
+   "at": "12:58",
+   "mark": "open",
+   "why": "This is one person's benchmark on one agent. The harness needs its own run records before it trusts a number like this.",
+   "decision": "D-075"
+  },
+  {
+   "item": "Free models may keep your prompts",
+   "at": "15:28",
+   "mark": "refuse",
+   "why": "Free tier stays useful for public or throwaway input. Private code does not go to a model that may train on it.",
+   "decision": "D-003"
+  },
+  {
+   "item": "Own the agent harness and customize it",
+   "at": "19:15",
+   "mark": "use",
+   "why": "Dan's case for owning the harness matches D-016: build it from parts Tyler can swap.",
+   "decision": "D-016"
+  },
+  {
+   "item": "Rent as few things as possible, own as many as are useful",
+   "at": "21:38",
+   "mark": "use",
+   "why": "Same principle. Owning a part is worth it only where the time put into it pays back.",
+   "decision": "D-016"
+  },
+  {
+   "item": "Start with a frontier model, then step down for repeat work",
+   "at": "23:17",
+   "mark": "use",
+   "why": "A step can begin on a frontier slot and move to a workhorse slot once it repeats.",
+   "decision": "D-086"
+  },
+  {
+   "item": "Route work to the right model for each step",
+   "at": "24:53",
+   "mark": "open",
+   "why": "Routing is the job C1 would do. It stays open until slots and run records exist.",
+   "decision": "D-075"
+  }
+ ],
+ "repos": [],
+ "decisions": {
+  "introduces": [],
+  "touches": [
+   "D-002",
+   "D-003",
+   "D-016",
+   "D-021",
+   "D-024",
+   "D-025",
+   "D-056",
+   "D-075",
+   "D-086"
+  ]
+ },
+ "implementation": {
+  "id": "I-35",
+  "title": "Slot steps with a cost record",
+  "what": "A Cloudflare Workflow runs two steps, each calling a model through AI Gateway by slot name (workhorse and frontier), with the slot-to-model map kept in config. Each step writes its model, input tokens, output tokens, and cost into the run record in D1.",
+  "doneWhen": "A run of the two-step workflow shows, for each step, its slot, the resolved model, token counts, and cost. Changing the workhorse model in config changes only that step's recorded model.",
+  "check": null,
+  "dependsOn": [
+   "I-34",
+   "I-32"
+  ],
+  "implements": [
+   "D-056",
+   "D-086"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start the two-step workflow",
+     "detail": "A run of the two-step workflow starts from one prompt."
+    },
+    {
+     "id": "map",
+     "kind": "code",
+     "label": "Resolve slot names in config",
+     "detail": "The slot-to-model map lives in config, so a slot can point at a different model without a code change."
+    },
+    {
+     "id": "work",
+     "kind": "agent",
+     "label": "Workhorse slot step",
+     "detail": "The first step calls the workhorse slot's model through Cloudflare AI Gateway."
+    },
+    {
+     "id": "front",
+     "kind": "agent",
+     "label": "Frontier slot step",
+     "detail": "The second step calls the frontier slot's model through AI Gateway."
+    },
+    {
+     "id": "rec",
+     "kind": "store",
+     "label": "Run record with cost per step",
+     "detail": "Each step writes its slot, model, input tokens, output tokens, and cost into the run record in D1."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Slot, model, tokens, cost per step",
+     "detail": "Each step of the run shows its slot, resolved model, token counts, and cost. Changing the workhorse model in config changes only that step's recorded model."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "map"
+    },
+    {
+     "from": "map",
+     "to": "work"
+    },
+    {
+     "from": "work",
+     "to": "front"
+    },
+    {
+     "from": "front",
+     "to": "rec"
+    },
+    {
+     "from": "rec",
+     "to": "done"
+    }
+   ]
+  }
+ }
+}

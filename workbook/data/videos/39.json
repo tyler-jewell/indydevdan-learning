@@ -1,0 +1,303 @@
+{
+ "n": 39,
+ "name": "Software factory workflow",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan's super simple software factory is a set of repeatable workflows. Each one is a chain of named phases: plan, build, test, review, and document. Some phases are agents. Others are plain code, such as running the test suite or committing to git.",
+  "The code owns the order, the retries, and the pass or fail call. An agent proposes its work as typed JSON, and code checks that output against gates. When a check fails, the work goes back to the same agent. Every phase writes a record of its prompt, its output, and its cost.",
+  "The point is leverage on the prompt. One request becomes a run that can be repeated, observed, and changed. Dan's rule is that agents plus code beat agents alone, and a step that needs no judgment belongs in code."
+ ],
+ "frames": [
+  {
+   "t": "4:15",
+   "file": "frames/000247.514.jpg",
+   "alt": "Terminal table listing the factory's workflows and the chain each one runs",
+   "caption": "Each workflow is a named chain of phases, and the request picks one."
+  },
+  {
+   "t": "10:35",
+   "file": "frames/000584.133.jpg",
+   "alt": "Observability view of a running workflow with its phases in swim lanes",
+   "caption": "Every phase is visible, so a run can be checked after the fact."
+  },
+  {
+   "t": "12:05",
+   "file": "frames/000693.039.jpg",
+   "alt": "Terminal log of a build phase with its JSON output",
+   "caption": "The agent's output is parsed and validated before the next phase uses it."
+  },
+  {
+   "t": "17:40",
+   "file": "frames/001049.459.jpg",
+   "alt": "Code editor showing the phase blocks that wrap each agent call",
+   "caption": "The main line is code, and agents run inside its phase blocks."
+  },
+  {
+   "t": "21:50",
+   "file": "frames/001306.873.jpg",
+   "alt": "Run view showing the finished phases of a full software development life cycle",
+   "caption": "The run ends with commits and a documented diff, after the review step."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/inkwell-agent-sandboxes-and-software-factory/.claude/skills/sssf/templates/adws/adw_simple_sdlc.py",
+   "note": "The whole chain in one file: plan, build, test as code, review, document, with a commit after each product. Read the docstring first."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/inkwell-agent-sandboxes-and-software-factory/.claude/skills/sssf/templates/adws/adw_modules/gates.py",
+   "note": "How a gate checks an agent's claims. A failed check goes back to the same agent session as a correction."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/inkwell-agent-sandboxes-and-software-factory/.claude/skills/sssf/templates/sssf.config.yaml",
+   "note": "The agent roster: model, thinking, tools, and the writes list per agent. Also the protected_files list the agents cannot edit."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Three principles: observable, customizable, reusable",
+   "at": "1:23",
+   "mark": null,
+   "why": "This is the bar for the harness. A run that cannot be observed or repeated is not a factory yet.",
+   "decision": null
+  },
+  {
+   "item": "An agent drives the factory from its skill",
+   "at": "3:24",
+   "mark": "use",
+   "why": "Agentic access is a pillar Tyler already holds. The factory's skill is one way to reach it, and the harness has no skill yet.",
+   "decision": "D-023"
+  },
+  {
+   "item": "Chain agents; steps with no judgment are code",
+   "at": "9:46",
+   "mark": "use",
+   "why": "The harness is agents plus code. Each phase is one or the other, decided up front.",
+   "decision": "D-008"
+  },
+  {
+   "item": "Every phase is observable: prompt, output, cost",
+   "at": "10:28",
+   "mark": "open",
+   "why": "The harness needs a record of each run. Where that record lives is not decided.",
+   "decision": "D-073"
+  },
+  {
+   "item": "Agent output is typed JSON, re-prompted until valid",
+   "at": "12:03",
+   "mark": null,
+   "why": "The harness should not trust free text between steps. A bad output should get another try in the same session.",
+   "decision": null
+  },
+  {
+   "item": "Per-agent roster: model, prompt, tools, writes",
+   "at": "16:48",
+   "mark": "use",
+   "why": "Each agent gets its own config and its own write scope. That is how Tyler can swap a model without touching the workflow.",
+   "decision": "D-074"
+  },
+  {
+   "item": "Each phase is tagged engineer, agent, or code",
+   "at": "17:34",
+   "mark": "use",
+   "why": "The split is visible in the code, so the harness can show where a run spent its tokens.",
+   "decision": "D-008"
+  },
+  {
+   "item": "The demo runs on main with no sandbox or branch",
+   "at": "20:58",
+   "mark": "use",
+   "why": "Dan names this as the gap. The harness needs a branch and a sandbox per run before any agent edits code.",
+   "decision": "D-045"
+  },
+  {
+   "item": "Tests run right after the build; failures go back",
+   "at": "21:46",
+   "mark": "use",
+   "why": "This is the check that proves a run worked. The harness runs it as code, not as an agent call.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Fewer tokens, more runs; token maxing is not the goal",
+   "at": "22:35",
+   "mark": "refuse",
+   "why": "A run is judged by whether it works again. Spending more tokens is not the measure.",
+   "decision": "D-025"
+  },
+  {
+   "item": "An install skill copies the factory into a new repo",
+   "at": "24:49",
+   "mark": "use",
+   "why": "Install is one command. The harness already holds that rule for itself.",
+   "decision": "D-026"
+  },
+  {
+   "item": "Sandboxes take the junk work off the engineer",
+   "at": "27:14",
+   "mark": "use",
+   "why": "Dan's end state is sandboxed agents running the routine work. Tyler's harness reaches it through one sandbox per agent.",
+   "decision": "D-009"
+  }
+ ],
+ "repos": [
+  {
+   "name": "inkwell-agent-sandboxes-and-software-factory",
+   "href": "https://github.com/disler/inkwell-agent-sandboxes-and-software-factory",
+   "local": "/Users/mbp/workspaces/disler/inkwell-agent-sandboxes-and-software-factory",
+   "mark": "open",
+   "why": "Holds the SSSF skill tree at .claude/skills/sssf and a demo app. The phases and gates are worth reading. Whether the harness uses this skill is not decided.",
+   "decision": null
+  },
+  {
+   "name": "disler/super-simple-software-factory",
+   "href": "https://github.com/disler/super-simple-software-factory",
+   "local": null,
+   "mark": "open",
+   "why": "The standalone repo named in the video description. Not cloned on purpose. Its skill tree is the same as the inkwell copy, so there is no need to clone it yet.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [],
+  "touches": [
+   "D-008",
+   "D-009",
+   "D-010",
+   "D-011",
+   "D-018",
+   "D-023",
+   "D-025",
+   "D-026",
+   "D-045",
+   "D-073",
+   "D-074"
+  ]
+ },
+ "implementation": {
+  "id": "I-39",
+  "title": "One gated workflow on a branch",
+  "what": "A Cloudflare Workflow runs plan, build, and test in order. The plan and build steps are model calls through AI Gateway, and the test step is plain code. Each run works on its own branch, and a failed test sends the build back once.",
+  "doneWhen": "A prompt starts one Workflow run on a new branch. The test step is code, a failing test sends the build back once, and the run record lists each phase with its status while main stays unchanged.",
+  "check": null,
+  "dependsOn": [
+   "I-06",
+   "I-07",
+   "I-22"
+  ],
+  "implements": [
+   "D-011",
+   "D-074",
+   "D-045",
+   "D-008",
+   "D-009"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start a run",
+     "detail": "A prompt starts one Workflow run."
+    },
+    {
+     "id": "br",
+     "kind": "code",
+     "label": "Cut a new branch",
+     "detail": "The run works on its own branch. main is not touched."
+    },
+    {
+     "id": "plan",
+     "kind": "agent",
+     "label": "Plan",
+     "detail": "A model call through AI Gateway writes the plan."
+    },
+    {
+     "id": "build",
+     "kind": "agent",
+     "label": "Build",
+     "detail": "A model call through AI Gateway makes the change on the branch."
+    },
+    {
+     "id": "test",
+     "kind": "code",
+     "label": "Run tests",
+     "detail": "Plain code runs the test suite. No model is involved."
+    },
+    {
+     "id": "chk",
+     "kind": "gate",
+     "label": "Tests pass?",
+     "detail": "Code checks the test result. A failed test sends the build back once."
+    },
+    {
+     "id": "rec",
+     "kind": "store",
+     "label": "Record each phase",
+     "detail": "The run record lists each phase with its status."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "One gated run on a branch",
+     "detail": "One Workflow run on a new branch, with a phase record, and main unchanged."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Report the failed test",
+     "detail": "A test that still fails after the retry ends the run with the failure recorded."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "br"
+    },
+    {
+     "from": "br",
+     "to": "plan"
+    },
+    {
+     "from": "plan",
+     "to": "build"
+    },
+    {
+     "from": "build",
+     "to": "test"
+    },
+    {
+     "from": "test",
+     "to": "chk"
+    },
+    {
+     "from": "chk",
+     "to": "rec",
+     "label": "pass"
+    },
+    {
+     "from": "rec",
+     "to": "done"
+    },
+    {
+     "from": "chk",
+     "to": "build",
+     "kind": "loop",
+     "label": "retry once",
+     "times": 1
+    },
+    {
+     "from": "chk",
+     "to": "bad",
+     "kind": "fail",
+     "label": "fail"
+    }
+   ]
+  }
+ }
+}

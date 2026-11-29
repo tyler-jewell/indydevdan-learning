@@ -1,0 +1,227 @@
+{
+ "n": 32,
+ "name": "Model stacks by tier",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "A model stack is a set of models sorted into tiers. The top tier, state of the art, does the hardest work. The middle tier, the workhorses, does most daily work for less money. The bottom tier, lightweight models, runs on your own device for private work. Dan's point is to pick a stack, not one model.",
+  "Each agent step names a tier, and the tier maps to a model. Each step down the tiers costs about five times less, while the drop in capability is small. Choosing a model is a trade between performance, speed and cost, and you give up one of the three. Dan judges speed by wall time per task, not tokens per second, because reasoning tokens make a fast model slow to finish.",
+  "It matters because a closed model can be switched off, or its price and terms can change. A stack with more than one provider, and a local option, keeps the work running. For Tyler's harness that means the model lives in config, and every call goes through AI Gateway, so a model can be swapped without touching agent code."
+ ],
+ "frames": [
+  {
+   "t": "3:15",
+   "file": "frames/000178.755.jpg",
+   "alt": "Slide: three tiers, one stack, with state of the art, workhorse and lightweight rows",
+   "caption": "The three tiers. The harness should let a step name a tier, not a model."
+  },
+  {
+   "t": "5:07",
+   "file": "frames/000297.925.jpg",
+   "alt": "Slide: comparison table of Opus, GLM 5.2, MiniMax M3 and Qwen 3.6 across speed, cost and output tokens",
+   "caption": "Comparing a model needs a top control and a small control beside it."
+  },
+  {
+   "t": "9:53",
+   "file": "frames/000566.057.jpg",
+   "alt": "Slide: workhorses call tools like Opus but do not ship like Opus, with a bar chart",
+   "caption": "Tool calling alone does not predict long-horizon work, so tests have to cover more than tool use."
+  },
+  {
+   "t": "16:29",
+   "file": "frames/000893.774.jpg",
+   "alt": "Slide: three of these four models cannot be switched off, with the four model logos",
+   "caption": "Substitutability is the reason to keep more than one provider in the stack."
+  },
+  {
+   "t": "22:03",
+   "file": "frames/001310.868.jpg",
+   "alt": "Slide: don't pick a model, pick a model stack, with the tier list",
+   "caption": "The stack is the unit. Individual models move up and down it over time."
+  }
+ ],
+ "code": [],
+ "noCode": "No repo is listed for this video, so there is no code to cite. The source is the video itself. Its metadata is cached in the mirror at /Users/mbp/workspaces/disler/media/youtube/cFYdiynrxpQ.json.",
+ "items": [
+  {
+   "item": "A lab can switch off a closed model",
+   "at": "0:48",
+   "mark": "use",
+   "why": "Ownership of the model is part of owning the harness. A harness that depends on one closed model is rented.",
+   "decision": "D-016"
+  },
+  {
+   "item": "Compare against a top control and a small control",
+   "at": "2:26",
+   "mark": null,
+   "why": "Context for how a tier gets judged. A tier means little on its own, so Tyler's checks need a reference on each side.",
+   "decision": null
+  },
+  {
+   "item": "Three tiers: state of the art, workhorse, lightweight",
+   "at": "3:16",
+   "mark": "use",
+   "why": "The harness should let each step name a tier, and keep the model behind the tier in config.",
+   "decision": "D-086"
+  },
+  {
+   "item": "Wall time per task matters more than tokens per second",
+   "at": "5:54",
+   "mark": "use",
+   "why": "Reasoning tokens make a fast model slow to finish. The harness should record wall time for each step.",
+   "decision": "D-091"
+  },
+  {
+   "item": "Each tier down costs about five times less",
+   "at": "7:12",
+   "mark": "use",
+   "why": "The cost gap is the reason a step goes to the lowest tier that can still do the job.",
+   "decision": "D-086"
+  },
+  {
+   "item": "Workhorse models call tools but do not ship like the top model",
+   "at": "8:23",
+   "mark": null,
+   "why": "Tool calling does not predict long-horizon work. Tyler's evals have to test the whole task, not only the tool calls.",
+   "decision": null
+  },
+  {
+   "item": "Performance, speed and cost: you get two of three",
+   "at": "9:58",
+   "mark": null,
+   "why": "A trade-off, not a ranking. Each model choice should say which of the three it gives up.",
+   "decision": null
+  },
+  {
+   "item": "Product agents route to the cheapest model that clears the bar",
+   "at": "14:35",
+   "mark": "open",
+   "why": "Tokenomics is a product question. The harness sets no bill target yet, so D-024 stays open.",
+   "decision": "D-024"
+  },
+  {
+   "item": "Closed models can be switched off, so keep open-weight options",
+   "at": "15:22",
+   "mark": "use",
+   "why": "Substitutability is the reason the stack needs more than one provider and an open-weight option.",
+   "decision": "D-021"
+  },
+  {
+   "item": "Four ways to host open-weight models",
+   "at": "18:05",
+   "mark": "use",
+   "why": "Home lab, rented GPU, hosted provider, or pay per second. The harness has not chosen one yet.",
+   "decision": "D-002"
+  },
+  {
+   "item": "Do not pick a model. Pick a model stack.",
+   "at": "19:31",
+   "mark": "use",
+   "why": "The stack is the unit the harness configures. Individual models come and go inside it.",
+   "decision": "D-086"
+  },
+  {
+   "item": "Dropping a tier costs five to ten points on the index",
+   "at": "21:07",
+   "mark": null,
+   "why": "A rough figure from one video. Tyler's own evals decide what a tier costs him.",
+   "decision": null
+  }
+ ],
+ "repos": [],
+ "decisions": {
+  "introduces": [],
+  "touches": [
+   "D-002",
+   "D-003",
+   "D-016",
+   "D-021",
+   "D-024",
+   "D-025",
+   "D-086",
+   "D-091"
+  ]
+ },
+ "implementation": {
+  "id": "I-32",
+  "title": "Model stack config",
+  "what": "The harness reads a config that maps each tier to a model id, all served through AI Gateway. Each agent step names a tier, not a model. Every model call logs its wall time and output token count.",
+  "doneWhen": "Changing one tier's model id in config changes the model on the next run, with no code edit, and the run log shows the new id with wall time and output tokens.",
+  "check": null,
+  "dependsOn": [
+   "I-28",
+   "I-31"
+  ],
+  "implements": [
+   "D-086",
+   "D-021",
+   "D-091"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Run starts after config edit",
+     "detail": "Tyler changes one tier's model id in config. No code is edited."
+    },
+    {
+     "id": "cfg",
+     "kind": "code",
+     "label": "Read tier map from config",
+     "detail": "The harness reads the config that maps each tier to a model id."
+    },
+    {
+     "id": "pick",
+     "kind": "code",
+     "label": "Resolve step's tier to model",
+     "detail": "Each agent step names a tier, not a model. The tier is looked up to get the model id."
+    },
+    {
+     "id": "call",
+     "kind": "agent",
+     "label": "Model call through AI Gateway",
+     "detail": "The model runs through AI Gateway with the id the config gave for this tier."
+    },
+    {
+     "id": "log",
+     "kind": "store",
+     "label": "Log wall time and tokens",
+     "detail": "Every model call logs its wall time and its output token count."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Run log shows new model id",
+     "detail": "Changing one tier's model id changes the model on the next run, with no code edit. The log shows the new id with wall time and output tokens."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "cfg"
+    },
+    {
+     "from": "cfg",
+     "to": "pick"
+    },
+    {
+     "from": "pick",
+     "to": "call"
+    },
+    {
+     "from": "call",
+     "to": "log"
+    },
+    {
+     "from": "log",
+     "to": "done"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,285 @@
+{
+ "n": 40,
+ "name": "Factory in a sandbox",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "The software factory runs inside a throwaway sandbox, not on the engineer's own machine. Dan's sandbox is a full exe.dev VM. It holds the app, the factory, and an agent that drives the factory from inside. An outside orchestrator on the host mounts the VM, starts the run, watches it, and tears it down.",
+  "One prompt fans out to several runs. Each run gets its own VM and a named model stack, such as a default, a frontier, or a cheap open-weights set. Each run gets a short-lived model key with a spend cap. When a run finishes, its commits are harvested before the VM is destroyed and the key is revoked. The lifecycle is mount, fill, setup, execute, observe, teardown.",
+  "The point is to get the engineer out of the loop. Isolation keeps a bad agent from hurting the host. Scale comes from running many sandboxes at once. Autonomy comes from the agent owning a whole computer. Dan still reviews the result and reads the logs, so the human stays at the start and the end."
+ ],
+ "frames": [
+  {
+   "t": "27:15",
+   "file": "frames/001628.338.jpg",
+   "alt": "Slide: agent out and agent in, with a long leash through the wire between the host and the sandbox",
+   "caption": "The outside agent and the inside agent are separate, and only a narrow channel joins them."
+  },
+  {
+   "t": "28:50",
+   "file": "frames/001717.698.jpg",
+   "alt": "Slide: Tier 3, the sandbox, showing the run end to end: create, mount, fill, setup, execute, observe, teardown",
+   "caption": "A sandbox has a fixed life cycle, and teardown is a step of its own."
+  },
+  {
+   "t": "31:12",
+   "file": "frames/001856.702.jpg",
+   "alt": "Slide: watch it run, observe from outside only, with the sandbox and the observability view on the host",
+   "caption": "Observation happens from the host. The sandbox does not need to be entered to see what it did."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/inkwell-agent-sandboxes-and-software-factory/just/sandbox/lifecycle/teardown.just",
+   "note": "Teardown order: spend, artifacts, harvest, revoke the key, destroy the VM. A failed harvest aborts the teardown, so unsaved commits are never destroyed. This is the step the Cloudflare harness needs most."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/inkwell-agent-sandboxes-and-software-factory/just/sandbox/lifecycle/fill.just",
+   "note": "The provisioning key is never read in this file. Only the run's own key reaches the sandbox. This is the credential boundary that the no-skip rule and the per-run key depend on."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/inkwell-agent-sandboxes-and-software-factory/.claude/skills/sssf-sandbox-orchestrator/SKILL.md",
+   "note": "The outside orchestrator. Every action is a named lifecycle command a person could type. Read the three-tier table in this file for who lives where."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Agents act inside a sandbox, not on the host",
+   "at": "0:49",
+   "mark": "use",
+   "why": "Matches the sandbox rule in D-009. The harness puts each run in its own Cloudflare Sandbox, so a run cannot reach the operator's machine.",
+   "decision": "D-009"
+  },
+  {
+   "item": "A model stack is a named config, not one model",
+   "at": "5:41",
+   "mark": "use",
+   "why": "The harness picks a model stack per run. The stack names the coding agent, model, thinking level, and tools.",
+   "decision": "D-086"
+  },
+  {
+   "item": "In the loop, the human is the bottleneck",
+   "at": "8:52",
+   "mark": "use",
+   "why": "Matches D-010. Tyler gives the prompt and reviews the result. The harness runs the middle without him.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Best of N: one prompt, several sandboxes at once",
+   "at": "10:28",
+   "mark": "use",
+   "why": "The harness starts one run per named config from a single prompt and keeps all of them for comparison.",
+   "decision": "D-037"
+  },
+  {
+   "item": "Deterministic gate checks around non-deterministic agents",
+   "at": "11:17",
+   "mark": "use",
+   "why": "Matches D-011. A run passes lint and tests in code, and the agent only does the work between the gates.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Three tiers: outside orchestrator, inside orchestrator, factory",
+   "at": "13:38",
+   "mark": "use",
+   "why": "The inside orchestrator is open. The outside tier is a Worker. Whether the middle tier is an agent or plain code is not yet decided.",
+   "decision": "D-008"
+  },
+  {
+   "item": "Per-run model key with a spend cap, killed at teardown",
+   "at": "14:26",
+   "mark": "use",
+   "why": "Each run gets a key that cannot spend past its cap. The key is revoked when the run ends, so one leaked key stays small.",
+   "decision": "D-099"
+  },
+  {
+   "item": "Agentic access: the agent reaches the box through named commands",
+   "at": "21:38",
+   "mark": "use",
+   "why": "Matches D-023. The outside agent drives each sandbox through named commands. It does not hand-roll SSH or API calls.",
+   "decision": "D-023"
+  },
+  {
+   "item": "Ephemeral sandboxes: create, work, harvest, destroy",
+   "at": "28:49",
+   "mark": "use",
+   "why": "The run is short-lived by design. The harness keeps the commits, not the VM, which matches the harvest step in C4.",
+   "decision": "D-045"
+  },
+  {
+   "item": "Use the data from each run to decide which stack to keep",
+   "at": "29:38",
+   "mark": "open",
+   "why": "Cost and result per config are the signal for which stack to scale. Matches the question in D-024, which is still open.",
+   "decision": "D-024"
+  },
+  {
+   "item": "A software factory is agents plus code, in a fixed workflow",
+   "at": "32:47",
+   "mark": "use",
+   "why": "Matches D-008. The harness runs a fixed sequence of plan, build, test, review, and document steps, with agents only where a step needs one.",
+   "decision": "D-008"
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/inkwell-agent-sandboxes-and-software-factory",
+   "href": "https://github.com/disler/inkwell-agent-sandboxes-and-software-factory",
+   "local": "/Users/mbp/workspaces/disler/inkwell-agent-sandboxes-and-software-factory",
+   "mark": "refuse",
+   "why": "Dan's code stays in the mirror and is read-only. The harness takes the pattern (per-run key, harvest before destroy, outside orchestrator), not this repo. Its exe.dev, Herdr, and just recipes are not on the Cloudflare path.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-098",
+   "D-099"
+  ],
+  "touches": [
+   "D-003",
+   "D-008",
+   "D-009",
+   "D-010",
+   "D-011",
+   "D-016",
+   "D-017",
+   "D-020",
+   "D-022",
+   "D-023",
+   "D-024",
+   "D-025",
+   "D-029",
+   "D-030",
+   "D-037",
+   "D-045",
+   "D-086"
+  ]
+ },
+ "implementation": {
+  "id": "I-40",
+  "title": "Best of N runs in sandboxes",
+  "what": "A Worker endpoint takes one prompt and a list of named configs. It starts one Cloudflare Sandbox per config, mints a capped model key for each, and runs the factory inside. At teardown it saves each run's commit bundle to R2 before it destroys the sandbox and revokes the key.",
+  "doneWhen": "One prompt with three named configs produces three sandbox runs. Each leaves a commit bundle in R2 and a revoked key, and no sandbox is still running.",
+  "check": null,
+  "dependsOn": [
+   "I-11",
+   "I-32"
+  ],
+  "implements": [
+   "D-099",
+   "D-045",
+   "D-086",
+   "D-009",
+   "D-020"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "One prompt, named configs",
+     "detail": "One prompt with a list of named configs starts the run."
+    },
+    {
+     "id": "sb",
+     "kind": "code",
+     "label": "Start a sandbox per config",
+     "detail": "The Worker starts one Cloudflare Sandbox for each named config."
+    },
+    {
+     "id": "key",
+     "kind": "code",
+     "label": "Mint capped model key",
+     "detail": "Each sandbox gets its own model key with a spend cap."
+    },
+    {
+     "id": "ra",
+     "kind": "agent",
+     "label": "Run: default config",
+     "detail": "The factory runs inside its own sandbox with the default config."
+    },
+    {
+     "id": "rb",
+     "kind": "agent",
+     "label": "Run: frontier config",
+     "detail": "The factory runs inside its own sandbox with the frontier config."
+    },
+    {
+     "id": "rc",
+     "kind": "agent",
+     "label": "Run: open-weights config",
+     "detail": "The factory runs inside its own sandbox with the open-weights config."
+    },
+    {
+     "id": "save",
+     "kind": "store",
+     "label": "Save commit bundles",
+     "detail": "Each run's commit bundle is saved to R2 before its sandbox is destroyed."
+    },
+    {
+     "id": "tear",
+     "kind": "code",
+     "label": "Destroy sandbox, revoke key",
+     "detail": "Each sandbox is destroyed and its key is revoked. No sandbox is left running."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Three runs, three bundles",
+     "detail": "Three sandbox runs each leave a commit bundle in R2 and a revoked key, and no sandbox is still running."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "sb"
+    },
+    {
+     "from": "sb",
+     "to": "key"
+    },
+    {
+     "from": "key",
+     "to": "ra",
+     "kind": "fork"
+    },
+    {
+     "from": "key",
+     "to": "rb",
+     "kind": "fork"
+    },
+    {
+     "from": "key",
+     "to": "rc",
+     "kind": "fork"
+    },
+    {
+     "from": "ra",
+     "to": "save"
+    },
+    {
+     "from": "rb",
+     "to": "save"
+    },
+    {
+     "from": "rc",
+     "to": "save"
+    },
+    {
+     "from": "save",
+     "to": "tear"
+    },
+    {
+     "from": "tear",
+     "to": "done"
+    }
+   ]
+  }
+ }
+}

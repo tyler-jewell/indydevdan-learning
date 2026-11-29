@@ -1,0 +1,237 @@
+{
+ "n": 34,
+ "name": "Model tiers per step",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "A video about Claude Fable 5, the top model of its release, and a short note on when a bigger model pays for itself. Dan's point is that the measure is not price per token. It is price per intelligent agent hour: how much finished work comes back for the time and money spent.",
+  "He splits the work across three roles. The top model acts as an orchestrator, a leader that plans and delegates. A workhorse model does most of the building. A lightweight model covers small jobs. He says most engineering work does not need the top tier, and that a second model can fill a gap the first one leaves.",
+  "For Tyler's harness this matters for cost and control. Each step of a run should name its model, so the expensive model is spent on planning and hard steps, not on every line. The video also pushes toward zero-touch delivery, which the harness has already refused. Tyler keeps the review at the end."
+ ],
+ "frames": [
+  {
+   "t": "4:20",
+   "file": "frames/000257.811.jpg",
+   "alt": "Slide: the question is not what it costs per token, it is what you get per hour",
+   "caption": "The measure Dan wants: price per intelligent agent hour, not price per token."
+  },
+  {
+   "t": "9:30",
+   "file": "frames/000555.284.jpg",
+   "alt": "Slide: not a worker, a leader, with one leader node over worker nodes",
+   "caption": "The top model is framed as the orchestrator that delegates to the workers."
+  },
+  {
+   "t": "15:50",
+   "file": "frames/000922.168.jpg",
+   "alt": "Slide: 3 brothers, 5 specs, 15 sandboxes, with a results table",
+   "caption": "The benchmark: three models, five specs each, one sandbox per run. Cost and time are the columns that matter."
+  },
+  {
+   "t": "21:00",
+   "file": "frames/001249.389.jpg",
+   "alt": "Slide: a checklist of when you do not need the top model, ending in Opus is enough",
+   "caption": "The test for when the top tier is not worth it: if you cannot write long plans, you probably do not need it."
+  },
+  {
+   "t": "29:00",
+   "file": "frames/001735.263.jpg",
+   "alt": "Slide: the more ambitious the instruction, the better the result",
+   "caption": "Dan's closing claim, and the one the harness's review step has to check."
+  }
+ ],
+ "code": [],
+ "noCode": "This video names no repo. The source is the video itself and Dan's benchmark of 15 sandboxes. Nothing in the disler mirror backs it, so there is nothing to read.",
+ "items": [
+  {
+   "item": "Price per intelligent agent hour, not per token",
+   "at": "4:13",
+   "mark": "use",
+   "why": "The harness should judge a run by finished work per dollar and per hour. Token counts alone do not decide it.",
+   "decision": "D-056"
+  },
+  {
+   "item": "Top model as orchestrator, not worker",
+   "at": "9:24",
+   "mark": "use",
+   "why": "The planning and delegating step is where the top model earns its cost. Build steps can run on a cheaper model.",
+   "decision": "D-086"
+  },
+  {
+   "item": "Bigger tasks justify the top model",
+   "at": "13:26",
+   "mark": "use",
+   "why": "Tier choice should follow the size of the task. Small tasks do not get the top model by default.",
+   "decision": "D-086"
+  },
+  {
+   "item": "Multi-agent orchestration for outsized results",
+   "at": "15:49",
+   "mark": "use",
+   "why": "Fan-out across sandboxes is how a run scales. It is already the shape of the harness's workflow.",
+   "decision": "D-008"
+  },
+  {
+   "item": "Benchmarks are saturating",
+   "at": "18:28",
+   "mark": null,
+   "why": "Public benchmarks do not tell Tyler which model to use. His own runs on his own specs do.",
+   "decision": null
+  },
+  {
+   "item": "Model stack: top, workhorse, lightweight",
+   "at": "20:53",
+   "mark": "use",
+   "why": "Each step of a run gets a model from one of three tiers, set in config. The harness routes through Cloudflare AI Gateway.",
+   "decision": "D-086"
+  },
+  {
+   "item": "More planning, less reviewing",
+   "at": "22:47",
+   "mark": "use",
+   "why": "A long, testable plan makes the run more predictable. The review step still happens at the end.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Add a model to cover the first model's gap",
+   "at": "27:34",
+   "mark": "use",
+   "why": "A new model enters as a new step or tier. Existing steps are not rewritten.",
+   "decision": "D-021"
+  },
+  {
+   "item": "Zero-touch engineering as the north star",
+   "at": "29:09",
+   "mark": "refuse",
+   "why": "The video argues for shipping from one prompt. The harness refuses that; Tyler stays at the review.",
+   "decision": "D-017"
+  },
+  {
+   "item": "Price per agent hour is the signal",
+   "at": "30:45",
+   "mark": "use",
+   "why": "The closing point repeats the first. It is the measure the harness should report.",
+   "decision": "D-056"
+  }
+ ],
+ "repos": [],
+ "decisions": {
+  "introduces": [],
+  "touches": [
+   "D-008",
+   "D-011",
+   "D-017",
+   "D-021",
+   "D-024",
+   "D-025",
+   "D-056",
+   "D-086"
+  ]
+ },
+ "implementation": {
+  "id": "I-34",
+  "title": "Tiered model per step with a cost report",
+  "what": "Each step of a run reads its model tier from config and calls it through Cloudflare AI Gateway. Each finished run writes its tokens, dollars, and wall time to D1, and a report page lists cost per completed run.",
+  "doneWhen": "Moving one step from the top tier to the lightweight tier in config changes only that step's model on the next run, and the report shows that run's cost and time on one row.",
+  "check": null,
+  "dependsOn": [
+   "I-32",
+   "I-15"
+  ],
+  "implements": [
+   "D-086",
+   "D-056",
+   "D-021"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start a run",
+     "detail": "A run starts from one prompt. Each of its steps reads its own model tier."
+    },
+    {
+     "id": "cfg",
+     "kind": "code",
+     "label": "Read tier per step",
+     "detail": "Each step reads its model tier from config, not from code."
+    },
+    {
+     "id": "chk",
+     "kind": "gate",
+     "label": "Every step has a tier?",
+     "detail": "A step with no tier in config stops before any model call."
+    },
+    {
+     "id": "top",
+     "kind": "agent",
+     "label": "Plan on the top tier",
+     "detail": "The planning step calls the top tier model through Cloudflare AI Gateway."
+    },
+    {
+     "id": "light",
+     "kind": "agent",
+     "label": "Build on the lightweight tier",
+     "detail": "A step set to the lightweight tier calls that model through AI Gateway."
+    },
+    {
+     "id": "rec",
+     "kind": "store",
+     "label": "Write cost to D1",
+     "detail": "Tokens, dollars, and wall time for each finished run are written to D1."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Cost row on the report",
+     "detail": "Changing one step's tier in config changes only that step on the next run, and the report shows its cost and time on one row."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Report the missing tier",
+     "detail": "The run names the step with no tier and makes no model call."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "cfg"
+    },
+    {
+     "from": "cfg",
+     "to": "chk"
+    },
+    {
+     "from": "chk",
+     "to": "top",
+     "kind": "next",
+     "label": "pass"
+    },
+    {
+     "from": "top",
+     "to": "light"
+    },
+    {
+     "from": "light",
+     "to": "rec"
+    },
+    {
+     "from": "rec",
+     "to": "done"
+    },
+    {
+     "from": "chk",
+     "to": "bad",
+     "kind": "fail",
+     "label": "fail"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,231 @@
+{
+ "n": 42,
+ "name": "Tiny software factories",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "A tiny software factory is a small system built to solve one problem. A proactive agent runs inside it, around the clock, in a durable environment. You stay near the loop: you give feedback and approve work the agent already did, instead of prompting it back and forth.",
+  "The factory starts empty. It has an agent, a list of pages the agent works on, and a center view for the focus item. Every control in the UI has a matching agent tool, so the agent can do anything you can do. The agent's core four are its context, model, prompt, and tools. Dan's demo changes these through settings and lets the agent change some of them itself. Cron prompts run the agent on a schedule while you are away. The work waits for review when you return.",
+  "The video is a lossy crash course, and Dan says so. He shows the anti-patterns on purpose: cron every minute, an agent that edits its own tools, and cost claims with no value check. The useful part for Tyler is the shape: one problem per factory, durable runs, access parity, and config that owns the knobs."
+ ],
+ "frames": [
+  {
+   "t": "6:00",
+   "file": "frames/000355.540.jpg",
+   "alt": "Feature map: a grid of factory features, each cell a labeled capability with effort and value",
+   "caption": "The feature map sorts each capability by effort to unlock and the value it gives."
+  },
+  {
+   "t": "10:00",
+   "file": "frames/000592.566.jpg",
+   "alt": "Feature map with the agent cell highlighted",
+   "caption": "The durable agent is the first feature Dan unlocks, and the settings for its core four come next."
+  },
+  {
+   "t": "14:00",
+   "file": "frames/000839.469.jpg",
+   "alt": "Card reading F8 Customizable DX/UX over a dark dashboard preview",
+   "caption": "Themes, nav bars, and hot keys are part of the factory, so the agent can change them too."
+  },
+  {
+   "t": "18:00",
+   "file": "frames/001076.496.jpg",
+   "alt": "Empty factory UI with pages on the left, an empty center view, and the agent on the right",
+   "caption": "The empty factory: the same three parts every factory starts from, before any specialization."
+  }
+ ],
+ "code": [],
+ "noCode": "The curriculum lists no repos for video 42 and the mirror catalog has none. The factory is shown in the video itself, so there is no checkout to read.",
+ "items": [
+  {
+   "item": "One factory solves one problem",
+   "at": "2:14",
+   "mark": "use",
+   "why": "Each harness instance should be scoped to a single problem, not a general assistant. That keeps runs small enough to review.",
+   "decision": "D-020"
+  },
+  {
+   "item": "Near the loop, not in it",
+   "at": "3:02",
+   "mark": "use",
+   "why": "Tyler gives feedback and approves at the ends of a run. The agent does the middle, which is the same split as D-010.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Empty factory as the template",
+   "at": "6:27",
+   "mark": null,
+   "why": "A factory is a fixed template plus specialization. Tyler's harness should start from a template that holds no purpose until it is given one.",
+   "decision": null
+  },
+  {
+   "item": "Every control has an agent tool",
+   "at": "9:15",
+   "mark": "use",
+   "why": "Anything Tyler can do in the harness UI, an agent must be able to do through a tool. This is the same rule as D-023.",
+   "decision": "D-023"
+  },
+  {
+   "item": "Core four: context, model, prompt, tools",
+   "at": "9:56",
+   "mark": "use",
+   "why": "These four are what makes an agent Tyler's. They should be config records he can edit, not code he has to change.",
+   "decision": "D-031"
+  },
+  {
+   "item": "Agent turns off its own coding tools",
+   "at": "11:34",
+   "mark": "refuse",
+   "why": "Dan shows the agent changing its own tool set and thinking level. Tyler's harness does not allow this without his review.",
+   "decision": "D-101"
+  },
+  {
+   "item": "Harness built from slices",
+   "at": "12:49",
+   "mark": "use",
+   "why": "The agent is a stack of capability layers, each one swappable. That matches adding parts instead of editing the core.",
+   "decision": "D-021"
+  },
+  {
+   "item": "Customizable DX and UX",
+   "at": "13:55",
+   "mark": null,
+   "why": "Themes, nav, and hot keys are changeable from inside the factory. This is context for the UI, not a harness decision.",
+   "decision": null
+  },
+  {
+   "item": "Cron prompts run while away",
+   "at": "16:04",
+   "mark": "use",
+   "why": "A scheduled prompt is the simplest way to run an agent without Tyler. Whether the harness uses one is a separate decision.",
+   "decision": "D-022"
+  },
+  {
+   "item": "Cron every minute, called zero cost",
+   "at": "16:51",
+   "mark": "use",
+   "why": "Dan runs a cron every minute and calls it free. Tyler's rule is that an always-on run must first prove its value.",
+   "decision": "D-022"
+  },
+  {
+   "item": "Run keeps going after the tab closes",
+   "at": "17:40",
+   "mark": "use",
+   "why": "The run is durable. Close the browser, come back, and the work is waiting. On Cloudflare this is a Durable Object or Workflow.",
+   "decision": "D-001"
+  }
+ ],
+ "repos": [],
+ "decisions": {
+  "introduces": [],
+  "touches": [
+   "D-001",
+   "D-010",
+   "D-016",
+   "D-020",
+   "D-021",
+   "D-022",
+   "D-023",
+   "D-025",
+   "D-031",
+   "D-101"
+  ]
+ },
+ "implementation": {
+  "id": "I-42",
+  "title": "Durable agent with core-four config",
+  "what": "A Durable Object holds one agent's core four config and its run state. A run started from a Worker continues after the client disconnects, and its result waits for the next visit. The run log records the config it used.",
+  "doneWhen": "Edit the model, system prompt, or tool list in the config, start a run, close the tab before it ends, reopen it, and see the run finished with the new config in its log.",
+  "check": null,
+  "dependsOn": [
+   "I-04",
+   "I-11"
+  ],
+  "implements": [
+   "D-031",
+   "D-001"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Edit config, start run",
+     "detail": "Tyler changes the model, system prompt, or tool list in config, then starts a run."
+    },
+    {
+     "id": "cfg",
+     "kind": "store",
+     "label": "Core-four config in DO",
+     "detail": "A Durable Object holds the agent's core four config and its run state."
+    },
+    {
+     "id": "run",
+     "kind": "agent",
+     "label": "Agent run continues",
+     "detail": "The run goes on inside the Durable Object, whether or not a client is connected."
+    },
+    {
+     "id": "dc",
+     "kind": "code",
+     "label": "Client disconnects",
+     "detail": "The client connection drops before the run ends. The run is not stopped."
+    },
+    {
+     "id": "held",
+     "kind": "store",
+     "label": "Result waits in DO",
+     "detail": "The finished result is held in the Durable Object until the next visit."
+    },
+    {
+     "id": "reopen",
+     "kind": "code",
+     "label": "Reopen and read result",
+     "detail": "Reopening the page reads the finished result from the Durable Object."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Finished run, new config",
+     "detail": "The run finished after the tab closed early, and its log shows the new config."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "cfg"
+    },
+    {
+     "from": "cfg",
+     "to": "run",
+     "kind": "fork"
+    },
+    {
+     "from": "cfg",
+     "to": "dc",
+     "kind": "fork"
+    },
+    {
+     "from": "run",
+     "to": "held"
+    },
+    {
+     "from": "dc",
+     "to": "held"
+    },
+    {
+     "from": "held",
+     "to": "reopen"
+    },
+    {
+     "from": "reopen",
+     "to": "done"
+    }
+   ]
+  }
+ }
+}

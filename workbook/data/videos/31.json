@@ -1,0 +1,273 @@
+{
+ "n": 31,
+ "name": "Local model benchmarking",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan runs the same small set of models on two Apple laptops, an M4 Max and an M5 Max, and streams every result into one live dashboard. The question is simple: how close are local models to replacing a cloud API? He measures prefill, decode, and wall-clock time, and he measures accuracy on a graph-walk task.",
+  "The key measure is wall-clock time. It is the full time a person waits, and it includes the cold start, the prompt processing, the token generation, and the hidden costs of running a model on a laptop. Tokens per second looks good on paper, but it does not show how long the wait is. He also sweeps the prompt size from 200 tokens up to 32K, and the speed falls off a cliff past about 8K to 16K.",
+  "For Tyler's harness this matters in two ways. First, local models through the tunnel are only useful for small, bounded work, so the harness needs its own numbers before it routes anything to them. Second, the same wall-clock habit applies to every model call the harness makes, local or gateway. A run should record how long each step actually took."
+ ],
+ "frames": [
+  {
+   "t": "5:45",
+   "file": "frames/000337.551.jpg",
+   "alt": "Two laptops running the same benchmark side by side, with the results streaming to one dashboard",
+   "caption": "Two machines push results into one live view. The harness will need the same pattern across its hosts."
+  },
+  {
+   "t": "15:11",
+   "file": "frames/000903.445.jpg",
+   "alt": "Dashboard charts for the graph walk task with wall time and accuracy per model",
+   "caption": "Wall time and accuracy are charted side by side, so speed and correctness are read together."
+  },
+  {
+   "t": "22:31",
+   "file": "frames/001350.203.jpg",
+   "alt": "Bar charts of prefill and wall time across prompt sizes, with the bars falling off at the larger sizes",
+   "caption": "The bars fall off as the prompt grows. This is the ceiling that decides what a local model can do."
+  },
+  {
+   "t": "27:09",
+   "file": "frames/001628.186.jpg",
+   "alt": "Terminal running the Pi coding agent benchmark on the M5 with tasks and tool call counts",
+   "caption": "The same models run inside a coding agent loop. Tool calls and tokens are counted per task."
+  },
+  {
+   "t": "34:55",
+   "file": "frames/002094.801.jpg",
+   "alt": "Code editor showing a benchmark YAML file that defines the charts and metrics",
+   "caption": "Each chart is defined in a YAML file, so the benchmark is code the harness can read."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/live-bench/apps/benchmarks/context-scaling/_harness.py",
+   "note": "The ollama_chat call times the whole request as wall_time_s, and run_warm_isolated keeps the cold and warm runs apart. This is the wall-clock habit to copy."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/live-bench/apps/benchmarks/pi-coding-agent/bench.py",
+   "note": "The model list, the warm-up before each model, and the per-task emit of wall, score, tokens, and tools. Read it for how a run is split into measured steps."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/live-bench/benchmarks/context-scaling.yaml",
+   "note": "The chart definitions: prompt size on the x-axis, one bar per model, one chart per metric and hardware. Shows how results are shaped before they are drawn."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Local models to cut reliance on cloud APIs",
+   "at": "1:50",
+   "mark": "use",
+   "why": "Matches the tunnel decision. Local hosts are reached through the tunnel, but only for work they can finish in a reasonable time.",
+   "decision": "D-002"
+  },
+  {
+   "item": "Warm up a model before measuring it",
+   "at": "2:22",
+   "mark": "use",
+   "why": "The first call loads the model into memory. A harness run that skips the warm-up records a cold number as if it were normal.",
+   "decision": "D-091"
+  },
+  {
+   "item": "Wall-clock time is the number that matters",
+   "at": "3:18",
+   "mark": "use",
+   "why": "The harness scores every model call by end-to-end time, including cold start, not only by tokens per second.",
+   "decision": "D-091"
+  },
+  {
+   "item": "Several machines stream results into one dashboard",
+   "at": "5:45",
+   "mark": null,
+   "why": "A harness with more than one host will need the same fan-in, so results from each host land in one place.",
+   "decision": null
+  },
+  {
+   "item": "On Apple silicon, use the MLX build of a model",
+   "at": "13:00",
+   "mark": "open",
+   "why": "The runtime choice for local hosts is not decided yet. This is evidence for one side of that choice.",
+   "decision": "D-093"
+  },
+  {
+   "item": "Graph walk accuracy and speed across prompt sizes",
+   "at": "15:11",
+   "mark": null,
+   "why": "Accuracy and wall time are read together. A fast wrong answer does not count as a result.",
+   "decision": null
+  },
+  {
+   "item": "Prompt size is the real ceiling for local models",
+   "at": "22:31",
+   "mark": "open",
+   "why": "Thirty seconds at 16K tokens is unusable. The harness needs a size limit for local calls, and that limit is not yet measured on Tyler's hardware.",
+   "decision": "D-092"
+  },
+  {
+   "item": "Run the models inside a coding agent loop",
+   "at": "27:09",
+   "mark": "use",
+   "why": "Controlling the agent harness controls the results. The harness measures models inside its own loop, not only in one-off prompts.",
+   "decision": "D-016"
+  },
+  {
+   "item": "Hand micro-tasks to a small local model",
+   "at": "31:09",
+   "mark": "use",
+   "why": "Small bounded jobs such as parsing or summarizing are the work local models can take now. This is the only local role the harness considers.",
+   "decision": "D-003"
+  },
+  {
+   "item": "The benchmark is a repo with YAML charts",
+   "at": "34:55",
+   "mark": null,
+   "why": "Context only. The code is Dan's and stays in the mirror. The harness does not copy it.",
+   "decision": null
+  },
+  {
+   "item": "Do not pay for a large model when a small one works",
+   "at": "37:17",
+   "mark": "open",
+   "why": "Cost and speed have to be controlled over time. A rising bill is not a goal by itself.",
+   "decision": "D-024"
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/live-bench",
+   "href": "https://github.com/disler/live-bench",
+   "local": "/Users/mbp/workspaces/disler/live-bench",
+   "mark": "refuse",
+   "why": "A LAN-only FastAPI, SQLite, and Vue stack. The harness runs on Cloudflare, so this stack will not be used as code. Its wall-clock method is what carries over.",
+   "decision": null
+  },
+  {
+   "name": "ml-explore/mlx-lm",
+   "href": "https://github.com/ml-explore/mlx-lm",
+   "local": null,
+   "mark": "open",
+   "why": "The MLX runtime for Apple silicon. Whether a local host uses it waits for the local runtime decision (C3). Not cloned.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-091",
+   "D-092",
+   "D-093"
+  ],
+  "touches": [
+   "D-002",
+   "D-003",
+   "D-016",
+   "D-022",
+   "D-024"
+  ]
+ },
+ "implementation": {
+  "id": "I-31",
+  "title": "Measured local model call",
+  "what": "A Cloudflare Workflow step calls one model through the tunnel host, then calls it a second time. It records wall time, prefill, and decode for both calls in D1, marking the first as cold. The run fails if the record is missing either time.",
+  "doneWhen": "One run stores two rows for the same model, the cold row has a larger wall time than the warm row, and both rows show end-to-end seconds.",
+  "check": null,
+  "dependsOn": [
+   "I-01",
+   "I-15"
+  ],
+  "implements": [
+   "D-091",
+   "D-002"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start a benchmark run",
+     "detail": "One run calls one local model through the tunnel host, twice."
+    },
+    {
+     "id": "call1",
+     "kind": "agent",
+     "label": "Cold call through tunnel",
+     "detail": "The first call to the model through the tunnel host. Wall time, prefill and decode are timed."
+    },
+    {
+     "id": "rec1",
+     "kind": "store",
+     "label": "Store cold row in D1",
+     "detail": "The first call's times are written to D1 and marked cold."
+    },
+    {
+     "id": "call2",
+     "kind": "agent",
+     "label": "Warm call, same model",
+     "detail": "The same model is called a second time, with the same tunnel host."
+    },
+    {
+     "id": "rec2",
+     "kind": "store",
+     "label": "Store warm row in D1",
+     "detail": "The second call's times are written to D1 as a warm row."
+    },
+    {
+     "id": "check",
+     "kind": "gate",
+     "label": "Both times recorded?",
+     "detail": "The run fails if either row is missing wall time, prefill or decode."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Two rows, cold slower",
+     "detail": "Two rows for the same model. The cold row has a larger wall time than the warm row, and both show end-to-end seconds."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Time missing from record",
+     "detail": "A row lacks a time, so the run names the missing field."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "call1"
+    },
+    {
+     "from": "call1",
+     "to": "rec1"
+    },
+    {
+     "from": "rec1",
+     "to": "call2"
+    },
+    {
+     "from": "call2",
+     "to": "rec2"
+    },
+    {
+     "from": "rec2",
+     "to": "check"
+    },
+    {
+     "from": "check",
+     "to": "done",
+     "label": "pass"
+    },
+    {
+     "from": "check",
+     "to": "bad",
+     "kind": "fail",
+     "label": "fail"
+    }
+   ]
+  }
+ }
+}

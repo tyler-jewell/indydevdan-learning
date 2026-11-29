@@ -1,0 +1,261 @@
+{
+ "n": 38,
+ "name": "Operating level and scope",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan lays out an agentic operating level: a scale from single lines of code at the bottom, through structure, data, delivery, and the agentic system, up to the software factory at the top. Higher levels give more leverage and speed. Lower levels give more control and understanding. Neither is better by default.",
+  "The rule is to move up when the domain is familiar, the work repeats, and you have the skill. Move down when the domain is new, the risk is high, the details matter, or you cannot tell a good result from a bad one. Three repeats is the signal to automate. A fitness function, a known sign of success or failure, is what makes it safe to move up.",
+  "For the harness this means a run should not be scoped the same way every time. A run in a repo nobody has used should stay small and be checked closely. A run that must pass a stated check should say what that check is before it starts. The harness should not aim at a fully unattended factory yet."
+ ],
+ "frames": [
+  {
+   "t": "1:20",
+   "file": "frames/000079.348.jpg",
+   "alt": "Slide: What is the agentic operating level, a vertical scale from the software factory at the top down to direct control at the bottom",
+   "caption": "The full scale. Each level trades control for leverage."
+  },
+  {
+   "t": "6:50",
+   "file": "frames/000347.149.jpg",
+   "alt": "Slide: Delivery and intent group, with documentation, plan, repository, and application stacked as levels",
+   "caption": "Where the plan and the docs sit. The plan is a prompt scaled up."
+  },
+  {
+   "t": "21:30",
+   "file": "frames/001289.412.jpg",
+   "alt": "Slide: When to select leverage or control, with the Choose Leverage column listing when the domain is understood and the work repeats",
+   "caption": "The rule for moving up. Domain understanding and repetition come first."
+  },
+  {
+   "t": "25:30",
+   "file": "frames/001517.538.jpg",
+   "alt": "Slide: When to select leverage or control, with the Choose Control column listing unfamiliar domains, high risk, and out of distribution work",
+   "caption": "The rule for moving down. Weak evidence and unfamiliar work mean go down."
+  }
+ ],
+ "code": [],
+ "noCode": "This video names no repos. The source is the video and its transcript, not a checkout. The shape of the idea is in the slides at 21:30 and 25:30.",
+ "items": [
+  {
+   "item": "Operating levels from code lines to the software factory",
+   "at": "1:05",
+   "mark": null,
+   "why": "Context for the whole video. The harness works at the factory level, so it must be able to show what happens at the levels below.",
+   "decision": null
+  },
+  {
+   "item": "Leverage and speed trade against control and understanding",
+   "at": "13:25",
+   "mark": null,
+   "why": "The harness gains speed by running more steps itself. Each step it adds costs Tyler some direct control, so review stays in place.",
+   "decision": null
+  },
+  {
+   "item": "A plan is a prompt, scaled up",
+   "at": "16:18",
+   "mark": null,
+   "why": "A plan is the first step of a factory run. It is not a finished spec, and a human reads it before the build starts.",
+   "decision": null
+  },
+  {
+   "item": "Media-rich plans and summaries for faster reading",
+   "at": "17:53",
+   "mark": "open",
+   "why": "Dan makes plans and docs with images and short media. The harness has no run record to test whether that helps the review.",
+   "decision": "D-055"
+  },
+  {
+   "item": "Database tables and types are the contract",
+   "at": "18:43",
+   "mark": null,
+   "why": "For a product that holds user data, the table shapes are where a run's output must be checked first. A run that changes a table gets a closer review.",
+   "decision": null
+  },
+  {
+   "item": "Go down when the domain or the system is unfamiliar",
+   "at": "20:23",
+   "mark": "use",
+   "why": "A repo the harness has never run in should start at the smallest scope, with a person reading each change.",
+   "decision": "D-097"
+  },
+  {
+   "item": "Three makes a pattern, then automate it",
+   "at": "21:10",
+   "mark": "use",
+   "why": "Start small, make a reusable agent, then move it to an always-on schedule once it saves money. This matches D-022.",
+   "decision": "D-022"
+  },
+  {
+   "item": "A fitness function: a known sign of success or failure",
+   "at": "23:34",
+   "mark": "use",
+   "why": "Without a stated check, a run's report proves nothing. The harness must require one before it starts.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Out of distribution work needs the human to teach the model",
+   "at": "25:09",
+   "mark": null,
+   "why": "When a model does not know the task, the run needs more context or a closer review before it goes up a level.",
+   "decision": null
+  },
+  {
+   "item": "Build the system that builds the system",
+   "at": "32:15",
+   "mark": "use",
+   "why": "The harness spends its effort on the factory, not on any one feature. This matches D-020.",
+   "decision": "D-020"
+  },
+  {
+   "item": "Dark factory and RSI as the next levels",
+   "at": "33:52",
+   "mark": "refuse",
+   "why": "Dan names these as goals. The harness will not aim at them, because a run with no human at review is refused.",
+   "decision": "D-017"
+  }
+ ],
+ "repos": [],
+ "decisions": {
+  "introduces": [
+   "D-097"
+  ],
+  "touches": [
+   "D-011",
+   "D-017",
+   "D-020",
+   "D-022",
+   "D-055"
+  ]
+ },
+ "implementation": {
+  "id": "I-38",
+  "title": "Scope and fitness gate",
+  "what": "Before a run starts, its Workflow entry step requires a fitness check and a scope value, and stores both with the run record in R2. A repo with no earlier run in D1 is forced to scope file and pauses at the review step.",
+  "doneWhen": "A run with no fitness check is refused before any model call, and the first run in a new repo is recorded as scope file and waits at review.",
+  "check": null,
+  "dependsOn": [
+   "I-11",
+   "I-15"
+  ],
+  "implements": [
+   "D-011",
+   "D-097",
+   "D-020"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Request a run",
+     "detail": "A run is requested with a stated scope and a fitness check."
+    },
+    {
+     "id": "fit",
+     "kind": "gate",
+     "label": "Fitness check given?",
+     "detail": "The Workflow entry step checks for a fitness check before any model call."
+    },
+    {
+     "id": "refuse",
+     "kind": "fail",
+     "label": "Refuse before model call",
+     "detail": "A run with no fitness check stops here and makes no model call."
+    },
+    {
+     "id": "hist",
+     "kind": "code",
+     "label": "Look up repo in D1",
+     "detail": "The entry step reads the repo's earlier runs from D1."
+    },
+    {
+     "id": "newrepo",
+     "kind": "gate",
+     "label": "Earlier run in repo?",
+     "detail": "A repo with no earlier run is treated as a new repo."
+    },
+    {
+     "id": "rec",
+     "kind": "store",
+     "label": "Store scope and check in R2",
+     "detail": "The stated scope and fitness check are saved with the run record in R2."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Scoped and stored",
+     "detail": "A run with a fitness check in a repo with earlier runs stores its stated scope and check in R2."
+    },
+    {
+     "id": "force",
+     "kind": "code",
+     "label": "Force scope to file",
+     "detail": "The first run in a new repo is recorded with scope file."
+    },
+    {
+     "id": "review",
+     "kind": "human",
+     "label": "Tyler reviews the first run",
+     "detail": "The first run in a new repo pauses here until Tyler reviews it."
+    },
+    {
+     "id": "done2",
+     "kind": "complete",
+     "label": "First run waits at review",
+     "detail": "The first run in a new repo is recorded as scope file and waits at review. A run with no fitness check is refused before any model call."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "fit"
+    },
+    {
+     "from": "fit",
+     "to": "hist",
+     "kind": "next",
+     "label": "pass"
+    },
+    {
+     "from": "fit",
+     "to": "refuse",
+     "kind": "fail",
+     "label": "fail"
+    },
+    {
+     "from": "hist",
+     "to": "newrepo"
+    },
+    {
+     "from": "newrepo",
+     "to": "rec",
+     "kind": "next",
+     "label": "earlier run"
+    },
+    {
+     "from": "newrepo",
+     "to": "force",
+     "kind": "fail",
+     "label": "no earlier run"
+    },
+    {
+     "from": "rec",
+     "to": "done"
+    },
+    {
+     "from": "force",
+     "to": "review"
+    },
+    {
+     "from": "review",
+     "to": "done2"
+    }
+   ]
+  }
+ }
+}
