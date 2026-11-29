@@ -127,6 +127,20 @@ After a refresh, update facts in this repo's README (a new repo link, a correcte
 
 The commands above are the contract. A skill that wraps the extractor waits until the harness is mature enough to add it. The harness adds it, in this repo. Do not add that skill before then.
 
+## Viewing the workbook
+
+Serve local pages through [portless](https://github.com/vercel-labs/portless), never a bare port. Tyler and agents use the same named URL.
+
+Start it from the workspaces root, so the pages can reach the frame cache in the sibling `disler` mirror:
+
+```bash
+cd /Users/mbp/workspaces && portless workbook sh -c 'exec python3 -m http.server "$PORT" --bind 127.0.0.1'
+```
+
+The core is then at `https://workbook.localhost/indydevdan-learning/workbook/core.html`. `portless list` shows whether it is up. A page opened from disk (`file://`) also works, with no server.
+
+Leave the server running when you finish, so the URL you hand Tyler keeps working. Do not stop a route you did not start.
+
 ## Skills
 
 Do not add a skill yet. `.agents/skills` stays empty until the harness is mature enough to add one itself, in this repo.
