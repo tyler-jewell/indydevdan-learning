@@ -32,6 +32,16 @@
      "n": 23,
      "note": "Cloudflare carries the sandboxes, so E2B and exe.dev are not used. Same as D-001's infra decision.",
      "challenge": false
+    },
+    {
+     "n": 36,
+     "note": "Each run's full trace is stored in Tyler's Cloudflare account, not only in provider logs. The event-log store in D-073 stays open.",
+     "challenge": false
+    },
+    {
+     "n": 42,
+     "note": "A run lives in a Workflow or Durable Object on Cloudflare, so it keeps going after the client leaves. The workflow part of D-001.",
+     "challenge": false
     }
    ],
    "proof": "A deployed Worker answers a health request and starts a Workflow run you can see in the dashboard.",
@@ -60,6 +70,26 @@
     {
      "n": 14,
      "note": "Pi skipped MCP and uses scripts or CLI for tools. The harness keeps MCP servers behind the tunnel, so the two differ here.",
+     "challenge": false
+    },
+    {
+     "n": 31,
+     "note": "Local hosts are reached through the tunnel. This video shows what those hosts can do and where they stop.",
+     "challenge": false
+    },
+    {
+     "n": 32,
+     "note": "Where open-weight models run (hosted provider, rented GPU, home lab) is the host question D-002 leaves open. Hosted first; a home lab waits for hardware.",
+     "challenge": false
+    },
+    {
+     "n": 35,
+     "note": "A classifier candidate would be reached through the tunnel if it runs on a local host (C1).",
+     "challenge": false
+    },
+    {
+     "n": 36,
+     "note": "Host for IP-tagged calls: an open-weight model through the tunnel, or a trusted model cloud. Open, and settled with the local runtime question (31 C3).",
      "challenge": false
     }
    ],
@@ -104,6 +134,31 @@
     {
      "n": 29,
      "note": "Dan's fan-out uses several provider keys. Tyler's version routes the same slots through AI Gateway.",
+     "challenge": false
+    },
+    {
+     "n": 31,
+     "note": "Gateway models stay the default for the harness. Local models take small bounded tasks only, which is Dan's own split and does not change D-003.",
+     "challenge": false
+    },
+    {
+     "n": 32,
+     "note": "The stack is served through AI Gateway. The video's hosted providers fit that single entry point.",
+     "challenge": false
+    },
+    {
+     "n": 35,
+     "note": "Tension: D-003 makes the free tier the development default, and AGENTS.md says the same. This video says free hosted models may keep prompts, so private code never goes to them. The free tier cannot carry Tyler's code as the dev default.",
+     "challenge": true
+    },
+    {
+     "n": 36,
+     "note": "AI Gateway stays for development and commodity work. This video does not decide its role in production.",
+     "challenge": false
+    },
+    {
+     "n": 40,
+     "note": "Dan's runs call models through a key-provisioned router. The harness calls through AI Gateway, so the same per-run key idea applies there.",
      "challenge": false
     }
    ],
@@ -282,6 +337,31 @@
      "n": 30,
      "note": "The lead and specialists are steps in one workflow. Some are agents and some are code, which fits the rule.",
      "challenge": false
+    },
+    {
+     "n": 34,
+     "note": "Runs are a workflow of agent steps and code steps, and this video's fan-out fits that shape.",
+     "challenge": false
+    },
+    {
+     "n": 37,
+     "note": "Lint and tests are code steps outside the agent's skill; the agent is one step among them. Agents plus code.",
+     "challenge": false
+    },
+    {
+     "n": 39,
+     "note": "The core claim: a run is a workflow where agents and code each do the part they suit.",
+     "challenge": false
+    },
+    {
+     "n": 40,
+     "note": "Whether an agent also drives the factory from inside the sandbox, or plain code runs the steps. Open; D-008 already puts the run order in code.",
+     "challenge": false
+    },
+    {
+     "n": 43,
+     "note": "The coordinator and reviewers are agents; routing, retries, and cost checks are code. A single tool that runs the whole pipeline is refused, so the workflow stays in code.",
+     "challenge": false
     }
    ],
    "proof": "One Workflow run has a code step and a model step, both in its run history.",
@@ -380,6 +460,26 @@
     {
      "n": 30,
      "note": "The video's specialists share one factory and its tools. Each specialist's own sandbox is not shown, so D-009 still governs where each one acts.",
+     "challenge": false
+    },
+    {
+     "n": 33,
+     "note": "The sandbox escape is the case for one sandbox per agent, plus controls that do not depend on the sandbox alone.",
+     "challenge": false
+    },
+    {
+     "n": 37,
+     "note": "Dan says one sandbox per agent beats work trees, which he calls a starting point.",
+     "challenge": false
+    },
+    {
+     "n": 39,
+     "note": "Dan says a real run needs its own sandbox. The demo skips it, and this video does not settle it.",
+     "challenge": false
+    },
+    {
+     "n": 40,
+     "note": "Dan puts a whole run, with several agents, in one sandbox. D-009 says one sandbox per agent. Decide whether the unit is the agent or the run.",
      "challenge": false
     }
    ],
@@ -495,6 +595,36 @@
      "n": 30,
      "note": "A queued question is a third touchpoint. D-010 stands; whether the team may queue questions mid-run stays open for Tyler.",
      "challenge": false
+    },
+    {
+     "n": 37,
+     "note": "Dan puts the engineer at the prompt and the review, and nowhere in between.",
+     "challenge": false
+    },
+    {
+     "n": 39,
+     "note": "The review step asks whether the work matches the request, before the commit. Tyler stays at the review end.",
+     "challenge": false
+    },
+    {
+     "n": 40,
+     "note": "Dan says the human belongs at the prompt and the review. That matches D-010 exactly.",
+     "challenge": false
+    },
+    {
+     "n": 41,
+     "note": "The factory runs near the loop; the person is at the prompt and the review.",
+     "challenge": false
+    },
+    {
+     "n": 42,
+     "note": "Near-loop split: the human at the prompt and the review, the agent in the middle.",
+     "challenge": false
+    },
+    {
+     "n": 43,
+     "note": "Dan credits the factory with approving most clean merges. Tyler still keeps the approval edge, and the factory only blocks on critical findings.",
+     "challenge": false
     }
    ],
    "proof": "A task goes from one message to a reviewable change with no human input in between.",
@@ -584,6 +714,36 @@
      "n": 29,
      "note": "Dan's gate is the same idea as running checks before review, but it is written before the build.",
      "challenge": false
+    },
+    {
+     "n": 33,
+     "note": "Dan's verification gates and observability match the rule that every run checks its own work.",
+     "challenge": false
+    },
+    {
+     "n": 34,
+     "note": "The video's 'more planning, less reviewing' still depends on each run checking its own work first.",
+     "challenge": false
+    },
+    {
+     "n": 37,
+     "note": "Dan's first loop is a lint and test check whose failure goes back to the build agent.",
+     "challenge": false
+    },
+    {
+     "n": 38,
+     "note": "Adds that the pass or fail check is stated before the run starts. Sharpens how a run knows it worked; no conflict.",
+     "challenge": false
+    },
+    {
+     "n": 39,
+     "note": "Code runs the test suite after each build; a failure goes back to the builder; a pass moves on with no agent call. Same question as how a run knows it worked.",
+     "challenge": false
+    },
+    {
+     "n": 40,
+     "note": "Dan puts deterministic gate checks around each agent phase, which is the validate-before-review pattern.",
+     "challenge": false
     }
    ],
    "proof": "A run that breaks a test reports FAILED on its own.",
@@ -632,6 +792,16 @@
     {
      "n": 29,
      "note": "Dan caps the validation loop at five by default. Tyler's cap is still open.",
+     "challenge": false
+    },
+    {
+     "n": 37,
+     "note": "Dan gives no fix-and-retest round cap in this video. The count stays open.",
+     "challenge": false
+    },
+    {
+     "n": 43,
+     "note": "Cloudflare uses a retry budget and falls back between models. The round cap for fix-and-retest is still open, and this video does not settle it.",
      "challenge": false
     }
    ],
@@ -723,6 +893,11 @@
     {
      "n": 25,
      "note": "One orchestrator takes all input, so the team's input does not grow with the number of agents. The entry point is still open.",
+     "challenge": false
+    },
+    {
+     "n": 37,
+     "note": "A ticket as intake is one way a run starts. Whether a ticket can start a run with no rewrite is part of the entry-point question, which stays open.",
      "challenge": false
     }
    ],
@@ -818,6 +993,41 @@
      "n": 29,
      "note": "Dan's point is to build the harness yourself. Tyler agrees.",
      "challenge": false
+    },
+    {
+     "n": 31,
+     "note": "Controlling the agent loop controls the results. The harness owns the loop it measures.",
+     "challenge": false
+    },
+    {
+     "n": 32,
+     "note": "The video's core argument is that owning the model stops a lab from switching off your agents. That is the same ownership point.",
+     "challenge": false
+    },
+    {
+     "n": 35,
+     "note": "Dan's argument for owning the agent harness and customizing its tools backs the decision to own it.",
+     "challenge": false
+    },
+    {
+     "n": 36,
+     "note": "Owning the harness extends to owning its traces, evals, and routing.",
+     "challenge": false
+    },
+    {
+     "n": 40,
+     "note": "Dan's outside and inside orchestrators are built from parts he can swap, which is owning the harness.",
+     "challenge": false
+    },
+    {
+     "n": 42,
+     "note": "The core four and the swappable slices are the ownership argument, in practice.",
+     "challenge": false
+    },
+    {
+     "n": 43,
+     "note": "Cloudflare owns its harness by building on OpenCode with an SDK, which is the owned-harness pattern Tyler wants.",
+     "challenge": false
     }
    ],
    "proof": "Changing the model or adding a step needs no change outside Tyler's own repos.",
@@ -882,6 +1092,36 @@
      "n": 30,
      "note": "The team runs near the loop, with approval and rejection in the path. Nothing reaches production without review.",
      "challenge": false
+    },
+    {
+     "n": 33,
+     "note": "Dan says not to deploy the model unmonitored where harm is hard to reverse. This supports the refusal.",
+     "challenge": false
+    },
+    {
+     "n": 34,
+     "note": "Dan's north star is one prompt to production with no human stop. The harness refuses that, and this video does not change it.",
+     "challenge": false
+    },
+    {
+     "n": 37,
+     "note": "Dan says the best teams start dropping engineering review once the system is trusted. The harness keeps review on every change to production. This disagreement stands.",
+     "challenge": false
+    },
+    {
+     "n": 38,
+     "note": "The dark factory is the zero-touch run that D-017 refuses. The refusal stands.",
+     "challenge": false
+    },
+    {
+     "n": 40,
+     "note": "Dan calls the runs out-of-the-loop, but he reviews the result before the live app takes the change. Consistent with D-017.",
+     "challenge": false
+    },
+    {
+     "n": 43,
+     "note": "Dan calls zero-touch the North Star and says no one has reached it. The factory still needs a human to approve, so the refusal stands.",
+     "challenge": false
     }
    ],
    "proof": null,
@@ -941,6 +1181,11 @@
      "n": 29,
      "note": "Dan's fusion is a Pi extension. Pi is not decided for Tyler's harness.",
      "challenge": false
+    },
+    {
+     "n": 39,
+     "note": "The factory runs Pi as its only coding agent in v1. Video 14 is still the case for Pi as a harness base.",
+     "challenge": false
     }
    ],
    "proof": null,
@@ -960,7 +1205,13 @@
    "mark": "open",
    "decidedBy": "agent",
    "introducedIn": 2,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 41,
+     "note": "Whether a factory copy lives in each project or one factory serves many repos. Open; touches where harness code lives.",
+     "challenge": false
+    }
+   ],
    "proof": null,
    "check": null,
    "built": null,
@@ -1002,6 +1253,36 @@
     {
      "n": 27,
      "note": "Dan places swarms above software factories. Swarms are a tier after factories, not a replacement for them.",
+     "challenge": false
+    },
+    {
+     "n": 37,
+     "note": "Dan's core claim is to build the system that builds the system, not the feature.",
+     "challenge": false
+    },
+    {
+     "n": 38,
+     "note": "Build the system that builds the system. This is the factory decision, stated in the video's own terms.",
+     "challenge": false
+    },
+    {
+     "n": 40,
+     "note": "The video's whole argument is that the factory, not the feature, is what runs in the box.",
+     "challenge": false
+    },
+    {
+     "n": 41,
+     "note": "The plan prompt is the input that turns an empty factory into a running one.",
+     "challenge": false
+    },
+    {
+     "n": 42,
+     "note": "One factory per problem, mounted next to the work.",
+     "challenge": false
+    },
+    {
+     "n": 43,
+     "note": "The whole video is about one factory that builds review for 5,000 repos, not a review feature in each repo.",
      "challenge": false
     }
    ],
@@ -1072,6 +1353,31 @@
      "n": 30,
      "note": "A specialist is added as a new part, with its own prompt, tools, and model. The lead is not edited to add one.",
      "challenge": false
+    },
+    {
+     "n": 32,
+     "note": "Any model is replaced by config id with no agent code edit. The per-tier fallback from a second provider bears on D-081, which stays open.",
+     "challenge": false
+    },
+    {
+     "n": 34,
+     "note": "A new model is added as a new tier or step, not by editing existing steps.",
+     "challenge": false
+    },
+    {
+     "n": 35,
+     "note": "Model slots let a new model be added as config rather than by editing the workflow (C4).",
+     "challenge": false
+    },
+    {
+     "n": 42,
+     "note": "Capability layers stack on a base. New parts are added, not edits to the core.",
+     "challenge": false
+    },
+    {
+     "n": 43,
+     "note": "Reviewers are plugins with lifecycle hooks, so a new reviewer is a new file and the core is not edited.",
+     "challenge": false
     }
    ],
    "proof": "Swapping a model or adding a step is a new file; the core is untouched.",
@@ -1110,6 +1416,31 @@
     {
      "n": 30,
      "note": "Dan runs a one-minute cron on the lead during the demo. D-022 says always-on only after runs prove their value, and this video does not show that proof.",
+     "challenge": false
+    },
+    {
+     "n": 31,
+     "note": "Measure a model's real usefulness before any scheduled run depends on it.",
+     "challenge": false
+    },
+    {
+     "n": 38,
+     "note": "Three makes a pattern, then automate, and only then move to always-on. The video agrees with the rule that always-on waits for proven value.",
+     "challenge": false
+    },
+    {
+     "n": 40,
+     "note": "Dan measures each config's cost and result before deciding what to keep. That fits running in the scale phase only after the runs prove useful.",
+     "challenge": false
+    },
+    {
+     "n": 42,
+     "note": "Cron-scheduled runs wait for the value gate in D-022. The draft's answer agrees: not yet.",
+     "challenge": false
+    },
+    {
+     "n": 43,
+     "note": "The factory runs on a CI trigger or a slash command, not always on. Dan puts always-on in a lower tier.",
      "challenge": false
     }
    ],
@@ -1185,6 +1516,26 @@
      "n": 30,
      "note": "The lead changes member settings through the same surface Tyler uses. That is agentic access parity, and C3 decides the limits.",
      "challenge": false
+    },
+    {
+     "n": 39,
+     "note": "The factory's agent operates it through a skill and commands, which is agentic access.",
+     "challenge": false
+    },
+    {
+     "n": 40,
+     "note": "Dan's agent reaches each sandbox through named commands only, which is agentic access.",
+     "challenge": false
+    },
+    {
+     "n": 41,
+     "note": "Command parity for every UI action is the same idea as agents reaching systems through APIs.",
+     "challenge": false
+    },
+    {
+     "n": 42,
+     "note": "Full agent access parity: every UI control has an agent tool.",
+     "challenge": false
     }
    ],
    "proof": "Every action in a run is an API or CLI call, and a deny list blocks the destructive ones.",
@@ -1228,6 +1579,41 @@
     {
      "n": 28,
      "note": "Cost per useful output is the measure D-024 leaves open. Still open; needs a run log first.",
+     "challenge": false
+    },
+    {
+     "n": 31,
+     "note": "Cost and speed are controlled over time. A rising bill alone does not show value.",
+     "challenge": false
+    },
+    {
+     "n": 32,
+     "note": "The video treats tokenomics as the product business and sets no bill target. This video does not decide D-024.",
+     "challenge": false
+    },
+    {
+     "n": 33,
+     "note": "Dan treats cost as a poor signal of progress, which is consistent with the open question about the API bill.",
+     "challenge": false
+    },
+    {
+     "n": 34,
+     "note": "The video proposes cost per agent hour as the measure. That is a candidate for the bill question, which stays open.",
+     "challenge": false
+    },
+    {
+     "n": 35,
+     "note": "A rising API bill is not a good sign on its own. C2 records cost per run, not a bill to celebrate.",
+     "challenge": false
+    },
+    {
+     "n": 40,
+     "note": "Dan reads cost per result as a signal. The video does not say a rising bill is good, so D-024 stays open.",
+     "challenge": false
+    },
+    {
+     "n": 43,
+     "note": "Cloudflare measures cost per review and per agent and tier. That is the data the open API bill question would need.",
      "challenge": false
     }
    ],
@@ -1298,6 +1684,51 @@
      "n": 30,
      "note": "The three-round debate and the five-agent team both spend tokens. C4 and C6 decide when that spend is worth it.",
      "challenge": false
+    },
+    {
+     "n": 32,
+     "note": "The video says spend the top tier where the work is hardest. That is a per-step tier choice, not a goal to spend more tokens.",
+     "challenge": false
+    },
+    {
+     "n": 33,
+     "note": "Dan says not to min-max cost before the system works. That agrees with refusing token maxing.",
+     "challenge": false
+    },
+    {
+     "n": 34,
+     "note": "Dan's point that spending more is not a goal matches the refusal of token maxing.",
+     "challenge": false
+    },
+    {
+     "n": 35,
+     "note": "Dan agrees that more tokens are not value. Item 1 and C2 both follow from it.",
+     "challenge": false
+    },
+    {
+     "n": 37,
+     "note": "Dan says code costs no tokens and agents should not be overused. This agrees with not spending tokens for their own sake.",
+     "challenge": false
+    },
+    {
+     "n": 39,
+     "note": "Dan explicitly rejects token maxing and asks for the thousandth run, not the first.",
+     "challenge": false
+    },
+    {
+     "n": 40,
+     "note": "Dan admits some runs churn tokens with little return and asks whether they are needed. That is the check D-025 wants.",
+     "challenge": false
+    },
+    {
+     "n": 41,
+     "note": "Spend caps per run are how the harness keeps token use from becoming the goal.",
+     "challenge": false
+    },
+    {
+     "n": 42,
+     "note": "Thinking set to max and a per-minute cron both spend tokens. Dan does not name spend as a goal, but the demo does not weigh it.",
+     "challenge": false
     }
    ],
    "proof": null,
@@ -1317,7 +1748,13 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 3,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 39,
+     "note": "The install skill copies the factory into a repo with one command. Same shape as the harness rule.",
+     "challenge": false
+    }
+   ],
    "proof": "The install command on a fresh sandbox ends in SUCCESS, and a broken step ends in FAILED with the reason.",
    "check": null,
    "built": null,
@@ -1392,6 +1829,11 @@
      "n": 26,
      "note": "The one-line team launch uses a just recipe, which is the open command-runner question.",
      "challenge": false
+    },
+    {
+     "n": 40,
+     "note": "Dan drives every sandbox with just recipes. The command runner choice is still open.",
+     "challenge": false
     }
    ],
    "proof": null,
@@ -1441,6 +1883,11 @@
      "n": 27,
      "note": "Dan says the swarm is not safe even on his own M4. Swarms do not run on the host without a sandbox.",
      "challenge": false
+    },
+    {
+     "n": 40,
+     "note": "The inside orchestrator runs with permission checks skipped, but only inside the sandbox. That is the case D-030 allows.",
+     "challenge": false
     }
    ],
    "proof": null,
@@ -1475,6 +1922,11 @@
      "n": 23,
      "note": "One job per agent with only its own skill loaded is the same rule as D-031: a job is one agent file with a short prompt and tool list. This video adds a context-size check per agent.",
      "challenge": false
+    },
+    {
+     "n": 42,
+     "note": "The core four (model, prompt, tools, context limit) sit in one agent config record, which is the agent's file.",
+     "challenge": false
     }
    ],
    "proof": "A run loads one agent file by name and completes its job using only the tools listed in that file.",
@@ -1498,6 +1950,11 @@
     {
      "n": 28,
      "note": "Which eval set decides a model per domain is the D-032 question. The public proxy choice per domain stays open.",
+     "challenge": false
+    },
+    {
+     "n": 33,
+     "note": "A slot's model is chosen on Tyler's fixed task set, with leaderboards noted and not trusted. Adds a refusal when that set fails.",
      "challenge": false
     }
    ],
@@ -1557,7 +2014,13 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 5,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 43,
+     "note": "Findings are appended as one JSON line as each is produced, the same append-per-line record D-034 uses for check logs.",
+     "challenge": false
+    }
+   ],
    "proof": "After a run, the stored log for each validator lists every check with a timestamp and a pass or block result, and the entries match the run's trace.",
    "check": null,
    "built": null,
@@ -1584,6 +2047,11 @@
     {
      "n": 21,
      "note": "A builder writes and a read-only validator with no write tools checks each task. Same rule as D-035, and the draft answer agrees.",
+     "challenge": false
+    },
+    {
+     "n": 33,
+     "note": "A reviewer agent reads the diff and trace before the human review. It is read-only, like the validator.",
      "challenge": false
     }
    ],
@@ -1614,6 +2082,11 @@
      "n": 15,
      "note": "Run events land in D1, keyed by run and sequence, so a run reads back in order. D-036 keeps one record per run; this stores that run as an ordered event stream. Not contradictory, but a stretch of D-036's wording.",
      "challenge": false
+    },
+    {
+     "n": 33,
+     "note": "The run record gains an ordered trace of each tool call, blocked calls included, and each file write.",
+     "challenge": false
     }
    ],
    "proof": "A finished run has one stored record with prompt, tool-call count, start, end, and verdict, and it appears in the run list.",
@@ -1638,6 +2111,16 @@
      "n": 20,
      "note": "One question sent to several agents, answers compared. D-037 is the open fusion decision (run on several agents, merge or pick). Draft says not decided only where a wrong answer costs more than tokens, which agrees with D-037.",
      "challenge": false
+    },
+    {
+     "n": 37,
+     "note": "Parallel sandboxes racing one hotfix and keeping the first pass is the run-several-and-pick question. Stays open until run cost is measured.",
+     "challenge": false
+    },
+    {
+     "n": 40,
+     "note": "One prompt starts one isolated run per named config so results can be compared. The draft's use maps onto the open fusion question: cost and result per run is the measurement D-037 waits for.",
+     "challenge": true
     }
    ],
    "proof": null,
@@ -1661,6 +2144,11 @@
     {
      "n": 14,
      "note": "Every tool call is checked against a rules file before it runs, and blocks are logged with a reason. Same decision as D-038, which covers agent commands; this extends it to all tool calls.",
+     "challenge": false
+    },
+    {
+     "n": 33,
+     "note": "A deny list checked before each bash call is the rule check. Video 33 treats it as a floor; D-044 still holds the tool boundary as the guard.",
      "challenge": false
     }
    ],
@@ -1789,7 +2277,18 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 10,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 39,
+     "note": "Each run commits to its own branch and merges only after review. Same as the run-branch decision.",
+     "challenge": false
+    },
+    {
+     "n": 40,
+     "note": "Teardown saves the run's commit bundle before the sandbox is destroyed, so run-branch work survives the sandbox. Refines D-045.",
+     "challenge": false
+    }
+   ],
    "proof": "A run overwrites a tracked file on its branch, and a git revert of that run's commit restores the file byte for byte.",
    "check": null,
    "built": null,
@@ -1986,6 +2485,16 @@
      "n": 18,
      "note": "HTML versus markdown is the plan-format question D-055 already leaves open. The draft is open too, so no challenge.",
      "challenge": false
+    },
+    {
+     "n": 33,
+     "note": "Image-rich specs bear on the HTML-with-images option. Still open; this video does not decide it.",
+     "challenge": false
+    },
+    {
+     "n": 38,
+     "note": "Whether plans and summaries also ship as images or short media is one of the plan-format options. Open.",
+     "challenge": false
     }
    ],
    "proof": null,
@@ -2005,7 +2514,18 @@
    "mark": "use",
    "decidedBy": "agent",
    "introducedIn": 15,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 34,
+     "note": "Run record gains wall time and a cost-per-completed-run row, beside the per-call cost.",
+     "challenge": false
+    },
+    {
+     "n": 35,
+     "note": "Each step's model, input and output tokens, and cost go into the run record.",
+     "challenge": false
+    }
+   ],
    "proof": "A run that calls a text model and an image model shows two cost lines, and the run total equals their sum.",
    "check": null,
    "built": null,
@@ -2351,7 +2871,13 @@
    "mark": "open",
    "decidedBy": "agent",
    "introducedIn": 21,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 39,
+     "note": "Which store holds run records. Still open; the choice must be a Cloudflare store.",
+     "challenge": false
+    }
+   ],
    "proof": null,
    "check": null,
    "built": null,
@@ -2374,6 +2900,11 @@
      "n": 25,
      "note": "Only workers write, and the harness refuses writes from orchestrator and leads. That is D-074's write scope applied to leads, which have none.",
      "challenge": false
+    },
+    {
+     "n": 39,
+     "note": "Each agent declares the repo paths it may write, and the gate code is protected from agents. Same write-scope decision.",
+     "challenge": false
     }
    ],
    "proof": "A write by one agent outside its scope is refused and logged, and the same write inside its scope is saved.",
@@ -2393,7 +2924,13 @@
    "mark": "open",
    "decidedBy": "agent",
    "introducedIn": 22,
-   "touchedBy": [],
+   "touchedBy": [
+    {
+     "n": 35,
+     "note": "A classifier picks each step's model. Still open; judge it once slots and run records exist, as this video says.",
+     "challenge": false
+    }
+   ],
    "proof": null,
    "check": null,
    "built": null,
@@ -2481,6 +3018,11 @@
     {
      "n": 27,
      "note": "Same decision as video 24's spend cap: a run has a dollar and token cap from config, and the Worker stops model calls at the cap.",
+     "challenge": false
+    },
+    {
+     "n": 41,
+     "note": "Generalizes the debate's time and spend caps to every run and every subagent, all set in config. Same cap decision.",
      "challenge": false
     }
    ],
@@ -2631,6 +3173,31 @@
      "n": 30,
      "note": "Per-role model tier is the stack decision: each role names its tier in config. Whether the lead takes the strongest tier stays open.",
      "challenge": false
+    },
+    {
+     "n": 32,
+     "note": "Same decision: each step names a tier and config maps the tier to a model. Video 32 adds the three tier names.",
+     "challenge": false
+    },
+    {
+     "n": 34,
+     "note": "The top tier is for planning and the hardest steps only. Consistent with per-step tiers.",
+     "challenge": false
+    },
+    {
+     "n": 35,
+     "note": "Steps name a slot and config maps each slot to a model. Same as D-086.",
+     "challenge": false
+    },
+    {
+     "n": 40,
+     "note": "A named model stack per run, as well as per step. The choice lives in config, not code.",
+     "challenge": false
+    },
+    {
+     "n": 43,
+     "note": "Each agent gets a tier (top, standard, or light) in config, so the model is chosen by job. Same as a stack chosen by step.",
+     "challenge": false
     }
    ],
    "proof": "A workflow with two steps runs on two different models set in config, and the run log names the model used for each step.",
@@ -2706,6 +3273,252 @@
    "introducedIn": 30,
    "touchedBy": [],
    "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-091",
+   "key": "wall-clock-metric",
+   "slot": null,
+   "area": "measure",
+   "short": "Wall-clock per model call",
+   "question": "Does every model call record its end-to-end wall-clock time, cold start included?",
+   "answer": "Yes. Each call stores its wall time, with cold and warm calls kept apart, next to tokens and score.",
+   "why": "Tokens per second hides the wait. The harness has to show how long a person or a run actually waits.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 31,
+   "touchedBy": [
+    {
+     "n": 32,
+     "note": "Same measure: wall time per call, here as the number that decides a model choice.",
+     "challenge": false
+    }
+   ],
+   "proof": "A run that calls one model cold and then warm stores two wall times, and the cold one is larger.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-092",
+   "key": "local-context-ceiling",
+   "slot": null,
+   "area": "local",
+   "short": "Local prompt size limit",
+   "question": "What is the largest prompt the harness sends to a local model?",
+   "answer": "Not decided. The limit comes from a sweep on Tyler's own hardware, not from Dan's numbers.",
+   "why": "Dan's curve falls off between 8K and 16K on an M5 Max. Tyler's hosts may differ, so the number has to be measured there.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 31,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-093",
+   "key": "local-model-runtime",
+   "slot": "local-model-runtime",
+   "area": "local",
+   "short": "Local model runtime",
+   "question": "Which runtime serves the local models behind the tunnel?",
+   "answer": "Not decided. MLX is faster on Apple silicon. Ollama and GGUF are the other path. A decision waits for the runtime test on a real host.",
+   "why": "The tunnel reaches a host, and the host needs one runtime. The choice changes speed a lot.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 31,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-094",
+   "key": "commodity-or-ip-work",
+   "slot": null,
+   "area": "data",
+   "short": "Tag each run commodity or IP",
+   "question": "Does each run carry a commodity or IP tag before its first prompt?",
+   "answer": "Not decided. Tyler would first pick the test, then set the tag at run start from it.",
+   "why": "Model routing for IP work depends on the tag, and Dan's test is the only sorter offered so far.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 36,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-095",
+   "key": "no-overseas-api-for-ip",
+   "slot": null,
+   "area": "data",
+   "short": "No overseas APIs for IP work",
+   "question": "May IP-tagged work go to discounted overseas model APIs?",
+   "answer": "No.",
+   "why": "Dan's warning: the terms there cannot be reliably enforced. It covers IP work only, not commodity work.",
+   "mark": "refuse",
+   "decidedBy": "agent",
+   "introducedIn": 36,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-096",
+   "key": "workflow-per-work-type",
+   "slot": null,
+   "area": "factory",
+   "short": "A workflow per work type",
+   "question": "Does each kind of work get its own named workflow, picked by a router?",
+   "answer": "Yes. Chore, bug, feature, and hotfix each start a different named Cloudflare Workflow.",
+   "why": "One general workflow mixes risk levels. Named workflows let the chores stay cheap and the hotfixes stay careful.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 37,
+   "touchedBy": [],
+   "proof": "A chore ticket and a bug ticket each start a different named Workflow, and the run log shows which one ran.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-097",
+   "key": "first-run-scope",
+   "slot": null,
+   "area": "scope",
+   "short": "Smallest scope for a new repo",
+   "question": "Does a run in a repo with no prior runs get the smallest scope?",
+   "answer": "Yes. Its first run is limited to one file and waits at review.",
+   "why": "The video says go down when the domain or system is unfamiliar. The harness knows nothing about a repo until a run has passed in it.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 38,
+   "touchedBy": [],
+   "proof": "The first run in a new repo is recorded with scope file, and its workflow pauses at the review step.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-098",
+   "key": "sandbox-provider-choice",
+   "slot": "sandbox-provider",
+   "area": "sandbox",
+   "short": "Which sandbox runs a run",
+   "question": "Does a run need a full VM, or is a Cloudflare Sandbox container enough?",
+   "answer": "Not decided. Cloudflare Sandbox is the default candidate, since Cloudflare carries the infra under D-001. Dan argues a container gives isolation but not autonomy, and his runs last about 45 minutes on a VM.",
+   "why": "The harness must keep a run alive for a full pass of the life cycle. If a Cloudflare Sandbox cannot do that and still hold a real dev environment, the harness needs a different sandbox provider.",
+   "mark": "open",
+   "decidedBy": "agent",
+   "introducedIn": 40,
+   "touchedBy": [],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-099",
+   "key": "run-credential-per-run",
+   "slot": null,
+   "area": "security",
+   "short": "A key per run, revoked after",
+   "question": "Does each sandbox get its own model key with a spend cap, revoked when the run ends?",
+   "answer": "Yes. A run's key is minted with a cap, lives only in that sandbox, and is revoked at teardown. The host's admin key never enters a sandbox.",
+   "why": "The harness calls models through Cloudflare AI Gateway. A key that is scoped and capped keeps one run's spend and leaks contained.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 40,
+   "touchedBy": [],
+   "proof": "After a run's teardown, its key is gone from the gateway's key list, its spend is recorded before the revoke, and the admin key appears in no sandbox file.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-100",
+   "key": "tool-call-summaries",
+   "slot": null,
+   "area": "observability",
+   "short": "Tool call summaries in the run log",
+   "question": "Does each run summarize its tool calls for review?",
+   "answer": "Yes. A cheap model writes a one-line summary of each tool call into the run log, through AI Gateway.",
+   "why": "Tyler reads a run at its end (D-010), so the log must be readable at a glance. A cheap model keeps this cheap while the factory is in development (D-003).",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 41,
+   "touchedBy": [],
+   "proof": "A finished run's log has one readable summary line per tool call, and the summary model is named in config.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-101",
+   "key": "agent-edits-own-limits",
+   "slot": null,
+   "area": "control",
+   "short": "Agents cannot raise their own limits",
+   "question": "Can an agent change its own budget, model, or summary settings?",
+   "answer": "No. An agent reads its limits. A person sets them, outside the run.",
+   "why": "An agent that raises its own spend cap can exceed D-025 without anyone noticing. Limits belong to the person who reviews the run.",
+   "mark": "refuse",
+   "decidedBy": "agent",
+   "introducedIn": 41,
+   "touchedBy": [
+    {
+     "n": 42,
+     "note": "Agent cannot change its own tool set or thinking level; only the person's config does. Same decision as video 41's C4.",
+     "challenge": false
+    }
+   ],
+   "proof": null,
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-102",
+   "key": "risk-sized-team",
+   "slot": null,
+   "area": "factory",
+   "short": "Team size by change size",
+   "question": "Does the size of a change decide how many reviewers run?",
+   "answer": "Yes. The run counts lines and files first, then starts a small or full team. A typo fix never gets the full team.",
+   "why": "It keeps the cost of a run in line with the risk of the change, which is the tokenomics Dan ranks highest.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 43,
+   "touchedBy": [],
+   "proof": "A one-line change starts two agents and a large change starts the full set, and both counts show in the run log.",
+   "check": null,
+   "built": null,
+   "tried": []
+  },
+  {
+   "id": "D-103",
+   "key": "diff-slices-by-file",
+   "slot": null,
+   "area": "context",
+   "short": "Diff slices by domain",
+   "question": "Does each reviewer read the whole diff?",
+   "answer": "No. The run writes the diff to files once, and each reviewer gets a path to the slice for its domain.",
+   "why": "Without slicing, every extra agent multiplies the token cost of the change. Passing paths keeps the context small.",
+   "mark": "use",
+   "decidedBy": "agent",
+   "introducedIn": 43,
+   "touchedBy": [],
+   "proof": "Each reviewer's input is a file path to its own slice, and its token count is below the count for the whole diff.",
    "check": null,
    "built": null,
    "tried": []
