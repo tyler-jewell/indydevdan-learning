@@ -106,7 +106,7 @@
    "at": "28:49",
    "mark": "use",
    "why": "The run is short-lived by design. The harness keeps the commits, not the VM, which matches the harvest step in C4.",
-   "decision": "D-045"
+   "decision": "D-009"
   },
   {
    "item": "Use the data from each run to decide which stack to keep",
@@ -154,7 +154,6 @@
    "D-029",
    "D-030",
    "D-037",
-   "D-045",
    "D-086"
   ]
  },
@@ -170,9 +169,8 @@
   ],
   "implements": [
    "D-099",
-   "D-045",
-   "D-086",
    "D-009",
+   "D-086",
    "D-020"
   ],
   "status": "specified",

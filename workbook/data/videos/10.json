@@ -88,7 +88,7 @@
    "at": "16:16",
    "mark": "use",
    "why": "Writes to a run's own branch can be rolled back. Harness writes should land there so a bad overwrite is a revert.",
-   "decision": "D-045"
+   "decision": "D-009"
   },
   {
    "item": "Level four leaks through npm test and file writes",
@@ -153,7 +153,6 @@
  "decisions": {
   "introduces": [
    "D-044",
-   "D-045",
    "D-046"
   ],
   "touches": [
@@ -177,7 +176,6 @@
   ],
   "implements": [
    "D-023",
-   "D-045",
    "D-009"
   ],
   "status": "specified",

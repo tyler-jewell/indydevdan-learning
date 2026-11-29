@@ -97,14 +97,14 @@
    "at": "14:43",
    "mark": "use",
    "why": "Each credential has a CLI and an SDK example, so the harness can compare both paths before choosing one.",
-   "decision": "D-043"
+   "decision": "D-036"
   },
   {
    "item": "apiKeySource and rate-limit event show the billed credential",
    "at": "17:54",
    "mark": "use",
    "why": "A run can record its own credential from the stream. The harness can check the record instead of trusting config.",
-   "decision": "D-043"
+   "decision": "D-036"
   },
   {
    "item": "Unset the API key or it overrides the OAuth token",
@@ -142,13 +142,13 @@
   "introduces": [
    "D-040",
    "D-041",
-   "D-042",
-   "D-043"
+   "D-042"
   ],
   "touches": [
    "D-001",
    "D-003",
-   "D-016"
+   "D-016",
+   "D-036"
   ]
  },
  "implementation": {
@@ -163,7 +163,7 @@
   ],
   "implements": [
    "D-040",
-   "D-043"
+   "D-036"
   ],
   "status": "specified",
   "builtOn": null,

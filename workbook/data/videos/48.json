@@ -123,7 +123,7 @@
    "at": "18:30",
    "mark": "use",
    "why": "A crash resumes at the last finished step, and finished work is not paid for twice. This is the checkpointed run in the candidate below.",
-   "decision": "D-105"
+   "decision": "D-001"
   },
   {
    "item": "Watch the tokens, use cheap models",
@@ -149,6 +149,7 @@
    "D-111"
   ],
   "touches": [
+   "D-001",
    "D-002",
    "D-008",
    "D-009",
@@ -158,8 +159,7 @@
    "D-022",
    "D-023",
    "D-025",
-   "D-075",
-   "D-105"
+   "D-075"
   ]
  },
  "implementation": {
@@ -173,7 +173,7 @@
    "I-41"
   ],
   "implements": [
-   "D-105",
+   "D-001",
    "D-110",
    "D-008",
    "D-022"

@@ -70,7 +70,7 @@
    "at": "5:54",
    "mark": "use",
    "why": "Reasoning tokens make a fast model slow to finish. The harness should record wall time for each step.",
-   "decision": "D-091"
+   "decision": "D-056"
   },
   {
    "item": "Each tier down costs about five times less",
@@ -139,8 +139,8 @@
    "D-021",
    "D-024",
    "D-025",
-   "D-086",
-   "D-091"
+   "D-056",
+   "D-086"
   ]
  },
  "implementation": {
@@ -156,7 +156,7 @@
   "implements": [
    "D-086",
    "D-021",
-   "D-091"
+   "D-056"
   ],
   "status": "specified",
   "builtOn": null,

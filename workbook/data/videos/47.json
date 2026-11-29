@@ -84,14 +84,14 @@
    "at": "9:48",
    "mark": "use",
    "why": "A run is a set of phases. If one phase fails, it repeats from its committed checkpoint instead of starting over.",
-   "decision": "D-105"
+   "decision": "D-001"
   },
   {
    "item": "Every model call and tool call is a task",
    "at": "14:22",
    "mark": "use",
    "why": "Each step is a record that can be replayed or resumed. Cloudflare Durable Objects can hold this record per run.",
-   "decision": "D-105"
+   "decision": "D-001"
   },
   {
    "item": "Disconnect the agent from the client",
@@ -160,8 +160,7 @@
    "D-017",
    "D-018",
    "D-022",
-   "D-030",
-   "D-105"
+   "D-030"
   ]
  },
  "implementation": {
@@ -175,7 +174,7 @@
    "I-26"
   ],
   "implements": [
-   "D-105",
+   "D-001",
    "D-010",
    "D-109"
   ],

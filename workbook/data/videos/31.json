@@ -69,14 +69,14 @@
    "at": "2:22",
    "mark": "use",
    "why": "The first call loads the model into memory. A harness run that skips the warm-up records a cold number as if it were normal.",
-   "decision": "D-091"
+   "decision": "D-056"
   },
   {
    "item": "Wall-clock time is the number that matters",
    "at": "3:18",
    "mark": "use",
    "why": "The harness scores every model call by end-to-end time, including cold start, not only by tokens per second.",
-   "decision": "D-091"
+   "decision": "D-056"
   },
   {
    "item": "Several machines stream results into one dashboard",
@@ -155,7 +155,6 @@
  ],
  "decisions": {
   "introduces": [
-   "D-091",
    "D-092",
    "D-093"
   ],
@@ -164,7 +163,8 @@
    "D-003",
    "D-016",
    "D-022",
-   "D-024"
+   "D-024",
+   "D-056"
   ]
  },
  "implementation": {
@@ -178,7 +178,7 @@
    "I-15"
   ],
   "implements": [
-   "D-091",
+   "D-056",
    "D-002"
   ],
   "status": "specified",

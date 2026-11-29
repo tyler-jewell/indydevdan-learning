@@ -111,7 +111,7 @@
    "at": "20:58",
    "mark": "use",
    "why": "Dan names this as the gap. The harness needs a branch and a sandbox per run before any agent edits code.",
-   "decision": "D-045"
+   "decision": "D-009"
   },
   {
    "item": "Tests run right after the build; failures go back",
@@ -171,7 +171,6 @@
    "D-023",
    "D-025",
    "D-026",
-   "D-045",
    "D-073",
    "D-074"
   ]
@@ -190,9 +189,8 @@
   "implements": [
    "D-011",
    "D-074",
-   "D-045",
-   "D-008",
-   "D-009"
+   "D-009",
+   "D-008"
   ],
   "status": "specified",
   "builtOn": null,

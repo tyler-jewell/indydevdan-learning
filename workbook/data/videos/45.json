@@ -65,7 +65,7 @@
    "at": "6:47",
    "mark": "use",
    "why": "The run state has to live on Cloudflare, not on Tyler's machine. This is the first thing a run needs.",
-   "decision": "D-105"
+   "decision": "D-001"
   },
   {
    "item": "Durable agents keep memory across runs",
@@ -120,10 +120,10 @@
  "repos": [],
  "decisions": {
   "introduces": [
-   "D-105",
    "D-106"
   ],
   "touches": [
+   "D-001",
    "D-009",
    "D-010",
    "D-011",
@@ -144,7 +144,7 @@
    "I-11"
   ],
   "implements": [
-   "D-105",
+   "D-001",
    "D-010"
   ],
   "status": "specified",

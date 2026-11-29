@@ -109,7 +109,7 @@
    "at": "22:57",
    "mark": "use",
    "why": "The orchestrator should be woken by an event when an agent exits, not by a loop that checks each agent.",
-   "decision": "D-083"
+   "decision": "D-069"
   },
   {
    "item": "A just recipe boots a whole team in one line",
@@ -138,8 +138,7 @@
  ],
  "decisions": {
   "introduces": [
-   "D-082",
-   "D-083"
+   "D-082"
   ],
   "touches": [
    "D-008",
@@ -148,6 +147,7 @@
    "D-023",
    "D-029",
    "D-033",
+   "D-069",
    "D-076"
   ]
  },
@@ -164,7 +164,7 @@
   ],
   "implements": [
    "D-082",
-   "D-083"
+   "D-069"
   ],
   "status": "specified",
   "builtOn": null,

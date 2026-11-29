@@ -77,7 +77,7 @@
    "at": "5:02",
    "mark": "use",
    "why": "A log per validator is how Tyler reads what an agent checked. This is C3.",
-   "decision": "D-034"
+   "decision": "D-036"
   },
   {
    "item": "One purpose per agent",
@@ -134,7 +134,7 @@
  ],
  "decisions": {
   "introduces": [
-   "D-034"
+   "D-036"
   ],
   "touches": [
    "D-008",
@@ -157,7 +157,7 @@
   ],
   "implements": [
    "D-011",
-   "D-034"
+   "D-036"
   ],
   "status": "specified",
   "builtOn": null,

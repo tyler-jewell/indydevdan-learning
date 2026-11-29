@@ -77,7 +77,7 @@
    "at": "12:23",
    "mark": "use",
    "why": "A line-per-finding file stays readable while the run is still going. It gives the harness live progress and a partial result if a run dies.",
-   "decision": "D-034"
+   "decision": "D-036"
   },
   {
    "item": "Three model tiers chosen by job",
@@ -145,7 +145,7 @@
    "D-021",
    "D-022",
    "D-024",
-   "D-034",
+   "D-036",
    "D-086"
   ]
  },
@@ -164,7 +164,7 @@
    "D-086",
    "D-102",
    "D-103",
-   "D-034",
+   "D-036",
    "D-008"
   ],
   "status": "specified",

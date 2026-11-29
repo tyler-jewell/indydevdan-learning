@@ -82,7 +82,7 @@
    "at": "8:53",
    "mark": "use",
    "why": "The note is the handoff from one context to the next. A compaction alone loses the next action.",
-   "decision": "D-066"
+   "decision": "D-064"
   },
   {
    "item": "Price doubles past a context tier",
@@ -117,7 +117,7 @@
    "at": "25:46",
    "mark": "use",
    "why": "The handoff is what makes the restart work with no human message in between.",
-   "decision": "D-066"
+   "decision": "D-064"
   },
   {
    "item": "Extensions added, core left alone",
@@ -140,8 +140,7 @@
  "decisions": {
   "introduces": [
    "D-064",
-   "D-065",
-   "D-066"
+   "D-065"
   ],
   "touches": [
    "D-010",
@@ -163,7 +162,6 @@
   ],
   "implements": [
    "D-064",
-   "D-066",
    "D-059"
   ],
   "status": "specified",

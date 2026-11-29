@@ -98,7 +98,7 @@
    "at": "24:51",
    "mark": "use",
    "why": "A second agent tests what the first one said it did. D-011 covers lint and tests. This covers claims, which tests miss.",
-   "decision": "D-057"
+   "decision": "D-035"
   },
   {
    "item": "Context limits and model mix",
@@ -151,7 +151,7 @@
    "D-016",
    "D-023",
    "D-031",
-   "D-057"
+   "D-035"
   ]
  },
  "implementation": {

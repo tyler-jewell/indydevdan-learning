@@ -109,7 +109,7 @@
    "at": "41:33",
    "mark": "use",
    "why": "Every change to a plan adds a row. Nothing is overwritten, so the plan keeps its history across runs.",
-   "decision": "D-063"
+   "decision": "D-062"
   },
   {
    "item": "Build reads the plan and marks each task",
@@ -152,8 +152,7 @@
  ],
  "decisions": {
   "introduces": [
-   "D-062",
-   "D-063"
+   "D-062"
   ],
   "touches": [
    "D-010",
@@ -178,7 +177,6 @@
   ],
   "implements": [
    "D-062",
-   "D-063",
    "D-020"
   ],
   "status": "specified",

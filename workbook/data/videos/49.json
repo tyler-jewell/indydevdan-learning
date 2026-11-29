@@ -70,7 +70,7 @@
    "at": "6:21",
    "mark": "use",
    "why": "Dan says that when a model learns another model's name, it starts to act strangely. The harness passes aliases between slots.",
-   "decision": "D-112"
+   "decision": "D-086"
   },
   {
    "item": "Let agents debate in rounds",
@@ -140,9 +140,7 @@
   }
  ],
  "decisions": {
-  "introduces": [
-   "D-112"
-  ],
+  "introduces": [],
   "touches": [
    "D-009",
    "D-010",
@@ -154,6 +152,7 @@
    "D-025",
    "D-037",
    "D-085",
+   "D-086",
    "D-090"
   ]
  },
@@ -168,7 +167,7 @@
    "I-32"
   ],
   "implements": [
-   "D-112",
+   "D-086",
    "D-003"
   ],
   "status": "specified",

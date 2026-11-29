@@ -70,7 +70,7 @@
    "at": "7:25",
    "mark": "use",
    "why": "The template is the thing the harness clones. Its spec and log must live beside it.",
-   "decision": "D-063"
+   "decision": "D-062"
   },
   {
    "item": "Clone a new empty template from Level 3",
@@ -84,7 +84,7 @@
    "at": "12:45",
    "mark": "use",
    "why": "Tyler can read every decision made against a template after the fact.",
-   "decision": "D-063"
+   "decision": "D-062"
   },
   {
    "item": "The human accepts a template change before it is committed",
@@ -145,7 +145,7 @@
    "D-023",
    "D-030",
    "D-033",
-   "D-063",
+   "D-062",
    "D-076"
   ]
  },
@@ -161,7 +161,7 @@
   ],
   "implements": [
    "D-104",
-   "D-063"
+   "D-062"
   ],
   "status": "specified",
   "builtOn": null,

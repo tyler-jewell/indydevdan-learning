@@ -83,14 +83,14 @@
    "at": "7:09",
    "mark": "use",
    "why": "A gap is a result, not a silent pass. Tyler reads the gaps at the review, and they feed the next version of the check.",
-   "decision": "D-058"
+   "decision": "D-035"
   },
   {
    "item": "Claims split into atoms",
    "at": "9:40",
    "mark": "use",
    "why": "The verifier breaks each builder claim into facts it can prove. Those facts are what the check runs against.",
-   "decision": "D-057"
+   "decision": "D-035"
   },
   {
    "item": "Review is the binding limit",
@@ -125,10 +125,7 @@
   }
  ],
  "decisions": {
-  "introduces": [
-   "D-057",
-   "D-058"
-  ],
+  "introduces": [],
   "touches": [
    "D-008",
    "D-009",
@@ -150,9 +147,7 @@
    "I-07"
   ],
   "implements": [
-   "D-035",
-   "D-057",
-   "D-058"
+   "D-035"
   ],
   "status": "specified",
   "builtOn": null,

@@ -64,14 +64,14 @@
    "at": "8:56",
    "mark": "use",
    "why": "The record guides the agent. It never overrides what the code does.",
-   "decision": "D-068"
+   "decision": "D-067"
   },
   {
    "item": "Validate the record against the code",
    "at": "10:08",
    "mark": "use",
    "why": "Each run checks its claims against the code before it reports, so a stale record shows up as a disagreement.",
-   "decision": "D-068"
+   "decision": "D-067"
   },
   {
    "item": "Three agents answer one question",
@@ -113,7 +113,6 @@
  "decisions": {
   "introduces": [
    "D-067",
-   "D-068",
    "D-069"
   ],
   "touches": [
@@ -137,7 +136,6 @@
   ],
   "implements": [
    "D-067",
-   "D-068",
    "D-021"
   ],
   "status": "specified",
