@@ -1,0 +1,188 @@
+{
+ "n": 11,
+ "name": "Agents on their own device",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan's point is that a terminal agent is boxed in. It can run commands, but it cannot open an app, click a button, or see the screen. He gives his agent its own Mac and two CLIs for it: Steer for the GUI, with screenshots, OCR, and clicks, and Drive for tmux terminals. A small job server takes prompts over HTTP and starts a Claude Code agent for each one.",
+  "A job works like this. A prompt arrives at the listen server and becomes a YAML job file. A worker starts a visible agent session. The agent writes short progress lines into that file as it works, then a summary, then cleans up the windows and processes it opened. The person can read the file, or the agent can be told to send its proof back, such as screenshots and a text file of results.",
+  "Why it matters for Tyler: the useful part is not the device. It is the record. A run that writes its own status, its own proof, and its own cleanup can be checked without watching it. Dan's worker also skips permission checks to get that unattended loop. The harness will not copy that step on Tyler's machine (D-030), so the same record has to come from a sandbox instead."
+ ],
+ "frames": [
+  {
+   "t": "2:59",
+   "file": "frames/000177.863.jpg",
+   "alt": "A Mac screen with a terminal running the listen server beside a Finder window",
+   "caption": "The listen server runs in a terminal and waits for jobs over HTTP."
+  },
+  {
+   "t": "18:00",
+   "file": "frames/001057.294.jpg",
+   "alt": "A code editor with the repo file tree open",
+   "caption": "The repo splits into a job server, a client, and two CLIs, each one small."
+  },
+  {
+   "t": "20:24",
+   "file": "frames/001215.394.jpg",
+   "alt": "A code file listing commands for sending jobs and driving the devices",
+   "caption": "Repeat runs are one-line commands, which makes a run easy to repeat."
+  },
+  {
+   "t": "24:03",
+   "file": "frames/001442.663.jpg",
+   "alt": "Title card that reads VIBE CODING",
+   "caption": "Dan's contrast: vibe coding is not knowing and not looking. Agentic engineering is knowing what the agent did."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/mac-mini-agent/apps/listen/main.py",
+   "note": "The HTTP surface: submit a job, read a job, list jobs, stop a job. This is the trigger layer."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/mac-mini-agent/apps/listen/worker.py",
+   "note": "Starts the agent in a tmux session with sentinel markers and polls for completion. Line 108 runs claude with permission checks skipped, which the harness will not copy on Tyler's machine."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/mac-mini-agent/.claude/agents/listen-drive-and-steer-system-prompt.md",
+   "note": "The three workflows every run follows: work with progress lines, write a summary, then clean up what it started."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/mac-mini-agent/.claude/skills/drive/SKILL.md",
+   "note": "How an agent drives terminals. Useful as the smallest example of a skill that wraps one CLI."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Terminal agents are boxed in",
+   "at": "0:00",
+   "mark": null,
+   "why": "Context for why a run needs more than a shell. Not a decision.",
+   "decision": null
+  },
+  {
+   "item": "Give the agent its own device",
+   "at": "0:46",
+   "mark": "use",
+   "why": "The harness already runs each agent in its own sandbox. Dan's device is the same idea on a Mac, which is why a host reached over the tunnel may matter later.",
+   "decision": "D-009"
+  },
+  {
+   "item": "Listen takes jobs over HTTP",
+   "at": "2:59",
+   "mark": "open",
+   "why": "Runs need a way in. Dan uses an HTTP endpoint. The entry point is still open for Tyler, but a job record only makes sense once a run can be started and read over HTTP.",
+   "decision": "D-015"
+  },
+  {
+   "item": "The dangerous shortcut",
+   "at": "5:22",
+   "mark": "refuse",
+   "why": "Dan calls the skipped-permission approach dangerous. His worker still uses it. The harness refuses it on Tyler's machine, so unattended runs need a disposable sandbox instead.",
+   "decision": "D-030"
+  },
+  {
+   "item": "Two skills and four CLIs",
+   "at": "5:33",
+   "mark": null,
+   "why": "The whole device layer is four small CLIs and two skills. A useful shape for Tyler's own tool set, though his CLIs will reach Cloudflare, not a Mac.",
+   "decision": null
+  },
+  {
+   "item": "Tyler never touches the device",
+   "at": "7:54",
+   "mark": "use",
+   "why": "Dan says he will not fix the device by hand, only teach the agent to fix it. Tyler's harness keeps review in the loop before anything ships.",
+   "decision": "D-010"
+  },
+  {
+   "item": "A YAML job file scales to many devices",
+   "at": "9:27",
+   "mark": "use",
+   "why": "One record per run, written by the run, is what lets many hosts work the same way. The harness keeps that idea, but stores the record in a Durable Object, not a local file.",
+   "decision": "D-036"
+  },
+  {
+   "item": "Proof of work: screenshots and a summary",
+   "at": "12:50",
+   "mark": "use",
+   "why": "Each run has to show what it changed. The harness stores that proof with the run, so Tyler can check it without watching.",
+   "decision": "D-047"
+  },
+  {
+   "item": "Commands call other commands",
+   "at": "14:01",
+   "mark": null,
+   "why": "Repeat runs are one-line commands. Useful for Tyler's own command runner, which is still open (D-029).",
+   "decision": null
+  },
+  {
+   "item": "Steer and Drive as the device layer",
+   "at": "18:00",
+   "mark": "use",
+   "why": "GUI control and terminal control are separate CLIs. The harness will reach a Mac only through a tunnel, and only if a task needs one (C5).",
+   "decision": "D-023"
+  },
+  {
+   "item": "The agent cleans up after itself",
+   "at": "22:27",
+   "mark": "use",
+   "why": "Dan's runs close windows and kill processes they started. Without this, sandboxes fill with stale processes between runs.",
+   "decision": "D-009"
+  },
+  {
+   "item": "Know what the agent did, so you do not have to look",
+   "at": "24:03",
+   "mark": "use",
+   "why": "This is the proof rule. A run must show its evidence so the reviewer can trust it, which is the check that D-011 asks for.",
+   "decision": "D-011"
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/mac-mini-agent",
+   "href": "https://github.com/disler/mac-mini-agent",
+   "local": "/Users/mbp/workspaces/disler/mac-mini-agent",
+   "mark": "open",
+   "why": "Steer and Drive are Mac-only and need a real host, so the harness cannot use them yet. The job record, proof bundle, and cleanup patterns are the candidates to take from it. Whether a host is part of the harness waits on the tunnel decision (D-002).",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-047",
+   "D-048"
+  ],
+  "touches": [
+   "D-002",
+   "D-009",
+   "D-010",
+   "D-011",
+   "D-015",
+   "D-023",
+   "D-030",
+   "D-036"
+  ]
+ },
+ "implementation": {
+  "id": "I-11",
+  "title": "Job record and proof bundle",
+  "what": "A Worker accepts a job over HTTP and writes its record to a Durable Object. The run goes in a Cloudflare Sandbox, saves its proof files to R2 under the job id, and kills every process it started before it reports done.",
+  "doneWhen": "A job submitted over HTTP shows progress lines while it runs. When it ends, the record holds a summary, R2 has a proof file for each changed item, and no sandbox process is tagged with its job id.",
+  "check": null,
+  "dependsOn": [
+   "I-07",
+   "I-10"
+  ],
+  "implements": [
+   "D-036",
+   "D-047",
+   "D-009"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}

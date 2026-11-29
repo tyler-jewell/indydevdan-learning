@@ -1,0 +1,174 @@
+{
+ "n": 15,
+ "name": "Measure agent runs",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan's point is that you cannot improve an agent you do not measure. He streams every event from a Pi coding agent to a central server: each turn, tool call, model change, and cost line. A small UI reads those events back, so the developer can see what the agent did and what it cost.",
+  "The capture is a drop-in extension. It hooks the agent's lifecycle, batches events, and sends them to the server with retries. The agent itself does not change. The server stores each event once, keyed by session and sequence, so a resend does not duplicate a row.",
+  "The payoff is the trade-off between performance, speed, and cost. He compares markdown, HTML, and image-backed plans on the same prompt and reads the token and time numbers side by side. Measuring is the step before any eval or any always-on agent."
+ ],
+ "frames": [
+  {
+   "t": "1:50",
+   "file": "frames/000109.000.jpg",
+   "alt": "Diagram of many agents feeding one observability server, with a developer view on the right",
+   "caption": "The server takes events in and feeds the view the developer reads."
+  },
+  {
+   "t": "12:05",
+   "file": "frames/000723.364.jpg",
+   "alt": "Steelman web app showing an investment blueprint with a bar chart",
+   "caption": "The product agent's output. Its run is one of the runs the tool measures."
+  },
+  {
+   "t": "17:45",
+   "file": "frames/001050.364.jpg",
+   "alt": "Steelman architecture page rendered from an HTML spec",
+   "caption": "An HTML spec rendered in the browser. This is the kind of plan the format trial compares."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-agent-observability/extension/pi-observability.ts",
+   "note": "Hooks the Pi lifecycle, batches up to 50 events, and retries with backoff. This is the capture pattern behind C2."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-agent-observability/apps/observability/db.ts",
+   "note": "INSERT OR IGNORE on a unique (session, seq) index. The idempotent write behind C1."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-agent-observability/shared/types.ts",
+   "note": "The ObsEvent union of 16 event types. The wire format a harness store would share."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-agent-observability/.claude/skills/htmlvspec/SKILL.md",
+   "note": "One of the four plan skills. The HTML-with-images spec the video compares against markdown."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Observability is a server, an event stream, and a UI",
+   "at": "1:46",
+   "mark": "use",
+   "why": "The harness needs the same three parts. The store on Cloudflare is the piece that has to exist first.",
+   "decision": "D-036"
+  },
+  {
+   "item": "Cost, tokens per second, and context per agent run",
+   "at": "6:32",
+   "mark": "use",
+   "why": "Every run needs a cost line the harness can total. Tyler's runs will not be judged by vibes.",
+   "decision": "D-056"
+  },
+  {
+   "item": "Judge models by cost per intelligence, not cost per token",
+   "at": "8:08",
+   "mark": "open",
+   "why": "A rising bill alone does not say much. The open question on the API bill stays open until the runs are measured.",
+   "decision": "D-024"
+  },
+  {
+   "item": "Events stream to a server that stores them, so a refresh replays them",
+   "at": "8:56",
+   "mark": "use",
+   "why": "The store must keep the full event list, not only the last state, so a run can be read back later.",
+   "decision": "D-036"
+  },
+  {
+   "item": "Read the real system prompt from the start event",
+   "at": "9:54",
+   "mark": null,
+   "why": "The harness should record what each agent was given on boot, including templated and skill text.",
+   "decision": null
+  },
+  {
+   "item": "Same prompt, three spec formats, measured side by side",
+   "at": "16:05",
+   "mark": "open",
+   "why": "The plan format is a real choice. The harness measures it before it picks one.",
+   "decision": "D-055"
+  },
+  {
+   "item": "Image generation cost is missing from the tool",
+   "at": "17:41",
+   "mark": "use",
+   "why": "The harness counts image calls too. A run with an image model shows that cost as its own line.",
+   "decision": "D-056"
+  },
+  {
+   "item": "Tokenomics: spend tokens, make them useful, then capture value",
+   "at": "20:49",
+   "mark": "refuse",
+   "why": "Spending more tokens is not the goal. The harness reports useful output, not token volume.",
+   "decision": "D-025"
+  },
+  {
+   "item": "An extension captures events without changing the agent",
+   "at": "21:36",
+   "mark": "use",
+   "why": "Capture is added from outside the agent, the same way the harness adds its own parts.",
+   "decision": "D-021"
+  },
+  {
+   "item": "Measure the performance, speed, and cost trade-off",
+   "at": "24:48",
+   "mark": null,
+   "why": "The closing rule for this video. The harness is built to answer that trade-off for each run.",
+   "decision": null
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/pi-agent-observability",
+   "href": "https://github.com/disler/pi-agent-observability",
+   "local": "/Users/mbp/workspaces/disler/pi-agent-observability",
+   "mark": "open",
+   "why": "The reference for the capture extension, the event store, and the UI. It runs on Bun and SQLite, not Cloudflare, so the harness copies the pattern, not the code. Whether Pi is the base waits for video 14.",
+   "decision": null
+  },
+  {
+   "name": "earendil-works/pi-mono",
+   "href": "https://github.com/earendil-works/pi-mono",
+   "local": null,
+   "mark": "open",
+   "why": "The Pi agent the extension hooks into. Not cloned. Whether the harness uses Pi waits for video 14.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-055",
+   "D-056"
+  ],
+  "touches": [
+   "D-016",
+   "D-021",
+   "D-022",
+   "D-024",
+   "D-025",
+   "D-036"
+  ]
+ },
+ "implementation": {
+  "id": "I-15",
+  "title": "Run events in D1",
+  "what": "A capture extension loaded into the agent posts each lifecycle event to a Cloudflare Worker, which writes it to D1 with an idempotent key on run and sequence. Each model call's cost, image calls included, is written to the same run.",
+  "doneWhen": "After one run that calls a text model and an image model, a query on the run id returns the ordered events with two cost lines, and posting the same batch twice leaves the row count unchanged.",
+  "check": null,
+  "dependsOn": [
+   "I-07",
+   "I-09"
+  ],
+  "implements": [
+   "D-036",
+   "D-021",
+   "D-056"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}

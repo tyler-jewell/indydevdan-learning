@@ -1,0 +1,198 @@
+{
+ "n": 13,
+ "name": "Browser agents in layers",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Dan's Bowser repo runs browser automation and UI tests through four stacked layers. A skill gives the agent one capability: drive a browser with the Playwright CLI. A subagent wraps that skill so it runs one job in its own isolated session. A slash command fans many subagents out across a set of user stories and collects their results. A justfile recipe makes each of those a single terminal command.",
+  "Each layer has one job and calls the layer below it. Each story is a plain file with a name, a URL, and the steps to take. The subagent parses the story, runs each step, saves a screenshot after each step, and reports pass or fail. The orchestrator starts one subagent per story, so the stories run in parallel, then merges the results into one summary.",
+  "The layers matter because they make browser work repeatable. A story is a file, so adding a test takes no test code. The screenshots give a trail for both passing and failing runs. The CLI costs fewer tokens than an MCP server, and the headless browser can run many sessions at once, which the Chrome flag cannot do."
+ ],
+ "frames": [
+  {
+   "t": "2:20",
+   "file": "frames/000138.727.jpg",
+   "alt": "Bowser project README titled B_owser, with a turtle logo",
+   "caption": "Bowser is a repo of skills, agents, commands, and a justfile, built to be copied into other codebases."
+  },
+  {
+   "t": "4:30",
+   "file": "frames/000267.545.jpg",
+   "alt": "Playwright skill file open in an editor, showing headless and session notes",
+   "caption": "The skill is the lowest layer: a headless browser driven through a CLI, with named sessions for stored state."
+  },
+  {
+   "t": "8:05",
+   "file": "frames/000475.636.jpg",
+   "alt": "QA agent prompt with purpose, variables, workflow, and report sections",
+   "caption": "The QA agent turns one user story into steps, screenshots, and a pass or fail report."
+  },
+  {
+   "t": "14:50",
+   "file": "frames/000881.909.jpg",
+   "alt": "Orchestration command showing workflow steps that spawn one agent per story",
+   "caption": "The orchestration command is where many stories become many parallel agents."
+  },
+  {
+   "t": "20:20",
+   "file": "frames/001218.818.jpg",
+   "alt": "Terminal listing of just recipes with parameters",
+   "caption": "The justfile is the top layer: one command per workflow, callable by a person or another agent."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/bowser/.claude/skills/playwright-bowser/SKILL.md",
+   "note": "Headless by default, named sessions with -s=, persistent profiles. This is the capability layer."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/bowser/.claude/agents/bowser-qa-agent.md",
+   "note": "Parse a story, run each step, save a screenshot per step, report pass or fail. Read the workflow and report sections."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/bowser/.claude/commands/ui-review.md",
+   "note": "The orchestrator. It discovers stories, spawns one agent per story, and collects results. Read the workflow section."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/bowser/justfile",
+   "note": "One recipe per layer, with parameters. The top of the stack."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Browser automation and UI tests share one stack",
+   "at": "1:36",
+   "mark": "use",
+   "why": "Both jobs are the agent acting as a user in a browser. The harness treats them as one capability, not two products.",
+   "decision": "D-023"
+  },
+  {
+   "item": "Use the Playwright CLI, not an MCP server",
+   "at": "3:04",
+   "mark": "use",
+   "why": "A CLI costs fewer tokens per step and can be wrapped in the harness's own rules. An MCP server brings a fixed schema and its own way of working.",
+   "decision": "D-023"
+  },
+  {
+   "item": "Every step saves a screenshot",
+   "at": "3:52",
+   "mark": "use",
+   "why": "A failed run needs a trail to read back. Screenshots are that trail, and the run reads them to say which step failed.",
+   "decision": "D-047"
+  },
+  {
+   "item": "Named sessions keep login state",
+   "at": "4:25",
+   "mark": "use",
+   "why": "A persistent profile per session lets a run reuse logins. The harness needs this for any site behind a login.",
+   "decision": "D-052"
+  },
+  {
+   "item": "Skill wrapped in a subagent",
+   "at": "6:48",
+   "mark": "use",
+   "why": "The subagent is the scale step: one isolated worker per job. This matches the agent-plus-code run shape.",
+   "decision": "D-008"
+  },
+  {
+   "item": "Risky purchase stops before the final click",
+   "at": "11:12",
+   "mark": "refuse",
+   "why": "The agent walked up to the purchase and stopped. A human still places the order. This is the same line as no zero-touch changes.",
+   "decision": "D-017"
+  },
+  {
+   "item": "A story is a plain file, not test code",
+   "at": "13:39",
+   "mark": "use",
+   "why": "Anyone can add a UI test by writing a file with a URL and steps. The harness takes the same shape for its own stories.",
+   "decision": "D-053"
+  },
+  {
+   "item": "Orchestrator spawns one agent per story",
+   "at": "14:43",
+   "mark": "open",
+   "why": "Parallel runs are where the factory gets its throughput. Each story is isolated, so one failure does not block the others.",
+   "decision": "D-033"
+  },
+  {
+   "item": "Hop: a prompt that takes a prompt",
+   "at": "18:57",
+   "mark": "open",
+   "why": "A wrapper prompt holds the fixed workflow and takes the steps as an argument. Open until the command runner exists.",
+   "decision": "D-029"
+  },
+  {
+   "item": "The justfile is the single entry point",
+   "at": "20:17",
+   "mark": "open",
+   "why": "One place lists every run, so a person and an agent call the same commands. This is the launchpad question.",
+   "decision": "D-029"
+  },
+  {
+   "item": "Learn the system, do not outsource it",
+   "at": "25:01",
+   "mark": "use",
+   "why": "Dan says to build your own skills and agents, not install someone else's. Tyler's harness is his own for the same reason.",
+   "decision": "D-016"
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/bowser",
+   "href": "https://github.com/disler/bowser",
+   "local": "/Users/mbp/workspaces/disler/bowser",
+   "mark": "open",
+   "why": "Read for the four-layer shape and the QA agent. The harness will borrow the shape, not copy the files. Open until the first story run exists.",
+   "decision": null
+  },
+  {
+   "name": "microsoft/playwright-cli",
+   "href": "https://github.com/microsoft/playwright-cli",
+   "local": null,
+   "mark": "use",
+   "why": "The browser driver for web steps, run headless inside a sandbox. Named sessions and screenshots come from it.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-052",
+   "D-053"
+  ],
+  "touches": [
+   "D-008",
+   "D-009",
+   "D-011",
+   "D-016",
+   "D-017",
+   "D-020",
+   "D-023",
+   "D-029",
+   "D-033",
+   "D-047"
+  ]
+ },
+ "implementation": {
+  "id": "I-13",
+  "title": "Sandboxed story run",
+  "what": "The harness reads story files from the repo. For each story it starts one Cloudflare Sandbox that runs the Playwright CLI headless through the steps, writes one screenshot per step to R2, and returns pass or fail with the failed step. An orchestrator starts all the story runs at once and writes one report.",
+  "doneWhen": "Three story files run at the same time, each in its own sandbox, and the report lists a pass or fail per story with an R2 screenshot link for every step.",
+  "check": null,
+  "dependsOn": [
+   "I-10",
+   "I-11"
+  ],
+  "implements": [
+   "D-052",
+   "D-047",
+   "D-053",
+   "D-023"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}

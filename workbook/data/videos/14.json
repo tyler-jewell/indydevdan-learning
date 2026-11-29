@@ -1,0 +1,194 @@
+{
+ "n": 14,
+ "name": "Pi, a stacked harness",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Pi is an open-source coding agent. Dan treats it as the counterattack to Claude Code. The core loop is small, with a short system prompt and a few built-in tools. Everything else is an extension file that you stack on top.",
+  "Dan builds several Pi variants from one codebase. Each one is a justfile line that loads a few extensions. The extensions add a footer, a purpose gate, a subagent command, a task list that blocks tool calls until a task exists, a team dispatcher, a chain runner, and a safety layer that blocks dangerous commands by rule.",
+  "The point is control. The harness, not the model, decides what runs, what is blocked, and who does the work. Tyler's harness needs the same control. It will not run in full-access mode by default, and its tools will run on Cloudflare behind the tunnel, not on one laptop."
+ ],
+ "frames": [
+  {
+   "t": "5:00",
+   "file": "frames/000219.010.jpg",
+   "alt": "Slide: design philosophy table comparing Claude Code and Pi",
+   "caption": "Pi starts small and leaves the rest to the person. Claude Code ships with the opinions already in place."
+  },
+  {
+   "t": "20:00",
+   "file": "frames/001194.598.jpg",
+   "alt": "Terminal: a till-done task list appears in the footer while a command is blocked",
+   "caption": "A rule blocks a tool call until the agent lists a task. This is the gate idea the harness will reuse."
+  },
+  {
+   "t": "27:00",
+   "file": "frames/001612.707.jpg",
+   "alt": "Slide: cost and licensing comparison for Claude Code and Pi",
+   "caption": "Model access and billing are a harness choice, so the harness can route to any model."
+  },
+  {
+   "t": "35:00",
+   "file": "frames/002080.592.jpg",
+   "alt": "Code: the damage-control rules applied to a tool call",
+   "caption": "Every tool call is checked before it runs. The check is code, not a prompt."
+  },
+  {
+   "t": "44:00",
+   "file": "frames/002638.071.jpg",
+   "alt": "Grid of eight expert agents, each with a stated purpose",
+   "caption": "A meta agent that builds other agents from specialist experts. That is the factory idea one level up."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-vs-claude-code/extensions/damage-control.ts",
+   "note": "The tool_call hook near line 106. Every call goes through it before it runs. This is the gate to copy."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-vs-claude-code/extensions/tilldone.ts",
+   "note": "The tool_call hook near line 335. It returns block: true with a reason until a task is in place."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-vs-claude-code/.pi/damage-control-rules.yaml",
+   "note": "The rules file the gate reads. Each rule is a pattern, a reason, and an optional ask flag. Adding a rule is one entry."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/pi-vs-claude-code/.pi/agents/teams.yaml",
+   "note": "Teams as plain config. A team is a named list of agent roles, so a new team needs no code change."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Hedge against the leader by owning the harness",
+   "at": "0:48",
+   "mark": "use",
+   "why": "Pi's pitch is that the harness, not the model, is what you own. That is the reason this repo exists.",
+   "decision": "D-016"
+  },
+  {
+   "item": "Safety left out by default",
+   "at": "4:04",
+   "mark": "refuse",
+   "why": "Pi ships without a permission mode and runs in full-access mode. Tyler's harness starts with the gate on, so this default is refused.",
+   "decision": "D-030"
+  },
+  {
+   "item": "Any model, not the vendor's",
+   "at": "5:39",
+   "mark": "use",
+   "why": "Pi takes any provider. Model choice stays a config value, which matches routing through AI Gateway.",
+   "decision": "D-003"
+  },
+  {
+   "item": "Customize the harness, not the model",
+   "at": "15:25",
+   "mark": "use",
+   "why": "Behavior is added in layers around the loop, the prompt, and the tools. This is the case for extension points.",
+   "decision": "D-021"
+  },
+  {
+   "item": "A task rule blocks a tool call until a task exists",
+   "at": "20:11",
+   "mark": "use",
+   "why": "A rule stops a command until the agent lists a task. That is a gate on a tool call, the basis of candidate C2.",
+   "decision": "D-038"
+  },
+  {
+   "item": "Four built-in tools, a task tool added on top",
+   "at": "24:58",
+   "mark": "open",
+   "why": "A small tool set does most of the work. Whether Tyler's agents use few tools is still open, per C3.",
+   "decision": "D-046"
+  },
+  {
+   "item": "A scout hands its output to a builder",
+   "at": "30:58",
+   "mark": "use",
+   "why": "One agent gathers and another acts. Factories are built from roles like this.",
+   "decision": "D-008"
+  },
+  {
+   "item": "Teams are a YAML file",
+   "at": "32:35",
+   "mark": "use",
+   "why": "A named team is a list of roles in config. Adding a team is a file change, not a code change, per C4.",
+   "decision": "D-054"
+  },
+  {
+   "item": "Each chain step feeds the next",
+   "at": "35:58",
+   "mark": "use",
+   "why": "A chain is a pipeline where one step's output is the next step's input. That is how a factory run passes work along.",
+   "decision": "D-008"
+  },
+  {
+   "item": "No MCP support; tools are scripts or CLI",
+   "at": "39:49",
+   "mark": "use",
+   "why": "Pi skipped MCP. Tyler's harness reaches MCP servers through the tunnel, so this is a point of disagreement to watch.",
+   "decision": "D-002"
+  },
+  {
+   "item": "Register tools inside the loop, not only in programmatic mode",
+   "at": "41:23",
+   "mark": "use",
+   "why": "Agents can call tools the harness defines during a live run, not only from outside. That supports agentic access.",
+   "decision": "D-023"
+  },
+  {
+   "item": "Bet big on the leader, hedge with open source",
+   "at": "47:20",
+   "mark": null,
+   "why": "Dan's strategy is a split between a vendor tool and an open harness. It is context for D-016, not a decision for Tyler.",
+   "decision": null
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/pi-vs-claude-code",
+   "href": "https://github.com/disler/pi-vs-claude-code",
+   "local": "/Users/mbp/workspaces/disler/pi-vs-claude-code",
+   "mark": "open",
+   "why": "Dan's Pi variants, one extension per file. Whether the harness uses Pi waits on C1.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-054"
+  ],
+  "touches": [
+   "D-002",
+   "D-003",
+   "D-008",
+   "D-016",
+   "D-018",
+   "D-021",
+   "D-023",
+   "D-030",
+   "D-038",
+   "D-046"
+  ]
+ },
+ "implementation": {
+  "id": "I-14",
+  "title": "Gate on tool calls",
+  "what": "The harness wraps each agent tool call on Cloudflare in a gate. The gate reads a rules file, blocks matching calls with a reason, and writes each block to the run log. Adding a rule is one entry in that file.",
+  "doneWhen": "A matching destructive command never executes, its block and reason appear in the run log, and a second run with that rule removed lets the same command through.",
+  "check": null,
+  "dependsOn": [
+   "I-08",
+   "I-10"
+  ],
+  "implements": [
+   "D-038",
+   "D-021"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}

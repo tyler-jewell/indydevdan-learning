@@ -1,0 +1,182 @@
+{
+ "n": 12,
+ "name": "Private skill library",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Once you run agents in many repos and on many devices, skills, agents and prompts get copied, drift apart and go stale. Dan's answer is a meta skill whose only job is to manage other skills. It keeps a catalog of references: local paths and private GitHub repo URLs. Nothing is copied into the catalog.",
+  "The catalog is one YAML file. An agent reads it, lists what exists, and pulls a named item into a device's global skills folder only when asked. Adding an item writes a new pointer. Pushing an edit writes the change back to the source repo. The catalog is the single source of truth, and any device or teammate syncs the same file.",
+  "This matters for Tyler's harness because the same problem appears on Cloudflare: many agent runs need the same capabilities, and copies will drift. A catalog of pointers lets the harness hand out the current source without owning a second copy. The write-back step is the part to read closely, because it lets an agent change a shared source directly."
+ ],
+ "frames": [
+  {
+   "t": "5:46",
+   "file": "frames/000346.087.jpg",
+   "alt": "Diagram: the full workflow, build, catalog, distribute, use",
+   "caption": "The whole loop on one page: build a capability in a repo, register a pointer, distribute it, use it on any device."
+  },
+  {
+   "t": "11:52",
+   "file": "frames/000711.950.jpg",
+   "alt": "Terminal table of meta skills with their source paths after an add",
+   "caption": "Each added item is a row with a name and a source path. The row is the catalog entry."
+  },
+  {
+   "t": "17:48",
+   "file": "frames/001067.925.jpg",
+   "alt": "Second device terminal installing the library skill and pulling items",
+   "caption": "A second device pulls the same sources on demand, so it gets the current version."
+  },
+  {
+   "t": "23:44",
+   "file": "frames/001423.901.jpg",
+   "alt": "Terminal listing the library commands with argument hints",
+   "caption": "The command surface is plain text the agent reads, so a person can see it too."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/the-library/SKILL.md",
+   "note": "The whole application. Look at the Commands table and the Source Format section; the rest is instructions the agent follows."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/the-library/library.yaml",
+   "note": "The catalog. Each entry is a name, a description, a source path or URL, and optional requires. Pointers only."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/the-library/cookbook/push.md",
+   "note": "The write-back path. This is the step Tyler's harness refuses, because it writes straight to a shared source."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Skills scattered across many codebases",
+   "at": "0:49",
+   "mark": null,
+   "why": "This is the problem the harness has to solve. Copies drift, so the harness needs one place that names each capability.",
+   "decision": null
+  },
+  {
+   "item": "A meta skill whose only job is managing other skills",
+   "at": "2:00",
+   "mark": "use",
+   "why": "The catalog is a skill about skills. In Tyler's harness it would be a table and a route, not a prompt.",
+   "decision": "D-049"
+  },
+  {
+   "item": "One library file is the single source of truth",
+   "at": "3:37",
+   "mark": "use",
+   "why": "Tyler's agents and teammates should sync one catalog per harness, not one per device.",
+   "decision": "D-049"
+  },
+  {
+   "item": "An agent-first skill with no code",
+   "at": "4:26",
+   "mark": "open",
+   "why": "Not decided. Whether the catalog layer is prose or code depends on the first run loop, and that run loop is not built yet.",
+   "decision": "D-050"
+  },
+  {
+   "item": "Catalog holds pointers; the work lives in the real repo",
+   "at": "6:02",
+   "mark": "use",
+   "why": "Capabilities are built where the work is and registered as pointers. The harness does not own a second copy.",
+   "decision": "D-049"
+  },
+  {
+   "item": "Pull the same skills onto a second device",
+   "at": "7:14",
+   "mark": "use",
+   "why": "An agent on another machine pulls from the same source. For Tyler this is an agent reaching a sandbox or a device, under the sandbox rule.",
+   "decision": "D-023"
+  },
+  {
+   "item": "The catalog and its source repos stay private",
+   "at": "8:01",
+   "mark": "use",
+   "why": "Private sources need access. The token belongs in a Worker secret, never in the catalog.",
+   "decision": "D-051"
+  },
+  {
+   "item": "An agent moves files under a damage-control guard",
+   "at": "12:46",
+   "mark": "use",
+   "why": "The agent acts inside its own environment, with destructive commands blocked. Tyler's runs keep that same boundary per sandbox.",
+   "decision": "D-009"
+  },
+  {
+   "item": "Trust means knowing every line a skill runs",
+   "at": "15:09",
+   "mark": null,
+   "why": "Prompts stay in source repos so a reviewer can read each line before it runs. That supports the review step in Tyler's loop.",
+   "decision": null
+  },
+  {
+   "item": "Edit a prompt and push it back to the source repo",
+   "at": "22:09",
+   "mark": "refuse",
+   "why": "Refused for Tyler's harness. A run does not write straight to a shared source. It opens a change a person reviews.",
+   "decision": "D-017"
+  },
+  {
+   "item": "Pure agent app: skill file and catalog only",
+   "at": "23:45",
+   "mark": "open",
+   "why": "Same open question as the no-code item. The harness keeps the code path open until the run loop is built.",
+   "decision": "D-050"
+  },
+  {
+   "item": "Orchestrator agents coordinate the catalog",
+   "at": "25:23",
+   "mark": null,
+   "why": "A later video. The catalog becomes an input an orchestrator reads, not the orchestrator itself.",
+   "decision": null
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/the-library",
+   "href": "https://github.com/disler/the-library",
+   "local": "/Users/mbp/workspaces/disler/the-library",
+   "mark": "open",
+   "why": "The pointer-catalog pattern is the useful part. The skill itself waits for D-007, so the harness does not use the file as is. Its catalog idea is candidate C1.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-049",
+   "D-050",
+   "D-051"
+  ],
+  "touches": [
+   "D-009",
+   "D-016",
+   "D-017",
+   "D-021",
+   "D-023"
+  ]
+ },
+ "implementation": {
+  "id": "I-12",
+  "title": "Catalog pull into sandbox",
+  "what": "A D1 table holds catalog rows: name, repo, and path, with no file body. A Worker route resolves a name and copies that source directory into a fresh Sandbox. For a private repo it reads the token from a Worker secret.",
+  "doneWhen": "Calling the pull route with one catalog name creates a sandbox whose file listing shows that skill's SKILL.md, and the D1 row holds no file text.",
+  "check": null,
+  "dependsOn": [
+   "I-02",
+   "I-10"
+  ],
+  "implements": [
+   "D-049",
+   "D-051",
+   "D-021"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}

@@ -1,0 +1,172 @@
+{
+ "n": 17,
+ "name": "System prompt as contract",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "Every agent run gets two prompts. The user prompt is the task for this one run. The system prompt is the standing contract that applies to every turn of every run. This video changes only the system prompt, a plain markdown file appended to Claude Code. The model and the user prompts stay the same.",
+  "The method is hands-on and repeatable. Run the same task on the stock setup and on the edited one, side by side. Change one rule at a time: pattern lists, reference codes, hard boundaries, short aliases, and examples. Judge each change by the output it produces and the output tokens it spends.",
+  "It matters because the system prompt is multiplied across every run. A rule written once changes all later output, which is cheaper than tuning each task by hand. The harness should treat the system prompt as a versioned input to each run, not as text buried in code."
+ ],
+ "frames": [
+  {
+   "t": "8:11",
+   "file": "frames/000485.956.jpg",
+   "alt": "Slide: positive and negative patterns, over a space image of a laptop",
+   "caption": "The pattern lists are the first section of the system prompt. Replicate the good patterns, avoid the bad ones."
+  },
+  {
+   "t": "13:27",
+   "file": "frames/000803.316.jpg",
+   "alt": "Editor: the system prompt file open, with the negative patterns and reference point sections visible",
+   "caption": "The whole prompt is one markdown file. Each rule is a line that the model reads on every turn."
+  },
+  {
+   "t": "19:31",
+   "file": "frames/001170.262.jpg",
+   "alt": "Editor: the aliases section, with scr, eli, foc and ref defined as one-line instructions",
+   "caption": "An alias is a short code that expands into a full instruction. It only works when the expansion is in the prompt."
+  },
+  {
+   "t": "26:44",
+   "file": "frames/001596.714.jpg",
+   "alt": "Editor: the examples section, with a To do block and a Not to do block",
+   "caption": "Examples work as training data. A good response and a bad response, side by side, teach the tone faster than rules."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/fixing-smartass-opus-5/sr_opus_5_system_prompt.md",
+   "note": "The whole system prompt in one file. Purpose, the pattern lists, reference points, operational boundaries, aliases, and the to-do and not-to-do examples."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/fixing-smartass-opus-5/justfile",
+   "note": "Line 13, the sr-opus recipe: the file is passed with --append-system-prompt-file. Lines 20 to 41, the compare recipe that runs the stock and edited versions side by side on one prompt."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Two prompt inputs: user prompt and system prompt",
+   "at": "0:48",
+   "mark": "use",
+   "why": "The harness gives each agent two inputs. The system prompt is the one that applies to every turn, so it is the one the harness must own.",
+   "decision": "D-031"
+  },
+  {
+   "item": "Run the same task on the stock and the edited setup",
+   "at": "2:52",
+   "mark": "use",
+   "why": "Without a side-by-side run, a prompt change is a guess. The harness needs the same check for every prompt version it ships.",
+   "decision": "D-061"
+  },
+  {
+   "item": "Append the prompt to the default, do not replace it",
+   "at": "4:49",
+   "mark": "use",
+   "why": "The default prompt holds behavior the model needs. The harness adds its rules after the default.",
+   "decision": "D-060"
+  },
+  {
+   "item": "Write the prompt by hand, one rule at a time",
+   "at": "6:25",
+   "mark": "use",
+   "why": "The prompt will apply to every run. A person types it and reviews each rule before it ships.",
+   "decision": "D-059"
+  },
+  {
+   "item": "Positive and negative pattern lists",
+   "at": "8:11",
+   "mark": null,
+   "why": "A useful way to state standing behavior. It shapes what the harness asks for, not a separate part of the harness.",
+   "decision": null
+  },
+  {
+   "item": "Reference codes for decisions, risks, and questions",
+   "at": "13:27",
+   "mark": null,
+   "why": "Context only for now. Codes make a long review easier to answer in short replies, but no decision depends on them yet.",
+   "decision": null
+  },
+  {
+   "item": "Hard boundaries: only the requested scope",
+   "at": "16:44",
+   "mark": null,
+   "why": "Matches the harness rule that an agent works within its task. Scope limits belong in the prompt and in the workflow's steps.",
+   "decision": null
+  },
+  {
+   "item": "Aliases that expand into standing instructions",
+   "at": "19:31",
+   "mark": "open",
+   "why": "Short codes need a place to be typed. Whether the harness has that place is open, and the command runner decides it.",
+   "decision": "D-029"
+  },
+  {
+   "item": "Examples of good and bad responses as training data",
+   "at": "26:44",
+   "mark": null,
+   "why": "Examples lock in tone more firmly than rules. They can be kept in the prompt file, next to the rules they support.",
+   "decision": null
+  },
+  {
+   "item": "Distill a good response from another model into an example",
+   "at": "28:21",
+   "mark": null,
+   "why": "Context only. Copying a response from one model into a prompt for another is a method, not a harness part.",
+   "decision": null
+  },
+  {
+   "item": "The system prompt is the law, the user prompt is the task",
+   "at": "33:11",
+   "mark": "use",
+   "why": "The closing rule. It sets the boundary for every run: the prompt file sets how the agent works, and the task sets what it does.",
+   "decision": "D-031"
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/fixing-smartass-opus-5",
+   "href": "https://github.com/disler/fixing-smartass-opus-5",
+   "local": "/Users/mbp/workspaces/disler/fixing-smartass-opus-5",
+   "mark": "open",
+   "why": "The reference for the system prompt file and the side-by-side compare recipe. Tyler writes his own prompt. Whether the harness starts from this file is open until Tyler reads it against his own rules.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-059",
+   "D-060",
+   "D-061"
+  ],
+  "touches": [
+   "D-006",
+   "D-021",
+   "D-025",
+   "D-029",
+   "D-031"
+  ]
+ },
+ "implementation": {
+  "id": "I-17",
+  "title": "System prompt file per run",
+  "what": "The workflow's agent step on Cloudflare loads a versioned system prompt file from the repo and appends it after the default on every turn. A compare step runs the same task on two prompt versions and stores both outputs with their output token counts in the run record.",
+  "doneWhen": "Changing one line of the prompt file changes the next run's output with no code change, and the compare step writes both token counts to the same run record.",
+  "check": null,
+  "dependsOn": [
+   "I-04",
+   "I-02"
+  ],
+  "implements": [
+   "D-031",
+   "D-059",
+   "D-060",
+   "D-061"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}

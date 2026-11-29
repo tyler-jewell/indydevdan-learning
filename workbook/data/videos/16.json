@@ -1,0 +1,161 @@
+{
+ "n": 16,
+ "name": "A verifier agent",
+ "readByAgent": "2026-11-28",
+ "watchedByTyler": null,
+ "confirmedByTyler": null,
+ "concept": [
+  "A second agent watches the first one and checks its work. The builder agent does the task. After each turn, a verifier agent reads what the builder did, splits its claims into small facts, and checks each fact against real state with read-only tools.",
+  "The verifier only talks back when a check fails. It then sends a corrective prompt to the builder, and the builder runs another turn. The loop stops after a set number of tries, and the run escalates to a human. Each report lists what the verifier could not check, so the gaps become the next thing to fix.",
+  "This matters because review is the slow part. Tokens are cheap, and a second pass saves Tyler time on every turn. The verifier also has a narrow job and a narrow tool set, so its checks stay simple to trust."
+ ],
+ "frames": [
+  {
+   "t": "1:35",
+   "file": "frames/000089.141.jpg",
+   "alt": "Title card: The Verifier Agent",
+   "caption": "The idea is a verifier that checks a builder, with no human prompt in between."
+  },
+  {
+   "t": "4:01",
+   "file": "frames/000237.709.jpg",
+   "alt": "Two terminal panes: the builder, and the verifier's feedback to it",
+   "caption": "The verifier writes feedback and the builder runs again, without Tyler typing."
+  },
+  {
+   "t": "7:56",
+   "file": "frames/000465.513.jpg",
+   "alt": "Architecture diagram: a builder, a verifier, and a socket between them",
+   "caption": "The two agents meet only through a socket and the builder's session log."
+  },
+  {
+   "t": "18:31",
+   "file": "frames/001099.402.jpg",
+   "alt": "Verifier report listing atomic claims and their results",
+   "caption": "Each claim is a small fact the verifier can prove true or false."
+  },
+  {
+   "t": "20:51",
+   "file": "frames/001208.352.jpg",
+   "alt": "Editor showing a verifier persona file",
+   "caption": "A persona can restrict bash to one script. That is a tool choice, not a sandbox."
+  }
+ ],
+ "code": [
+  {
+   "path": "/Users/mbp/workspaces/disler/the-verifier-agent/.pi/verifier/agents/verifier.md",
+   "note": "The persona: read-only tool list, max_loops, and the report contract with CONFIDENCE and what could not be verified."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/the-verifier-agent/.pi/verifier/prompts/verify_on_stop.md",
+   "note": "The prompt the verifier gets on each builder stop. It reads only the slice of the session log for that turn."
+  },
+  {
+   "path": "/Users/mbp/workspaces/disler/the-verifier-agent/apps/verifier/verifiable.ts",
+   "note": "The builder side: the socket server, the stop event, and the follow-up message that feeds a correction back in. Around line 643 is the escalation path."
+  }
+ ],
+ "noCode": null,
+ "items": [
+  {
+   "item": "Verifier watches each turn",
+   "at": "1:35",
+   "mark": "use",
+   "why": "The verifier runs after every builder turn, not on a schedule. In Tyler's harness that is a Workflow step that starts when a run's build step ends.",
+   "decision": "D-035"
+  },
+  {
+   "item": "Verifier fires on its own",
+   "at": "3:12",
+   "mark": "use",
+   "why": "No human prompt starts the check. The run's own step order starts it, which fits the human-at-the-ends rule.",
+   "decision": "D-010"
+  },
+  {
+   "item": "Corrective prompt back to builder",
+   "at": "4:01",
+   "mark": "open",
+   "why": "A failed check becomes a follow-up prompt to the builder. The run loops until the check passes or the cap is hit.",
+   "decision": "D-012"
+  },
+  {
+   "item": "Report lists what it could not verify",
+   "at": "7:09",
+   "mark": "use",
+   "why": "A gap is a result, not a silent pass. Tyler reads the gaps at the review, and they feed the next version of the check.",
+   "decision": "D-058"
+  },
+  {
+   "item": "Claims split into atoms",
+   "at": "9:40",
+   "mark": "use",
+   "why": "The verifier breaks each builder claim into facts it can prove. Those facts are what the check runs against.",
+   "decision": "D-057"
+  },
+  {
+   "item": "Review is the binding limit",
+   "at": "11:13",
+   "mark": "use",
+   "why": "The case for the verifier is time saved on review. This is the same reason the run checks its own work before review.",
+   "decision": "D-011"
+  },
+  {
+   "item": "Loop cap before human escalation",
+   "at": "16:52",
+   "mark": "open",
+   "why": "The video uses three tries, then escalates. The cap is open. D-012 is the decision for it.",
+   "decision": "D-012"
+  },
+  {
+   "item": "Verifier has read-only tools",
+   "at": "20:04",
+   "mark": "use",
+   "why": "The verifier reads and runs read-only commands. It does not write or edit. In the harness, that rule belongs in the tool list, not only the prompt.",
+   "decision": "D-035"
+  }
+ ],
+ "repos": [
+  {
+   "name": "disler/the-verifier-agent",
+   "href": "https://github.com/disler/the-verifier-agent",
+   "local": "/Users/mbp/workspaces/disler/the-verifier-agent",
+   "mark": "open",
+   "why": "The reference for a verifier persona and a builder-to-verifier socket. Its runtime is Pi, and the harness base is not decided yet (D-018). Its bash limit is prompt-only in the code, so it is not a sandbox.",
+   "decision": null
+  }
+ ],
+ "decisions": {
+  "introduces": [
+   "D-057",
+   "D-058"
+  ],
+  "touches": [
+   "D-008",
+   "D-009",
+   "D-010",
+   "D-011",
+   "D-012",
+   "D-018",
+   "D-035"
+  ]
+ },
+ "implementation": {
+  "id": "I-16",
+  "title": "Verifier step after each build",
+  "what": "After the build step ends, a Cloudflare Workflow step calls a verifier model through AI Gateway. The verifier gets the turn's log from R2 and a read-only tool set, and returns a report of PASS, FAIL, or UNSURE per claim. On FAIL, the workflow sends a corrective prompt to the builder and runs it again, up to three tries, then escalates to Tyler.",
+  "doneWhen": "A run with one planted false claim gets a FAIL report, one corrective re-run, and a PASS report, and a run with an unfixable claim stops after three tries and escalates.",
+  "check": null,
+  "dependsOn": [
+   "I-06",
+   "I-07"
+  ],
+  "implements": [
+   "D-035",
+   "D-057",
+   "D-058"
+  ],
+  "status": "specified",
+  "builtOn": null,
+  "triedOn": null
+ }
+}
