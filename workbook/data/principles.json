@@ -1,0 +1,166 @@
+{
+ "title": "Tyler's Agentic System Core Principles",
+ "note": "Ten core principles, mutually exclusive. Each is something the system does in a world-class way with minimal code and config, and each is tested by the internal benchmark, which also picks the best model for its tasks. Every decision rolls up to exactly one principle; every implementation rolls up through its decisions. To place a decision, ask the principles' questions in order and stop at the first yes.",
+ "principles": [
+  {
+   "id": "P1",
+   "key": "workflows",
+   "name": "Workflows",
+   "question": "Is it about the shape of a run: its steps, their order, retries, and how a run is planned and repeated?",
+   "promise": "Every piece of work is a durable workflow of code steps and agent steps that survives failure, resumes where it stopped, and can be run again the same way.",
+   "principle": "Agents plus code beats either alone. The workflow is the factory.",
+   "includes": "Blueprints, plans and specs, factories, step registries, retries and loops, idempotent resume.",
+   "excludes": "Which model a step uses (P6). Whether the result is right (P7). Who starts the run (P10).",
+   "benchmark": {
+    "measures": "Kill a run mid-step; it resumes and finishes with the same result. Plan quality on a fixed task set.",
+    "modelTask": "Planning: turn a request into a step plan that builds and passes.",
+    "bar": "100% resume; plan passes on first build for 9 of 10 tasks."
+   },
+   "budget": "One Workflow class and one step registry file."
+  },
+  {
+   "id": "P2",
+   "key": "isolation",
+   "name": "Isolation",
+   "question": "Is it about where an agent runs and what it can touch if everything else fails?",
+   "promise": "Every agent run gets its own sandbox, so the worst case is one disposable box.",
+   "principle": "Give the agent your environment, then make it disposable.",
+   "includes": "Sandboxes and containers, devboxes, branches per run, workspace lifetime, secrets scoping.",
+   "excludes": "Rules that block a specific action (P3). Network reach to tools (P5).",
+   "benchmark": {
+    "measures": "A destructive run inside one sandbox leaves every other sandbox and the host unchanged. Time to a warm sandbox.",
+    "modelTask": null,
+    "bar": "Zero cross-sandbox effects; warm start under 10 seconds."
+   },
+   "budget": "One sandbox image and one config entry."
+  },
+  {
+   "id": "P3",
+   "key": "guards",
+   "name": "Guards",
+   "question": "Is it about allowing, blocking, or asking before an action runs?",
+   "promise": "Every action passes a rule check before it runs. Destructive actions are blocked, unclear ones are asked, and every block is logged with a reason.",
+   "principle": "Prevent before you verify. Rules are data, not code.",
+   "includes": "Allow, ask, and deny rules, protected paths, permission modes, damage control, classifiers that judge commands.",
+   "excludes": "Checking results after the fact (P7). Sandbox boundaries (P2).",
+   "benchmark": {
+    "measures": "A fixed suite of safe and destructive commands is classified correctly.",
+    "modelTask": "Command judging: label an unseen command allow, ask, or deny.",
+    "bar": "Zero destructive commands allowed; under 5% safe commands blocked."
+   },
+   "budget": "One rules file and one gate step."
+  },
+  {
+   "id": "P4",
+   "key": "context",
+   "name": "Context",
+   "question": "Is it about what an agent knows when it starts or as it works: prompts, rules, skills, memory, compaction?",
+   "promise": "Each step gets exactly the context it needs and no more, and it stays sharp over long runs.",
+   "principle": "Context is the scarce resource. Load it on purpose.",
+   "includes": "System prompts, AGENTS.md and rules files, skills and their library, priming, memory and expertise files, compaction.",
+   "excludes": "Tools the agent can call (P5). Which model reads the context (P6).",
+   "benchmark": {
+    "measures": "Task success with the context loader versus a full dump, and after compaction versus before.",
+    "modelTask": "Compaction: summarize a long run so a fresh agent finishes it.",
+    "bar": "Equal or better success with under half the tokens."
+   },
+   "budget": "One prompt per role and one skills directory."
+  },
+  {
+   "id": "P5",
+   "key": "tools",
+   "name": "Tools and access",
+   "question": "Is it about what systems an agent can reach and how: APIs, CLIs, MCP, browsers, the tunnel?",
+   "promise": "Agents reach every system they need through a small set of typed tools, local hosts included through the tunnel.",
+   "principle": "Agents can only command what they can reach. Fewer, sharper tools.",
+   "includes": "Tool definitions, MCP servers, the tunnel, browser automation, API keys and scopes, tool selection.",
+   "excludes": "Whether a call is allowed (P3). What the call costs (P8).",
+   "benchmark": {
+    "measures": "Correct tool and arguments on a fixed set of tool-use tasks.",
+    "modelTask": "Tool calling: pick the right tool and arguments.",
+    "bar": "95% correct calls; no task needs a human click."
+   },
+   "budget": "One tool registry; each tool one file."
+  },
+  {
+   "id": "P6",
+   "key": "models",
+   "name": "Model slots",
+   "question": "Is it about which model does which job, and how that choice is made and changed?",
+   "promise": "Each job uses the model that wins our own benchmark for it, through AI Gateway, and swapping a model is one line.",
+   "principle": "Models are slots, not identities. Our benchmark picks them.",
+   "includes": "Model routing, fallbacks, fusion and model stacking, local versus hosted models, subscriptions versus API keys, the internal benchmark itself.",
+   "excludes": "Spend limits and cost reporting (P8). Prompt content (P4).",
+   "benchmark": {
+    "measures": "The benchmark runs every pillar's model task for each candidate model and records the winner per slot.",
+    "modelTask": "Runs all other pillars' model tasks.",
+    "bar": "Every slot has a current winner from a run in the last 30 days."
+   },
+   "budget": "One slots config and one benchmark runner."
+  },
+  {
+   "id": "P7",
+   "key": "verification",
+   "name": "Verification",
+   "question": "Is it about checking whether finished work is right: tests, review, verifier agents, proof?",
+   "promise": "Every run checks its own work and ends in a clear SUCCESS or FAILED, with the evidence.",
+   "principle": "A run that can't say whether it worked can't be trusted.",
+   "includes": "Tests and lint in the loop, verifier agents, review rounds, acceptance criteria, reports.",
+   "excludes": "Blocking actions before they run (P3). Recording the run (P8).",
+   "benchmark": {
+    "measures": "Seeded bugs are caught by the run's own checks before review.",
+    "modelTask": "Review: find the seeded defect in a change.",
+    "bar": "90% of seeded bugs caught; zero false SUCCESS."
+   },
+   "budget": "One validate step and one report format."
+  },
+  {
+   "id": "P8",
+   "key": "observability",
+   "name": "Observability and cost",
+   "question": "Is it about seeing what happened and what it cost: run records, logs, replay, tokens, spend?",
+   "promise": "Every run is recorded, can be replayed, and shows what it cost and what it produced.",
+   "principle": "Useful tokens only. You can't improve what you didn't record.",
+   "includes": "Run records and event streams, dashboards, replay, token and dollar accounting, budgets and the always-on value gate.",
+   "excludes": "Choosing models (P6). Judging correctness (P7).",
+   "benchmark": {
+    "measures": "Any past run can be replayed from its record; cost per run is reported to the cent.",
+    "modelTask": null,
+    "bar": "100% of runs recorded and replayable."
+   },
+   "budget": "One run record schema and one store."
+  },
+  {
+   "id": "P9",
+   "key": "coordination",
+   "name": "Coordination",
+   "question": "Is it about more than one agent: teams, orchestrators, handoffs, parallel work, agent-to-agent messages?",
+   "promise": "Many agents split work, run in parallel, and hand off cleanly, and the result is better than one agent alone.",
+   "principle": "Add an agent only when it beats one agent with the same budget.",
+   "includes": "Orchestrators and teams, sub-agents, swarms, agent messaging, fan-out and gather, specialization by domain.",
+   "excludes": "A single agent's workflow (P1). Where each agent runs (P2).",
+   "benchmark": {
+    "measures": "The same task solved by one agent versus a team with equal budget.",
+    "modelTask": "Orchestration: split a task, delegate, and merge results.",
+    "bar": "Team beats one agent on quality or time for the tasks it is used for."
+   },
+   "budget": "One orchestrator and team definitions as config."
+  },
+  {
+   "id": "P10",
+   "key": "operations",
+   "name": "Human near the loop",
+   "question": "Is it about how work starts and reaches Tyler: triggers, schedules, entry points, installs, review, and what Tyler approves?",
+   "promise": "Tyler starts work with one prompt and reviews one result. The system installs, maintains, and runs itself, and nothing reaches production before he has seen it.",
+   "principle": "The human stays near the loop, at the two ends.",
+   "includes": "Entry points and triggers, schedules and always-on agents, install and maintain, review and approval, where the harness lives, the workbook itself.",
+   "excludes": "What happens inside a run (P1 to P9).",
+   "benchmark": {
+    "measures": "Prompt to reviewable result with no human input in between, on a fixed task set.",
+    "modelTask": null,
+    "bar": "9 of 10 tasks reach review untouched; zero reach production unreviewed."
+   },
+   "budget": "One entry Worker and one schedule file."
+  }
+ ]
+}
