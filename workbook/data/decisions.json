@@ -4725,6 +4725,31 @@
    "what": "Feedback hooks are profiled and held to these rules.",
    "ifUse": "Agents get short, exact feedback on their own edits, and their turn-around is measured.",
    "ifNot": "Feedback is unmeasured, and noise and slow hooks go unnoticed."
+  },
+  {
+   "id": "D-116",
+   "key": "local-call-energy-and-cost",
+   "slot": null,
+   "area": "cost",
+   "short": "Local model energy and cost are known to within 5%",
+   "question": "Do we know the total power of each local model call, within 5%, and its cost at $0.15 per kWh?",
+   "answer": "Yes. Every local model call records its energy in watt-hours, within 5% of a metered reading, and its cost at $0.15 per kWh, in its run record.",
+   "why": "Local calls look free, but they draw real power. Cost and efficiency comparisons need the true number.",
+   "mark": "use",
+   "decidedBy": "tyler",
+   "introducedIn": 0,
+   "touchedBy": [],
+   "proof": "For a fixed set of calls, the recorded energy matches an independent meter reading within 5%, and each run record carries kWh and dollar cost.",
+   "check": null,
+   "built": null,
+   "tried": [],
+   "principle": "P8",
+   "parent": null,
+   "relation": null,
+   "difficulty": "medium",
+   "what": "Per-call energy and cost for local model calls, from measured package power.",
+   "ifUse": "Every local run record includes energy and cost, so local and hosted models compare on real cost.",
+   "ifNot": "Local calls are costed at zero and efficiency comparisons are guesses."
   }
  ],
  "aliases": {
