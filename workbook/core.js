@@ -27,6 +27,35 @@
     el('p', { class: 'lede' }, 'What the harness stands on. Each video adds decisions and one small implementation that builds on the last. Videos 1 to 10 build the core, 11 to 36 extend it, and 37 to 50 scale it. When all 50 are done, this sheet is the system.'),
     el('p', { class: 'lede' }, `Each decision is made once, in the video that raises it. Later videos revisit it or challenge it, never re-decide it. ${waiting.length} of ${decisions.length} decisions were proposed by an agent and count only when Tyler confirms them.`)));
 
+  // Core principles
+  const PR = WB.principles.principles;
+  const byP = id => decisions.filter(d => d.principle === id);
+  const implByP = id => impls.filter(i => i.principle === id);
+  sheet.append(note(WB.principles.title, 'Ten things the system does in a world-class way with minimal code and config. Every decision rolls up to exactly one. Each is tested by the internal benchmark, which also picks the best model for its tasks.'));
+  const unplaced = decisions.filter(d => !d.principle).length;
+  const plist = el('ol', { class: 'principles' }, PR.map(p => {
+    const ds = byP(p.id), im = implByP(p.id);
+    const built = im.filter(i => i.status !== 'specified').length;
+    const body = el('div', { class: 'pr-body', hidden: true },
+      el('p', {}, el('b', {}, 'First principle. '), p.principle),
+      el('p', {}, el('b', {}, 'Covers. '), p.includes),
+      el('p', {}, el('b', {}, 'Not this. '), p.excludes),
+      el('p', {}, el('b', {}, 'Minimal footprint. '), p.budget),
+      el('div', { class: 'proof unbuilt' }, el('h4', {}, 'Benchmark, not run yet'),
+        el('p', {}, p.benchmark.measures),
+        el('p', { class: 'prow-help' }, p.benchmark.modelTask ? `Model task: ${p.benchmark.modelTask}` : 'No model task; this is a system property.'),
+        el('p', { class: 'prow-help' }, `Bar: ${p.benchmark.bar}`)),
+      el('p', {}, el('a', { href: '#h-ledger', 'data-principle': p.id, class: 'pr-filter' }, `Show the ${ds.length} decisions under ${p.id}`)));
+    const btn = el('button', { type: 'button', class: 'pr-head', 'aria-expanded': 'false' },
+      el('span', { class: 'pr-id' }, p.id), el('span', { class: 'pr-name' }, p.name), el('span', { class: 'pr-promise' }, p.promise),
+      el('span', { class: 'pr-stats' }, `${ds.filter(d => d.mark === 'use').length} use · ${ds.filter(d => d.mark === 'open').length} open · ${ds.filter(d => d.mark === 'refuse').length} refused · ${im.length} implementations, ${built} built`));
+    btn.addEventListener('click', () => { body.hidden = !body.hidden; btn.setAttribute('aria-expanded', String(!body.hidden)); });
+    return el('li', { id: p.id }, btn, body);
+  }));
+  sheet.append(el('section', { class: 'block', 'aria-labelledby': 'h-principles' },
+    el('h2', { id: 'h-principles' }, WB.principles.title), plist,
+    unplaced ? el('p', { class: 'prow-help', style: 'margin-top:10px' }, `${unplaced} decisions are not placed under a principle yet.`) : el('p', { class: 'prow-help', style: 'margin-top:10px' }, 'Every decision is placed under exactly one principle.')));
+
   // Progress
   sheet.append(note('Progress', 'Done counts what Tyler and the system have finished. Agent prep counts what an agent has made ready for him.'));
   const prow = (label, pct, n, total, help) => el('div', { class: 'prow' },
@@ -64,6 +93,39 @@
     map.append(el('div', { class: 'phase' }, el('h3', {}, ph.name, el('span', { class: 'feeds' }, `Videos ${ph.videos[0]}–${ph.videos[1]}`)), el('ol', { class: 'cells' }, cells)));
   });
   sheet.append(el('section', { class: 'block', 'aria-labelledby': 'h-order' }, el('h2', { id: 'h-order' }, 'Build order'), map));
+
+  // Decide first: the hierarchy
+  const lev = WB.leverage || {};
+  const kidsOf = id => decisions.filter(d => d.parent === id);
+  const WEIGHT = { hard: 3, medium: 2, easy: 1 };
+  const roots = decisions.filter(d => !d.parent && d.mark !== 'refuse' && (lev[d.id] || 0) > 0)
+    .sort((a, b) => (WEIGHT[b.difficulty] || 1) * (1 + (lev[b.id] || 0)) - (WEIGHT[a.difficulty] || 1) * (1 + (lev[a.id] || 0)) || a.id.localeCompare(b.id));
+  const REL = { settles: 'settled by it', moots: 'moot if it says no', refines: 'a detail under it' };
+  const tree = (d, depth) => el('li', {},
+    el('a', { href: '#' + d.id }, el('span', { class: 'did' }, d.id), d.short),
+    el('span', { class: 'tree-meta' }, [d.difficulty ? ` ${d.difficulty}` : '', d.principle ? ` · ${d.principle}` : '', d.relation && depth ? ` · ${REL[d.relation]}` : '', lev[d.id] ? ` · removes ${lev[d.id]}` : ''].join('')),
+    kidsOf(d.id).length && depth < 4 ? el('ul', {}, kidsOf(d.id).map(k => tree(k, depth + 1))) : null);
+  sheet.append(note('Decide first', 'Decisions whose answer settles or removes others. Hard ones with the most below them come first.'));
+  sheet.append(el('section', { class: 'block', 'aria-labelledby': 'h-first' },
+    el('h2', { id: 'h-first' }, 'Decide first'),
+    roots.length ? el('ol', { class: 'tree' }, roots.slice(0, 15).map(r => tree(r, 0)))
+      : el('p', {}, 'The hierarchy is not mapped yet. Each decision needs a parent before this list can rank them.'),
+    roots.length > 15 ? el('p', { class: 'prow-help' }, `${roots.length - 15} more root decisions with dependents are in the ledger.`) : null));
+
+  // Suggested order
+  const sug = WB.suggestedOrder || [];
+  if (sug.length && roots.length) {
+    sheet.append(note('Suggested order', 'A proposal. Tyler owns the watch order. This one brings videos with high-leverage decisions forward, and never puts a video before an implementation it builds on.'));
+    const moved = sug.filter((s, i) => s.n !== i + 1).length;
+    sheet.append(el('section', { class: 'block', 'aria-labelledby': 'h-sug' },
+      el('h2', { id: 'h-sug' }, 'Suggested order'),
+      el('p', { class: 'prow-help' }, `${moved} of 50 videos move.`),
+      el('ol', { class: 'sug' }, sug.map((s, i) => {
+        const delta = s.n - (i + 1);
+        return el('li', {}, el('a', { href: page(s.n) }, `${s.n}. ${V(s.n)?.name || C[s.n].title}`),
+          el('span', { class: 'tree-meta' }, delta > 0 ? ` up ${delta}` : delta < 0 ? ` down ${-delta}` : ' stays', s.score ? ` · leverage ${s.score}` : ''));
+      }))));
+  }
 
   // Conflicts
   sheet.append(note('Conflicts', 'A later video that disagrees with an earlier decision records a challenge here instead of deciding again.'));
@@ -114,7 +176,9 @@
         el('div', {}, el('dt', {}, 'Decided by'), el('dd', { class: d.decidedBy === 'agent' ? 'proposed' : null }, d.decidedBy === 'agent' ? 'An agent, waiting for Tyler' : 'Tyler')),
         el('div', {}, el('dt', {}, 'Raised in'), el('dd', {}, d.introducedIn ? el('a', { href: page(d.introducedIn) }, `Video ${d.introducedIn}`) : 'Before watching')),
         d.slot ? el('div', {}, el('dt', {}, 'Choice'), el('dd', {}, d.slot)) : null,
-        el('div', {}, el('dt', {}, 'Area'), el('dd', {}, d.area))),
+        el('div', {}, el('dt', {}, 'Principle'), el('dd', {}, d.principle ? el('a', { href: '#' + d.principle }, `${d.principle} ${WB.principles.principles.find(p => p.id === d.principle).name}`) : 'Not placed yet')),
+        d.parent ? el('div', {}, el('dt', {}, 'Depends on'), el('dd', {}, el('a', { href: '#' + d.parent }, d.parent), ` (${d.relation})`)) : null,
+        d.difficulty ? el('div', {}, el('dt', {}, 'Difficulty'), el('dd', {}, d.difficulty)) : null),
       (d.touchedBy || []).length ? el('ul', { class: 'log' }, d.touchedBy.map(t => el('li', {},
         el('span', {}, el('a', { href: page(t.n) }, `Video ${t.n}`)), el('span', { class: t.challenge ? 'fail' : null }, (t.challenge ? 'Challenge. ' : 'Revisited. ') + t.note)))) : null);
     if (d.mark === 'use') {
@@ -148,11 +212,16 @@
     table.append(tbody);
   });
   const applyFilter = key => {
-    const test = filters.find(f => f[0] === key)[2];
+    const test = /^P\d+$/.test(key) ? (d => d.principle === key) : filters.find(f => f[0] === key)[2];
     rows.forEach(r => { const show = test(r.d); r.tr.hidden = !show; if (!show) r.xr.hidden = true; });
     table.querySelectorAll('tbody.group').forEach(tb => { tb.hidden = !rows.some(r => r.tbody === tb && !r.tr.hidden); });
     filterBar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === key)));
+    pSelect.value = /^P\d+$/.test(key) ? key : '';
   };
+  const pSelect = el('select', { class: 'pselect', 'aria-label': 'Show one core principle' },
+    el('option', { value: '' }, 'All principles'), WB.principles.principles.map(p => el('option', { value: p.id }, `${p.id} ${p.name}`)));
+  pSelect.addEventListener('change', () => applyFilter(pSelect.value || 'all'));
+  document.addEventListener('click', e => { const a = e.target.closest('.pr-filter'); if (a) applyFilter(a.dataset.principle); });
   filters.forEach(([key, label, test]) => {
     const b = el('button', { type: 'button', 'data-f': key, 'aria-pressed': key === 'all' ? 'true' : 'false' }, `${label} `, el('span', { class: 'count' }, decisions.filter(test).length));
     b.addEventListener('click', () => applyFilter(key));
@@ -165,7 +234,7 @@
     el('span', {}, svg(GLYPH.open), 'Not decided'),
     el('span', {}, svg(GLYPH.refuse), 'Will not use'));
   sheet.append(el('section', { class: 'block', 'aria-labelledby': 'h-ledger' },
-    el('h2', { id: 'h-ledger' }, 'Decisions'), filterBar, el('div', { class: 'chart-wrap' }, table), key));
+    el('h2', { id: 'h-ledger' }, 'Decisions'), filterBar, pSelect, el('div', { class: 'chart-wrap' }, table), key));
 
   // Open a decision named in the URL hash.
   const openHash = () => {

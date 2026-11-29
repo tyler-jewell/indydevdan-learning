@@ -121,12 +121,15 @@
             el('td', { class: 'why' }, r.why)))))));
     }
 
-    sheet.append(note('Try it', 'Opens once the implementation is built.'));
-    sheet.append(el('section', { class: 'block', 'aria-labelledby': 'h-try' },
-      el('h2', { id: 'h-try' }, 'Try it'),
-      el('div', { class: 'try-empty' },
-        el('p', {}, im.status === 'specified' ? `Nothing to try yet. ${im.id} is specified, not built.` : im.doneWhen),
-        el('p', {}, 'Track progress on ', el('a', { href: '../core.html' }, 'the core'), '.'))));
+    sheet.append(note('Demo', im.status === 'specified' ? 'Simulated from the spec. Once built, this plays a recorded run.' : 'Plays a recorded run of the implementation.'));
+    const demo = el('section', { class: 'block', 'aria-labelledby': 'h-demo' }, el('h2', { id: 'h-demo' }, 'Demo'));
+    if (im.flow && window.WBFlow) {
+      window.WBFlow.render(demo, im.flow, { status: im.status === 'specified' ? 'Simulated from the spec' : 'Recorded run', decisionLink: dlink });
+    } else {
+      demo.append(el('div', { class: 'try-empty' }, el('p', {}, 'No demo flow yet for this implementation.')));
+    }
+    demo.append(el('p', { class: 'prow-help', style: 'margin-top:12px' }, im.status === 'specified' ? `Nothing to try for real yet. ${im.id} is specified, not built. ` : '', 'Track progress on ', el('a', { href: '../core.html' }, 'the core'), '.'));
+    sheet.append(demo);
 
     sheet.append(pager.cloneNode(true));
   }
