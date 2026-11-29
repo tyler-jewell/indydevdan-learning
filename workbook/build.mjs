@@ -13,7 +13,7 @@ await import(join(W, 'flow.js'));
 const flowCheck = globalThis.WBFlow.check;
 const MIRROR = '/Users/mbp/workspaces/disler/media/youtube/cache';
 const checkOnly = process.argv.includes('--check');
-const read = p => JSON.parse(readFileSync(join(W, p), 'utf8'));
+const read = p => { try { return JSON.parse(readFileSync(join(W, p), 'utf8')); } catch (e) { throw new Error(`${p} is not valid JSON: ${e.message}`); } };
 const errors = [], warnings = [];
 const err = (where, msg) => errors.push(`${where}: ${msg}`);
 const warn = (where, msg) => warnings.push(`${where}: ${msg}`);
@@ -68,6 +68,27 @@ for (const d of decisions) {
 for (const [from, to] of Object.entries(aliases)) {
   if (D[from]) err(from, `is both a decision and an alias of ${to}`);
   if (!D[to]) err(from, `aliases ${to}, which does not exist`);
+}
+
+// ---------- Page ownership ----------
+if (existsSync(join(W, 'data/pages.json'))) {
+  const pages = read('data/pages.json'), owner = {};
+  const ids = ['core', ...Array.from({ length: 50 }, (_, i) => `v${pad(i + 1)}`)];
+  for (const id of ids) {
+    const p = pages[id];
+    if (!p) { err('pages', `no entry for ${id}`); continue; }
+    if (!Array.isArray(p.owns) || !p.owns.length) err(`pages ${id}`, 'owns at least one file');
+    for (const f of p.owns || []) {
+      if (!existsSync(join(W, f))) err(`pages ${id}`, `owns ${f}, which does not exist`);
+      if (owner[f]) err(`pages ${id}`, `${f} is also owned by ${owner[f]}`); else owner[f] = id;
+    }
+  }
+  for (const f of pages.protected || []) {
+    // choices.json is created the first time Tyler makes a choice.
+    if (!f.includes('*') && f !== 'data/choices.json' && !existsSync(join(W, f))) err('pages protected', `${f} does not exist`);
+    if (owner[f]) err('pages protected', `${f} is protected but owned by ${owner[f]}`);
+  }
+  for (const v of Object.values(videos)) if (v.readByAgent && !owner[`data/videos/${pad(v.n)}.json`]) err(`video ${pad(v.n)}`, 'its data file is not owned by any page');
 }
 
 // ---------- Hierarchy ----------

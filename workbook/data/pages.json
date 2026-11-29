@@ -1,0 +1,326 @@
+{
+ "_note": "Which files each page's agent may change. A file is owned by exactly one page. Protected files are never agent-writable: the checker, the server, generated output, and Tyler's own choices. The workbench write tool enforces this (D-074).",
+ "core": {
+  "title": "The core",
+  "owns": [
+   "core.html",
+   "core.js",
+   "common.js",
+   "flow.js",
+   "watch.js",
+   "video.js",
+   "workbook.css",
+   "data/principles.json",
+   "data/curriculum.json",
+   "data/decisions.json"
+  ]
+ },
+ "v01": {
+  "title": "Video 1",
+  "owns": [
+   "data/videos/01.json"
+  ]
+ },
+ "v02": {
+  "title": "Video 2",
+  "owns": [
+   "data/videos/02.json"
+  ]
+ },
+ "v03": {
+  "title": "Video 3",
+  "owns": [
+   "data/videos/03.json"
+  ]
+ },
+ "v04": {
+  "title": "Video 4",
+  "owns": [
+   "data/videos/04.json"
+  ]
+ },
+ "v05": {
+  "title": "Video 5",
+  "owns": [
+   "data/videos/05.json"
+  ]
+ },
+ "v06": {
+  "title": "Video 6",
+  "owns": [
+   "data/videos/06.json"
+  ]
+ },
+ "v07": {
+  "title": "Video 7",
+  "owns": [
+   "data/videos/07.json"
+  ]
+ },
+ "v08": {
+  "title": "Video 8",
+  "owns": [
+   "data/videos/08.json"
+  ]
+ },
+ "v09": {
+  "title": "Video 9",
+  "owns": [
+   "data/videos/09.json"
+  ]
+ },
+ "v10": {
+  "title": "Video 10",
+  "owns": [
+   "data/videos/10.json"
+  ]
+ },
+ "v11": {
+  "title": "Video 11",
+  "owns": [
+   "data/videos/11.json"
+  ]
+ },
+ "v12": {
+  "title": "Video 12",
+  "owns": [
+   "data/videos/12.json"
+  ]
+ },
+ "v13": {
+  "title": "Video 13",
+  "owns": [
+   "data/videos/13.json"
+  ]
+ },
+ "v14": {
+  "title": "Video 14",
+  "owns": [
+   "data/videos/14.json"
+  ]
+ },
+ "v15": {
+  "title": "Video 15",
+  "owns": [
+   "data/videos/15.json"
+  ]
+ },
+ "v16": {
+  "title": "Video 16",
+  "owns": [
+   "data/videos/16.json"
+  ]
+ },
+ "v17": {
+  "title": "Video 17",
+  "owns": [
+   "data/videos/17.json"
+  ]
+ },
+ "v18": {
+  "title": "Video 18",
+  "owns": [
+   "data/videos/18.json"
+  ]
+ },
+ "v19": {
+  "title": "Video 19",
+  "owns": [
+   "data/videos/19.json"
+  ]
+ },
+ "v20": {
+  "title": "Video 20",
+  "owns": [
+   "data/videos/20.json"
+  ]
+ },
+ "v21": {
+  "title": "Video 21",
+  "owns": [
+   "data/videos/21.json"
+  ]
+ },
+ "v22": {
+  "title": "Video 22",
+  "owns": [
+   "data/videos/22.json"
+  ]
+ },
+ "v23": {
+  "title": "Video 23",
+  "owns": [
+   "data/videos/23.json"
+  ]
+ },
+ "v24": {
+  "title": "Video 24",
+  "owns": [
+   "data/videos/24.json"
+  ]
+ },
+ "v25": {
+  "title": "Video 25",
+  "owns": [
+   "data/videos/25.json"
+  ]
+ },
+ "v26": {
+  "title": "Video 26",
+  "owns": [
+   "data/videos/26.json"
+  ]
+ },
+ "v27": {
+  "title": "Video 27",
+  "owns": [
+   "data/videos/27.json"
+  ]
+ },
+ "v28": {
+  "title": "Video 28",
+  "owns": [
+   "data/videos/28.json"
+  ]
+ },
+ "v29": {
+  "title": "Video 29",
+  "owns": [
+   "data/videos/29.json"
+  ]
+ },
+ "v30": {
+  "title": "Video 30",
+  "owns": [
+   "data/videos/30.json"
+  ]
+ },
+ "v31": {
+  "title": "Video 31",
+  "owns": [
+   "data/videos/31.json"
+  ]
+ },
+ "v32": {
+  "title": "Video 32",
+  "owns": [
+   "data/videos/32.json"
+  ]
+ },
+ "v33": {
+  "title": "Video 33",
+  "owns": [
+   "data/videos/33.json"
+  ]
+ },
+ "v34": {
+  "title": "Video 34",
+  "owns": [
+   "data/videos/34.json"
+  ]
+ },
+ "v35": {
+  "title": "Video 35",
+  "owns": [
+   "data/videos/35.json"
+  ]
+ },
+ "v36": {
+  "title": "Video 36",
+  "owns": [
+   "data/videos/36.json"
+  ]
+ },
+ "v37": {
+  "title": "Video 37",
+  "owns": [
+   "data/videos/37.json"
+  ]
+ },
+ "v38": {
+  "title": "Video 38",
+  "owns": [
+   "data/videos/38.json"
+  ]
+ },
+ "v39": {
+  "title": "Video 39",
+  "owns": [
+   "data/videos/39.json"
+  ]
+ },
+ "v40": {
+  "title": "Video 40",
+  "owns": [
+   "data/videos/40.json"
+  ]
+ },
+ "v41": {
+  "title": "Video 41",
+  "owns": [
+   "data/videos/41.json"
+  ]
+ },
+ "v42": {
+  "title": "Video 42",
+  "owns": [
+   "data/videos/42.json"
+  ]
+ },
+ "v43": {
+  "title": "Video 43",
+  "owns": [
+   "data/videos/43.json"
+  ]
+ },
+ "v44": {
+  "title": "Video 44",
+  "owns": [
+   "data/videos/44.json"
+  ]
+ },
+ "v45": {
+  "title": "Video 45",
+  "owns": [
+   "data/videos/45.json"
+  ]
+ },
+ "v46": {
+  "title": "Video 46",
+  "owns": [
+   "data/videos/46.json"
+  ]
+ },
+ "v47": {
+  "title": "Video 47",
+  "owns": [
+   "data/videos/47.json"
+  ]
+ },
+ "v48": {
+  "title": "Video 48",
+  "owns": [
+   "data/videos/48.json"
+  ]
+ },
+ "v49": {
+  "title": "Video 49",
+  "owns": [
+   "data/videos/49.json"
+  ]
+ },
+ "v50": {
+  "title": "Video 50",
+  "owns": [
+   "data/videos/50.json"
+  ]
+ },
+ "protected": [
+  "build.mjs",
+  "serve.mjs",
+  "data.js",
+  "data/pages.json",
+  "data/choices.json",
+  "videos/*.html"
+ ]
+}
