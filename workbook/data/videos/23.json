@@ -171,6 +171,111 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Agent A sends a message",
+     "detail": "Agent A starts the exchange with a prompt for agent B."
+    },
+    {
+     "id": "route",
+     "kind": "code",
+     "label": "Route to one room",
+     "detail": "The Worker routes the request to one Durable Object room."
+    },
+    {
+     "id": "a",
+     "kind": "agent",
+     "label": "Agent A posts message",
+     "detail": "Agent A runs in its own sandbox with only its own skill and posts over HTTP. It gets a message ID."
+    },
+    {
+     "id": "logA",
+     "kind": "store",
+     "label": "Room logs message hop",
+     "detail": "The room logs the message from A."
+    },
+    {
+     "id": "b",
+     "kind": "agent",
+     "label": "Agent B replies",
+     "detail": "Agent B runs in its own sandbox with only its own skill and replies to the message."
+    },
+    {
+     "id": "logB",
+     "kind": "store",
+     "label": "Room logs reply hop",
+     "detail": "The room logs the reply from B."
+    },
+    {
+     "id": "await",
+     "kind": "code",
+     "label": "A awaits reply by ID",
+     "detail": "Agent A waits for the reply by message ID."
+    },
+    {
+     "id": "got",
+     "kind": "gate",
+     "label": "Reply received?",
+     "detail": "Checks that the reply for the message ID arrived."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Reply returned to A",
+     "detail": "A's await returns B's reply, with both hops in the log and no context shared between the two agents."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "No reply for ID",
+     "detail": "A message with no reply is reported against its message ID."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "route"
+    },
+    {
+     "from": "route",
+     "to": "a"
+    },
+    {
+     "from": "a",
+     "to": "logA"
+    },
+    {
+     "from": "logA",
+     "to": "b"
+    },
+    {
+     "from": "b",
+     "to": "logB"
+    },
+    {
+     "from": "logB",
+     "to": "await"
+    },
+    {
+     "from": "await",
+     "to": "got"
+    },
+    {
+     "from": "got",
+     "to": "done",
+     "label": "reply"
+    },
+    {
+     "from": "got",
+     "to": "bad",
+     "kind": "fail",
+     "label": "no reply"
+    }
+   ]
+  }
  }
 }

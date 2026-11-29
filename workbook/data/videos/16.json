@@ -156,6 +156,88 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start a build",
+     "detail": "A run starts with a task for the builder agent."
+    },
+    {
+     "id": "b",
+     "kind": "agent",
+     "label": "Builder runs the task",
+     "detail": "The builder agent does the task. On a FAIL it runs again with the corrective prompt."
+    },
+    {
+     "id": "log",
+     "kind": "store",
+     "label": "Save turn log to R2",
+     "detail": "The turn's log is stored in R2 so the verifier can read it."
+    },
+    {
+     "id": "v",
+     "kind": "agent",
+     "label": "Verifier checks each claim",
+     "detail": "The verifier splits the claims into facts and checks each with read-only tools. It returns PASS, FAIL, or UNSURE per claim."
+    },
+    {
+     "id": "g",
+     "kind": "gate",
+     "label": "Every claim PASS?",
+     "detail": "A FAIL sends a corrective prompt to the builder. Three tries is the limit."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Planted claim fixed, then PASS",
+     "detail": "A run with one planted false claim gets a FAIL report, one corrective re-run, and a PASS report."
+    },
+    {
+     "id": "esc",
+     "kind": "fail",
+     "label": "Escalate to Tyler",
+     "detail": "After three tries the run stops and goes to Tyler with the open claims and what could not be checked."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "b"
+    },
+    {
+     "from": "b",
+     "to": "log"
+    },
+    {
+     "from": "log",
+     "to": "v"
+    },
+    {
+     "from": "v",
+     "to": "g"
+    },
+    {
+     "from": "g",
+     "to": "done",
+     "label": "PASS"
+    },
+    {
+     "from": "g",
+     "to": "b",
+     "kind": "loop",
+     "times": 2,
+     "label": "FAIL"
+    },
+    {
+     "from": "g",
+     "to": "esc",
+     "kind": "fail",
+     "label": "3rd FAIL"
+    }
+   ]
+  }
  }
 }

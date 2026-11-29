@@ -183,6 +183,108 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start a build run",
+     "detail": "A run starts on a plan that is already stored in R2 after the plan gate passed."
+    },
+    {
+     "id": "read",
+     "kind": "code",
+     "label": "Read stored plan",
+     "detail": "The workflow reads the plan file from R2 and its list of tasks."
+    },
+    {
+     "id": "pick",
+     "kind": "code",
+     "label": "Find first unmarked task",
+     "detail": "Tasks already marked done are skipped, so the run starts at the first task with no marker."
+    },
+    {
+     "id": "mark",
+     "kind": "code",
+     "label": "Mark task in progress",
+     "detail": "The task's status in the plan file changes to in progress."
+    },
+    {
+     "id": "build",
+     "kind": "agent",
+     "label": "Build the task",
+     "detail": "The agent works the task and runs the phase's tests."
+    },
+    {
+     "id": "g",
+     "kind": "gate",
+     "label": "Phase tests pass?",
+     "detail": "A failing phase test sends the build back to the task for another pass."
+    },
+    {
+     "id": "rec",
+     "kind": "store",
+     "label": "Mark done, add run entry",
+     "detail": "The task gets a done marker in the plan file and one entry is appended to the plan's run list."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Done or failed marker on every task",
+     "detail": "A build run on a stored plan leaves a done or failed marker on every task and adds exactly one run entry, and a second run starts at the first unmarked task."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Mark task failed",
+     "detail": "The task gets a failed marker in the plan file and the run stops there."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "read"
+    },
+    {
+     "from": "read",
+     "to": "pick"
+    },
+    {
+     "from": "pick",
+     "to": "mark"
+    },
+    {
+     "from": "mark",
+     "to": "build"
+    },
+    {
+     "from": "build",
+     "to": "g"
+    },
+    {
+     "from": "g",
+     "to": "rec",
+     "label": "pass"
+    },
+    {
+     "from": "g",
+     "to": "build",
+     "kind": "loop",
+     "times": 2,
+     "label": "retest"
+    },
+    {
+     "from": "g",
+     "to": "bad",
+     "kind": "fail",
+     "label": "fail"
+    },
+    {
+     "from": "rec",
+     "to": "done"
+    }
+   ]
+  }
  }
 }

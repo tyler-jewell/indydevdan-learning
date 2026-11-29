@@ -163,6 +163,107 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Agent starts a run",
+     "detail": "A prompt starts a run, and the agent proposes a command or file write."
+    },
+    {
+     "id": "ag",
+     "kind": "agent",
+     "label": "Agent proposes command",
+     "detail": "Each agent command and file write in the run is proposed before the sandbox runs it."
+    },
+    {
+     "id": "rules",
+     "kind": "code",
+     "label": "Check patterns file",
+     "detail": "A Workflow step checks the command or write against the deny, ask, and path rules in the repo's patterns file."
+    },
+    {
+     "id": "gate",
+     "kind": "gate",
+     "label": "Deny matched?",
+     "detail": "A deny match stops the command before the sandbox runs it."
+    },
+    {
+     "id": "ask",
+     "kind": "human",
+     "label": "Tyler approves or skips",
+     "detail": "An ask match waits on a Workflow event until Tyler approves or skips the command."
+    },
+    {
+     "id": "sb",
+     "kind": "code",
+     "label": "Sandbox runs allowed command",
+     "detail": "The sandbox runs the command or write only when it is allowed."
+    },
+    {
+     "id": "log",
+     "kind": "store",
+     "label": "Record in run log",
+     "detail": "The deny, ask, and path decisions are recorded in the run log."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Deny, ask, and read-only all logged",
+     "detail": "A deny-matched command does not run, an ask-matched command runs only after an approve event, and a write to a read-only path is refused, with all three in the run log."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Deny-matched command stopped",
+     "detail": "A command that matches a deny rule does not run."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "ag"
+    },
+    {
+     "from": "ag",
+     "to": "rules"
+    },
+    {
+     "from": "rules",
+     "to": "gate"
+    },
+    {
+     "from": "gate",
+     "to": "ask",
+     "label": "ask"
+    },
+    {
+     "from": "gate",
+     "to": "sb",
+     "label": "allow"
+    },
+    {
+     "from": "gate",
+     "to": "bad",
+     "kind": "fail",
+     "label": "deny"
+    },
+    {
+     "from": "ask",
+     "to": "sb",
+     "label": "approve"
+    },
+    {
+     "from": "sb",
+     "to": "log"
+    },
+    {
+     "from": "log",
+     "to": "done"
+    }
+   ]
+  }
  }
 }

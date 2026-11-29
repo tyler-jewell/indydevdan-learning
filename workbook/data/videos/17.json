@@ -167,6 +167,97 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start a compare run",
+     "detail": "A run starts with one task for two prompt versions."
+    },
+    {
+     "id": "load",
+     "kind": "code",
+     "label": "Load prompt file from repo",
+     "detail": "Reads the versioned system prompt file and appends it after the default on every turn."
+    },
+    {
+     "id": "fa",
+     "kind": "agent",
+     "label": "Run on stock prompt",
+     "detail": "The same task runs with the default system prompt only."
+    },
+    {
+     "id": "fb",
+     "kind": "agent",
+     "label": "Run on edited prompt",
+     "detail": "The same task runs with the edited system prompt file appended."
+    },
+    {
+     "id": "store",
+     "kind": "store",
+     "label": "Save both outputs and tokens",
+     "detail": "Both outputs and their output token counts are written to the same run record."
+    },
+    {
+     "id": "gate",
+     "kind": "gate",
+     "label": "Both token counts recorded?",
+     "detail": "The run checks that both output token counts are on the run record."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "One line changes the output",
+     "detail": "Changing one line of the prompt file changes the next run's output with no code change, and the compare step writes both token counts to the same run record."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Token count missing",
+     "detail": "One version has no output token count on the run record."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "load"
+    },
+    {
+     "from": "load",
+     "to": "fa",
+     "kind": "fork"
+    },
+    {
+     "from": "load",
+     "to": "fb",
+     "kind": "fork"
+    },
+    {
+     "from": "fa",
+     "to": "store"
+    },
+    {
+     "from": "fb",
+     "to": "store"
+    },
+    {
+     "from": "store",
+     "to": "gate"
+    },
+    {
+     "from": "gate",
+     "to": "done",
+     "label": "both"
+    },
+    {
+     "from": "gate",
+     "to": "bad",
+     "kind": "fail",
+     "label": "missing"
+    }
+   ]
+  }
  }
 }

@@ -164,6 +164,96 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start a run",
+     "detail": "Each prompt starts one Cloudflare Workflow run."
+    },
+    {
+     "id": "rec",
+     "kind": "store",
+     "label": "Record prompt and start",
+     "detail": "The run record stores the prompt and the start time."
+    },
+    {
+     "id": "ag",
+     "kind": "agent",
+     "label": "Agent does the phase",
+     "detail": "The agent step does the work, and each tool call is counted in the run record."
+    },
+    {
+     "id": "chk",
+     "kind": "code",
+     "label": "Run check command",
+     "detail": "The Workflow runs a check command after the agent step."
+    },
+    {
+     "id": "gate",
+     "kind": "gate",
+     "label": "Check passes?",
+     "detail": "A failed check sends the run back to the agent step."
+    },
+    {
+     "id": "appr",
+     "kind": "human",
+     "label": "Tyler approves phase",
+     "detail": "A plan with phases pauses at each phase boundary until Tyler approves the next phase."
+    },
+    {
+     "id": "end",
+     "kind": "store",
+     "label": "Save run end and tool-call count",
+     "detail": "The run record stores the end time and the tool-call count."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Check passed, phase approved",
+     "detail": "A run with a failing check completes only after the check passes, its record shows the tool-call count, and a three-phase plan stops after phase one until approval is recorded."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "rec"
+    },
+    {
+     "from": "rec",
+     "to": "ag"
+    },
+    {
+     "from": "ag",
+     "to": "chk"
+    },
+    {
+     "from": "chk",
+     "to": "gate"
+    },
+    {
+     "from": "gate",
+     "to": "appr",
+     "label": "pass"
+    },
+    {
+     "from": "gate",
+     "to": "ag",
+     "kind": "loop",
+     "label": "fail, retry",
+     "times": 1
+    },
+    {
+     "from": "appr",
+     "to": "end"
+    },
+    {
+     "from": "end",
+     "to": "done"
+    }
+   ]
+  }
  }
 }

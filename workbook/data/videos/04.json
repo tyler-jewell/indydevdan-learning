@@ -163,6 +163,81 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Run the agent eval",
+     "detail": "A prompt or command starts one run of the custom agent's eval."
+    },
+    {
+     "id": "load",
+     "kind": "code",
+     "label": "Load agent file",
+     "detail": "The Worker reads one agent file: a system prompt, a short tool list, and a model name."
+    },
+    {
+     "id": "call",
+     "kind": "agent",
+     "label": "Model call via AI Gateway",
+     "detail": "The agent calls its model through Cloudflare AI Gateway with the loaded prompt and tools."
+    },
+    {
+     "id": "eval",
+     "kind": "code",
+     "label": "Run private eval",
+     "detail": "The agent's own eval file runs at least five cases and counts the passes."
+    },
+    {
+     "id": "chk",
+     "kind": "gate",
+     "label": "Eval runs?",
+     "detail": "The eval finishes and prints a pass count, or the run fails."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "New pass count, no Worker change",
+     "detail": "Counts as implemented when editing the agent's prompt file and rerunning the eval prints a new pass count with no change to the Worker code."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Eval did not run",
+     "detail": "The run stops and reports that the eval could not finish."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "load"
+    },
+    {
+     "from": "load",
+     "to": "call"
+    },
+    {
+     "from": "call",
+     "to": "eval"
+    },
+    {
+     "from": "eval",
+     "to": "chk"
+    },
+    {
+     "from": "chk",
+     "to": "done",
+     "label": "pass"
+    },
+    {
+     "from": "chk",
+     "to": "bad",
+     "kind": "fail",
+     "label": "fail"
+    }
+   ]
+  }
  }
 }

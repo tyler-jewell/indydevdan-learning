@@ -169,6 +169,117 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start a run",
+     "detail": "An agent run starts with a text model and an image model call."
+    },
+    {
+     "id": "run",
+     "kind": "agent",
+     "label": "Text and image model calls",
+     "detail": "The agent makes one text call and one image call in the run."
+    },
+    {
+     "id": "cap",
+     "kind": "code",
+     "label": "Capture lifecycle events",
+     "detail": "The capture extension hooks the agent's lifecycle and batches each event."
+    },
+    {
+     "id": "ct",
+     "kind": "code",
+     "label": "Log text call cost",
+     "detail": "The text model call's cost line is recorded on the run."
+    },
+    {
+     "id": "ci",
+     "kind": "code",
+     "label": "Log image call cost",
+     "detail": "The image model call's cost is recorded on the same run, as its own line."
+    },
+    {
+     "id": "store",
+     "kind": "store",
+     "label": "Write events to D1",
+     "detail": "Each event is posted to a Cloudflare Worker and written to D1 keyed on run and sequence."
+    },
+    {
+     "id": "gate",
+     "kind": "gate",
+     "label": "Repeat batch unchanged?",
+     "detail": "The same batch is posted again. The row count must stay the same."
+    },
+    {
+     "id": "q",
+     "kind": "code",
+     "label": "Query events by run id",
+     "detail": "A query on the run id returns the ordered events with two cost lines."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Ordered events with two costs",
+     "detail": "After one run with a text and an image model call, a query on the run id returns ordered events with two cost lines, and a repeated post adds no rows."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Duplicate rows found",
+     "detail": "A repeated batch added rows, so the idempotent key did not hold."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "run"
+    },
+    {
+     "from": "run",
+     "to": "cap"
+    },
+    {
+     "from": "cap",
+     "to": "ct",
+     "kind": "fork"
+    },
+    {
+     "from": "cap",
+     "to": "ci",
+     "kind": "fork"
+    },
+    {
+     "from": "ct",
+     "to": "store"
+    },
+    {
+     "from": "ci",
+     "to": "store"
+    },
+    {
+     "from": "store",
+     "to": "gate"
+    },
+    {
+     "from": "gate",
+     "to": "q",
+     "label": "unchanged"
+    },
+    {
+     "from": "q",
+     "to": "done"
+    },
+    {
+     "from": "gate",
+     "to": "bad",
+     "kind": "fail",
+     "label": "changed"
+    }
+   ]
+  }
  }
 }

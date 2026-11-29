@@ -189,6 +189,91 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Agent tool call",
+     "detail": "The agent asks for a tool call. The tool would run on Cloudflare."
+    },
+    {
+     "id": "a",
+     "kind": "agent",
+     "label": "Propose tool call",
+     "detail": "The agent picks the command it wants to run."
+    },
+    {
+     "id": "r",
+     "kind": "code",
+     "label": "Load rules file",
+     "detail": "The gate reads its rules from one file in the repo."
+    },
+    {
+     "id": "g",
+     "kind": "gate",
+     "label": "Rule matches?",
+     "detail": "The call is checked against every rule before it runs."
+    },
+    {
+     "id": "run",
+     "kind": "code",
+     "label": "Run the call",
+     "detail": "No rule matches, so the call runs on Cloudflare."
+    },
+    {
+     "id": "log",
+     "kind": "store",
+     "label": "Write run log",
+     "detail": "The call and its outcome go to the run log."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Block logged, rule removal passes",
+     "detail": "A matching destructive command never runs and its block and reason are in the run log. Remove the rule and the same command runs."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Block with reason",
+     "detail": "The call does not run. The matching rule and its reason go to the run log."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "a"
+    },
+    {
+     "from": "a",
+     "to": "r"
+    },
+    {
+     "from": "r",
+     "to": "g"
+    },
+    {
+     "from": "g",
+     "to": "run",
+     "label": "no match"
+    },
+    {
+     "from": "run",
+     "to": "log"
+    },
+    {
+     "from": "log",
+     "to": "done"
+    },
+    {
+     "from": "g",
+     "to": "bad",
+     "kind": "fail",
+     "label": "match"
+    }
+   ]
+  }
  }
 }

@@ -167,6 +167,81 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start a run",
+     "detail": "A run starts from one prompt or trigger, the same as the other demos."
+    },
+    {
+     "id": "guard",
+     "kind": "gate",
+     "label": "OAuth token set?",
+     "detail": "Before any model call, the step checks the environment for a subscription OAuth token. If one is set, the run stops."
+    },
+    {
+     "id": "key",
+     "kind": "code",
+     "label": "Read API key secret",
+     "detail": "The model step reads an Anthropic API key from a Worker secret."
+    },
+    {
+     "id": "call",
+     "kind": "agent",
+     "label": "Model call via AI Gateway",
+     "detail": "The model step calls the model through AI Gateway with the API key."
+    },
+    {
+     "id": "rec",
+     "kind": "store",
+     "label": "Save run record",
+     "detail": "The run record stores the credential label it used, api-key."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Completes with api-key label",
+     "detail": "Counts as implemented when the run completes and its record shows the api-key label."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Refuse before model call",
+     "detail": "With an OAuth token in the environment, the run fails before any model call is made."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "guard"
+    },
+    {
+     "from": "guard",
+     "to": "key",
+     "label": "no token"
+    },
+    {
+     "from": "key",
+     "to": "call"
+    },
+    {
+     "from": "call",
+     "to": "rec"
+    },
+    {
+     "from": "rec",
+     "to": "done"
+    },
+    {
+     "from": "guard",
+     "to": "bad",
+     "kind": "fail",
+     "label": "token set"
+    }
+   ]
+  }
  }
 }

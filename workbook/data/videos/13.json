@@ -193,6 +193,112 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Run the story files",
+     "detail": "The run starts from one command that reads the story files in the repo."
+    },
+    {
+     "id": "read",
+     "kind": "code",
+     "label": "Read story files",
+     "detail": "The harness reads each story file from the repo and lists them."
+    },
+    {
+     "id": "s1",
+     "kind": "code",
+     "label": "Story A in own Sandbox",
+     "detail": "One Sandbox runs the Playwright CLI headless through this story. It writes one screenshot per step to R2."
+    },
+    {
+     "id": "s2",
+     "kind": "code",
+     "label": "Story B in own Sandbox",
+     "detail": "One Sandbox runs the Playwright CLI headless through this story. It writes one screenshot per step to R2."
+    },
+    {
+     "id": "s3",
+     "kind": "code",
+     "label": "Story C in own Sandbox",
+     "detail": "One Sandbox runs the Playwright CLI headless through this story. It writes one screenshot per step to R2."
+    },
+    {
+     "id": "report",
+     "kind": "code",
+     "label": "Write one report",
+     "detail": "The orchestrator gathers pass or fail for each story, with the failed step and an R2 screenshot link for each step."
+    },
+    {
+     "id": "gate",
+     "kind": "gate",
+     "label": "All stories pass?",
+     "detail": "The report checks every story result before it finishes."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Pass or fail per story with screenshots",
+     "detail": "Counts as implemented when three stories run at the same time, each in its own sandbox, and the report lists a pass or fail with an R2 link for every step."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Name the failed step",
+     "detail": "A failing story is named in the report with the step that failed."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "read"
+    },
+    {
+     "from": "read",
+     "to": "s1",
+     "kind": "fork"
+    },
+    {
+     "from": "read",
+     "to": "s2",
+     "kind": "fork"
+    },
+    {
+     "from": "read",
+     "to": "s3",
+     "kind": "fork"
+    },
+    {
+     "from": "s1",
+     "to": "report"
+    },
+    {
+     "from": "s2",
+     "to": "report"
+    },
+    {
+     "from": "s3",
+     "to": "report"
+    },
+    {
+     "from": "report",
+     "to": "gate"
+    },
+    {
+     "from": "gate",
+     "to": "done",
+     "label": "pass"
+    },
+    {
+     "from": "gate",
+     "to": "bad",
+     "kind": "fail",
+     "label": "fail"
+    }
+   ]
+  }
  }
 }

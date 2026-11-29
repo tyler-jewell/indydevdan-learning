@@ -177,6 +177,91 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Call pull route with a name",
+     "detail": "The run starts when the pull route is called with one catalog name."
+    },
+    {
+     "id": "look",
+     "kind": "code",
+     "label": "Look up name in D1",
+     "detail": "The catalog row gives the name, repo, and path. The row holds no file body."
+    },
+    {
+     "id": "tok",
+     "kind": "code",
+     "label": "Read repo token",
+     "detail": "For a private repo only, the token is read from a Worker secret."
+    },
+    {
+     "id": "copy",
+     "kind": "code",
+     "label": "Copy skill into fresh Sandbox",
+     "detail": "The source directory for that name is copied into a new Sandbox."
+    },
+    {
+     "id": "list",
+     "kind": "code",
+     "label": "List sandbox files",
+     "detail": "The sandbox file listing is read to check for SKILL.md."
+    },
+    {
+     "id": "gate",
+     "kind": "gate",
+     "label": "SKILL.md present?",
+     "detail": "The pull counts as done only when the listing shows that skill's SKILL.md."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "SKILL.md listed, no file text in D1",
+     "detail": "Counts as implemented when the sandbox lists that skill's SKILL.md and the D1 row holds no file text."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Report missing file",
+     "detail": "If SKILL.md is not in the listing, the pull reports that file as missing."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "look"
+    },
+    {
+     "from": "look",
+     "to": "tok"
+    },
+    {
+     "from": "tok",
+     "to": "copy"
+    },
+    {
+     "from": "copy",
+     "to": "list"
+    },
+    {
+     "from": "list",
+     "to": "gate"
+    },
+    {
+     "from": "gate",
+     "to": "done",
+     "label": "found"
+    },
+    {
+     "from": "gate",
+     "to": "bad",
+     "kind": "fail",
+     "label": "missing"
+    }
+   ]
+  }
  }
 }

@@ -142,6 +142,128 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start a run on one area",
+     "detail": "The run names one codebase area."
+    },
+    {
+     "id": "load",
+     "kind": "code",
+     "label": "Load area record from R2",
+     "detail": "The run reads that area's expertise record from R2 before it plans."
+    },
+    {
+     "id": "plan",
+     "kind": "agent",
+     "label": "Plan with the record",
+     "detail": "The agent plans with the record as a guide. The code stays the source of truth."
+    },
+    {
+     "id": "test",
+     "kind": "code",
+     "label": "Lint and run tests",
+     "detail": "The change is linted and tested before the record is touched."
+    },
+    {
+     "id": "tests",
+     "kind": "gate",
+     "label": "Lint and tests pass?",
+     "detail": "A failing lint or test run stops here."
+    },
+    {
+     "id": "improve",
+     "kind": "agent",
+     "label": "Self-improve proposes edit",
+     "detail": "Compares the record with what the code now does and proposes an edited record."
+    },
+    {
+     "id": "claims",
+     "kind": "gate",
+     "label": "Claims match the code?",
+     "detail": "A claim in the record that the code contradicts is reported as a disagreement."
+    },
+    {
+     "id": "approve",
+     "kind": "human",
+     "label": "Person approves record edit",
+     "detail": "Tyler approves the proposed record change before it is saved."
+    },
+    {
+     "id": "save",
+     "kind": "store",
+     "label": "Record saved to R2",
+     "detail": "The approved record is written back to R2."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Record held until approval",
+     "detail": "The run reads its stored record first, reports a planted false claim as a disagreement, and holds the record change until a person approves it."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Report the disagreement",
+     "detail": "A failed check or a contradicted claim is named in the run's report."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "load"
+    },
+    {
+     "from": "load",
+     "to": "plan"
+    },
+    {
+     "from": "plan",
+     "to": "test"
+    },
+    {
+     "from": "test",
+     "to": "tests"
+    },
+    {
+     "from": "tests",
+     "to": "improve",
+     "label": "pass"
+    },
+    {
+     "from": "tests",
+     "to": "bad",
+     "kind": "fail",
+     "label": "fail"
+    },
+    {
+     "from": "improve",
+     "to": "claims"
+    },
+    {
+     "from": "claims",
+     "to": "approve",
+     "label": "match"
+    },
+    {
+     "from": "claims",
+     "to": "bad",
+     "kind": "fail",
+     "label": "contradicted"
+    },
+    {
+     "from": "approve",
+     "to": "save"
+    },
+    {
+     "from": "save",
+     "to": "done"
+    }
+   ]
+  }
  }
 }

@@ -182,6 +182,91 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start a run",
+     "detail": "The run starts from one prompt on the Worker."
+    },
+    {
+     "id": "tools",
+     "kind": "code",
+     "label": "Register three named tools",
+     "detail": "The run gets read file, write file, and list names. No shell tool is registered."
+    },
+    {
+     "id": "agent",
+     "kind": "agent",
+     "label": "Agent works with named tools",
+     "detail": "The agent reads, writes, and lists files in a Cloudflare Sandbox through the three tools only."
+    },
+    {
+     "id": "gate",
+     "kind": "gate",
+     "label": "Named tool call?",
+     "detail": "Each tool call is checked against the manifest. A delete or shell request is not in the manifest, so it does not run."
+    },
+    {
+     "id": "commit",
+     "kind": "store",
+     "label": "Commit to run branch",
+     "detail": "Writes commit to a branch unique to this run, so a revert can undo them."
+    },
+    {
+     "id": "human",
+     "kind": "human",
+     "label": "Tyler reverts the commit",
+     "detail": "Tyler reverts the run's commit to restore an overwritten file."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Scratch delete refused, file restored",
+     "detail": "Counts as implemented when a delete request performs no delete, the manifest shows only three tools, and a revert restores an overwritten file."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Refuse the call",
+     "detail": "A call that is not one of the three named tools is refused and nothing runs."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "tools"
+    },
+    {
+     "from": "tools",
+     "to": "agent"
+    },
+    {
+     "from": "agent",
+     "to": "gate"
+    },
+    {
+     "from": "gate",
+     "to": "commit",
+     "label": "named tool"
+    },
+    {
+     "from": "commit",
+     "to": "human"
+    },
+    {
+     "from": "human",
+     "to": "done"
+    },
+    {
+     "from": "gate",
+     "to": "bad",
+     "kind": "fail",
+     "label": "other call"
+    }
+   ]
+  }
  }
 }

@@ -161,6 +161,86 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start focused agent",
+     "detail": "A prompt starts one focused agent for one file task."
+    },
+    {
+     "id": "box",
+     "kind": "code",
+     "label": "Start Sandbox container",
+     "detail": "A Cloudflare Workflow step starts the agent in a Sandbox container."
+    },
+    {
+     "id": "write",
+     "kind": "agent",
+     "label": "Agent writes file",
+     "detail": "The focused agent writes a file, and the agent definition lists its own validator."
+    },
+    {
+     "id": "val",
+     "kind": "code",
+     "label": "Run write-time validator",
+     "detail": "The validator runs after each file write and records a timestamped check line."
+    },
+    {
+     "id": "chk",
+     "kind": "gate",
+     "label": "Validator passes?",
+     "detail": "A failed check blocks the write and returns the reason to the model, which retries the write."
+    },
+    {
+     "id": "log",
+     "kind": "store",
+     "label": "Save validator log",
+     "detail": "Every block and pass line for the file is stored in the run's validator log."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Block then pass logged",
+     "detail": "A seeded broken CSV is blocked, fixed, and the stored log shows a block line followed by a pass line for that file."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "box"
+    },
+    {
+     "from": "box",
+     "to": "write"
+    },
+    {
+     "from": "write",
+     "to": "val"
+    },
+    {
+     "from": "val",
+     "to": "chk"
+    },
+    {
+     "from": "chk",
+     "to": "log",
+     "label": "pass"
+    },
+    {
+     "from": "chk",
+     "to": "write",
+     "kind": "loop",
+     "label": "block, retry",
+     "times": 1
+    },
+    {
+     "from": "log",
+     "to": "done"
+    }
+   ]
+  }
  }
 }

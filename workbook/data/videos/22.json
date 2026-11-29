@@ -153,6 +153,101 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start a run from team file",
+     "detail": "The run starts with the team file as its config."
+    },
+    {
+     "id": "read",
+     "kind": "code",
+     "label": "Read team file",
+     "detail": "The file names one orchestrator, its leads and their workers, each with a prompt path, tool list and write scope."
+    },
+    {
+     "id": "orch",
+     "kind": "agent",
+     "label": "Orchestrator delegates",
+     "detail": "The orchestrator is the one agent the user talks to, and hands work to the leads."
+    },
+    {
+     "id": "lead",
+     "kind": "agent",
+     "label": "Lead plans",
+     "detail": "A team lead plans the work and delegates to its workers."
+    },
+    {
+     "id": "worker",
+     "kind": "agent",
+     "label": "Worker writes files",
+     "detail": "A worker does the file work. Every write goes through one scope-checking function."
+    },
+    {
+     "id": "scope",
+     "kind": "gate",
+     "label": "Path inside write scope?",
+     "detail": "The write's directory is checked against the agent's write scope."
+    },
+    {
+     "id": "save",
+     "kind": "store",
+     "label": "Save file and log",
+     "detail": "An in-scope write is saved and logged."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Scoped writes saved",
+     "detail": "A write outside the worker's scope is refused and logged, a write inside it is saved, and a worker removed from the team file is gone from the next run with no code change."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Refuse and log write",
+     "detail": "An out-of-scope write is refused and the refusal is logged."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "read"
+    },
+    {
+     "from": "read",
+     "to": "orch"
+    },
+    {
+     "from": "orch",
+     "to": "lead"
+    },
+    {
+     "from": "lead",
+     "to": "worker"
+    },
+    {
+     "from": "worker",
+     "to": "scope"
+    },
+    {
+     "from": "scope",
+     "to": "save",
+     "label": "in scope"
+    },
+    {
+     "from": "scope",
+     "to": "bad",
+     "kind": "fail",
+     "label": "out of scope"
+    },
+    {
+     "from": "save",
+     "to": "done"
+    }
+   ]
+  }
  }
 }

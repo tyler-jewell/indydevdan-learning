@@ -168,6 +168,129 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start a workflow run",
+     "detail": "The agent loop starts as Cloudflare Workflow steps."
+    },
+    {
+     "id": "loop",
+     "kind": "agent",
+     "label": "Agent loop step",
+     "detail": "Each step makes one model call through AI Gateway."
+    },
+    {
+     "id": "tok",
+     "kind": "store",
+     "label": "Token count kept",
+     "detail": "A Durable Object keeps the token count from each response."
+    },
+    {
+     "id": "cut",
+     "kind": "gate",
+     "label": "Past hard cutoff?",
+     "detail": "Checks the count against the notice, warning and hard cutoff lines. Below the cutoff the loop goes on."
+    },
+    {
+     "id": "self",
+     "kind": "agent",
+     "label": "Self-compact call",
+     "detail": "Past the cutoff only the self_compact tool is allowed. The agent writes a note_to_self."
+    },
+    {
+     "id": "tool",
+     "kind": "gate",
+     "label": "Only self_compact called?",
+     "detail": "Any other tool call in this window is refused."
+    },
+    {
+     "id": "note",
+     "kind": "store",
+     "label": "Note saved",
+     "detail": "The note is saved in the Durable Object."
+    },
+    {
+     "id": "compact",
+     "kind": "code",
+     "label": "Compact with prompt file",
+     "detail": "Compaction runs with the prompt file from the repo, not a fixed percentage."
+    },
+    {
+     "id": "resume",
+     "kind": "agent",
+     "label": "Next step from note",
+     "detail": "The saved note is the first message of the next step."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Resumed from saved note",
+     "detail": "Past the hard cutoff, self_compact runs, compaction uses the prompt file, and the next step starts with the saved note."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Refused tool call",
+     "detail": "A tool other than self_compact past the cutoff is refused and logged."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "loop"
+    },
+    {
+     "from": "loop",
+     "to": "tok"
+    },
+    {
+     "from": "tok",
+     "to": "cut"
+    },
+    {
+     "from": "cut",
+     "to": "loop",
+     "kind": "loop",
+     "label": "below cutoff",
+     "times": 2
+    },
+    {
+     "from": "cut",
+     "to": "self",
+     "label": "past cutoff"
+    },
+    {
+     "from": "self",
+     "to": "tool"
+    },
+    {
+     "from": "tool",
+     "to": "note",
+     "label": "pass"
+    },
+    {
+     "from": "tool",
+     "to": "bad",
+     "kind": "fail",
+     "label": "fail"
+    },
+    {
+     "from": "note",
+     "to": "compact"
+    },
+    {
+     "from": "compact",
+     "to": "resume"
+    },
+    {
+     "from": "resume",
+     "to": "done"
+    }
+   ]
+  }
  }
 }

@@ -183,6 +183,68 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Submit a job over HTTP",
+     "detail": "A job arrives as one HTTP request to the Worker."
+    },
+    {
+     "id": "rec",
+     "kind": "store",
+     "label": "Write job record",
+     "detail": "The Worker writes the job record to a Durable Object under the job id."
+    },
+    {
+     "id": "run",
+     "kind": "agent",
+     "label": "Run job in Sandbox",
+     "detail": "The run goes in a Cloudflare Sandbox and streams progress lines while it works."
+    },
+    {
+     "id": "proof",
+     "kind": "store",
+     "label": "Save proof files to R2",
+     "detail": "The run saves a proof file for each changed item to R2 under the job id."
+    },
+    {
+     "id": "kill",
+     "kind": "code",
+     "label": "Kill tagged processes",
+     "detail": "Every process the run started is killed before the job reports done."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Summary, proof, no leftover processes",
+     "detail": "Counts as implemented when the record holds a summary, R2 has a proof file per changed item, and no sandbox process is tagged with the job id."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "rec"
+    },
+    {
+     "from": "rec",
+     "to": "run"
+    },
+    {
+     "from": "run",
+     "to": "proof"
+    },
+    {
+     "from": "proof",
+     "to": "kill"
+    },
+    {
+     "from": "kill",
+     "to": "done"
+    }
+   ]
+  }
  }
 }

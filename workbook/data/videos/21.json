@@ -189,6 +189,117 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start a run with tasks",
+     "detail": "A run starts from a list of tasks."
+    },
+    {
+     "id": "start",
+     "kind": "code",
+     "label": "Start team and sandboxes",
+     "detail": "The Cloudflare Workflow creates one Cloudflare Sandbox per agent for the run."
+    },
+    {
+     "id": "tasks",
+     "kind": "store",
+     "label": "Task list in Durable Object",
+     "detail": "The open tasks and each agent's status are kept in a Durable Object."
+    },
+    {
+     "id": "builder",
+     "kind": "agent",
+     "label": "Builder per task",
+     "detail": "One builder per task works in its own sandbox."
+    },
+    {
+     "id": "validator",
+     "kind": "agent",
+     "label": "Read-only validator per task",
+     "detail": "One validator per task checks the work and cannot write."
+    },
+    {
+     "id": "record",
+     "kind": "store",
+     "label": "Verdict recorded",
+     "detail": "Each task's status and the validator verdict are recorded in the task list."
+    },
+    {
+     "id": "settled",
+     "kind": "gate",
+     "label": "Every task settled?",
+     "detail": "Each task must be marked done or failed."
+    },
+    {
+     "id": "teardown",
+     "kind": "code",
+     "label": "Delete team and sandboxes",
+     "detail": "When the last task ends, the team and its sandboxes are deleted."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Done or failed, none running",
+     "detail": "Each task is marked done or failed with a validator verdict, and zero sandboxes are still running for the run."
+    },
+    {
+     "id": "bad",
+     "kind": "fail",
+     "label": "Task left open",
+     "detail": "A task that is still open at the end is reported."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "start"
+    },
+    {
+     "from": "start",
+     "to": "tasks"
+    },
+    {
+     "from": "tasks",
+     "to": "builder",
+     "kind": "fork"
+    },
+    {
+     "from": "tasks",
+     "to": "validator",
+     "kind": "fork"
+    },
+    {
+     "from": "builder",
+     "to": "record"
+    },
+    {
+     "from": "validator",
+     "to": "record"
+    },
+    {
+     "from": "record",
+     "to": "settled"
+    },
+    {
+     "from": "settled",
+     "to": "teardown",
+     "label": "pass"
+    },
+    {
+     "from": "settled",
+     "to": "bad",
+     "kind": "fail",
+     "label": "fail"
+    },
+    {
+     "from": "teardown",
+     "to": "done"
+    }
+   ]
+  }
  }
 }

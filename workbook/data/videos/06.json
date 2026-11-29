@@ -160,6 +160,96 @@
   ],
   "status": "specified",
   "builtOn": null,
-  "triedOn": null
+  "triedOn": null,
+  "flow": {
+   "nodes": [
+    {
+     "id": "p",
+     "kind": "prompt",
+     "label": "Start a planned run",
+     "detail": "A prompt starts one Cloudflare Workflow run."
+    },
+    {
+     "id": "plan",
+     "kind": "agent",
+     "label": "Planner writes plan",
+     "detail": "A planner agent writes a plan file for the prompt."
+    },
+    {
+     "id": "r2",
+     "kind": "store",
+     "label": "Store plan in R2",
+     "detail": "The plan file is saved to R2 so the gate and later steps read the same copy."
+    },
+    {
+     "id": "gate",
+     "kind": "gate",
+     "label": "Required headings present?",
+     "detail": "A code gate checks the plan for each required heading. A missing heading sends the plan back to the planner."
+    },
+    {
+     "id": "build",
+     "kind": "agent",
+     "label": "Builder task",
+     "detail": "A builder agent carries out the plan."
+    },
+    {
+     "id": "dobj",
+     "kind": "store",
+     "label": "Durable Object holds validator",
+     "detail": "A Durable Object keeps the validator task blocked until the builder completes."
+    },
+    {
+     "id": "val",
+     "kind": "agent",
+     "label": "Read-only validator",
+     "detail": "A read-only validator task checks the builder's output and does not write."
+    },
+    {
+     "id": "done",
+     "kind": "complete",
+     "label": "Plan rejected, then builder then validator",
+     "detail": "A plan missing the Acceptance Criteria heading is rejected and regenerated, and a complete plan leads to a builder, then a validator blocked until the builder completes."
+    }
+   ],
+   "edges": [
+    {
+     "from": "p",
+     "to": "plan"
+    },
+    {
+     "from": "plan",
+     "to": "r2"
+    },
+    {
+     "from": "r2",
+     "to": "gate"
+    },
+    {
+     "from": "gate",
+     "to": "build",
+     "label": "pass"
+    },
+    {
+     "from": "gate",
+     "to": "plan",
+     "kind": "loop",
+     "label": "regenerate",
+     "times": 1
+    },
+    {
+     "from": "build",
+     "to": "dobj"
+    },
+    {
+     "from": "dobj",
+     "to": "val"
+    },
+    {
+     "from": "val",
+     "to": "done"
+    }
+   ]
+  }
  }
 }
