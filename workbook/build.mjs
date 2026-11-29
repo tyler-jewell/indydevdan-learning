@@ -9,6 +9,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const W = dirname(fileURLToPath(import.meta.url));
+await import(join(W, 'flow.js'));
+const flowCheck = globalThis.WBFlow.check;
 const MIRROR = '/Users/mbp/workspaces/disler/media/youtube/cache';
 const checkOnly = process.argv.includes('--check');
 const read = p => JSON.parse(readFileSync(join(W, p), 'utf8'));
@@ -19,6 +21,9 @@ const pad = n => String(n).padStart(2, '0');
 const secs = t => String(t).split(':').reduce((a, x) => a * 60 + Number(x), 0);
 
 const cur = read('data/curriculum.json');
+const principles = read('data/principles.json');
+const PIDS = new Set(principles.principles.map(p => p.id));
+if (principles.principles.length !== 10) err('principles', `expected 10 core principles, found ${principles.principles.length}`);
 const { decisions } = read('data/decisions.json');
 const videos = {};
 for (const f of readdirSync(join(W, 'data/videos')).filter(f => /^\d\d\.json$/.test(f)).sort()) {
@@ -47,6 +52,10 @@ for (const d of decisions) {
     if (slots[d.slot]) err(w, `slot "${d.slot}" already answered with will use by ${slots[d.slot]}: conflicting choices`);
     else slots[d.slot] = d.id;
   }
+  if (d.principle != null && !PIDS.has(d.principle)) err(w, `principle ${d.principle} is not one of P1 to P10`);
+  if (d.principle == null) warn(w, 'not yet placed under a core principle');
+  if (d.difficulty != null && !['hard', 'medium', 'easy'].includes(d.difficulty)) err(w, 'difficulty must be hard, medium, or easy');
+  if (d.relation != null && !['settles', 'moots', 'refines'].includes(d.relation)) err(w, 'relation must be settles, moots, or refines');
   for (const t of d.touchedBy || []) {
     if (!(t.n > d.introducedIn)) err(w, `touched by video ${t.n}, which is not after video ${d.introducedIn}`);
     if (!byN[t.n]) err(w, `touched by unknown video ${t.n}`);
@@ -54,6 +63,20 @@ for (const d of decisions) {
     if (t.challenge && !t.note) err(w, `challenge from video ${t.n} needs a reason`);
   }
 }
+
+// ---------- Hierarchy ----------
+for (const d of decisions) {
+  if (d.parent == null) continue;
+  if (!D[d.parent]) { err(d.id, `parent ${d.parent} does not exist`); continue; }
+  if (d.parent === d.id) err(d.id, 'is its own parent');
+  if (!d.relation) err(d.id, 'has a parent but no relation');
+  const seen = new Set([d.id]); let p = d.parent;
+  while (p) { if (seen.has(p)) { err(d.id, `parent chain loops through ${p}`); break; } seen.add(p); p = D[p]?.parent; }
+}
+const kids = {}; decisions.forEach(d => { if (d.parent && D[d.parent]) (kids[d.parent] ||= []).push(d.id); });
+const leverage = {};
+const lev = id => leverage[id] ??= (kids[id] || []).reduce((a, k) => a + 1 + lev(k), 0);
+decisions.forEach(d => lev(d.id));
 
 // ---------- Videos ----------
 const impls = {};
@@ -123,6 +146,8 @@ for (const [nStr, v] of Object.entries(videos)) {
       if (d.introducedIn > n) err(w, `implements ${id}, which a later video introduces`);
     }
   }
+  if (im.flow) for (const p of flowCheck(im.flow)) err(w, `demo flow: ${p}`);
+  else warn(w, 'implementation has no demo flow yet');
   impls[im.id] = { n, im };
 }
 for (const { n, im } of Object.values(impls)) {
@@ -136,6 +161,25 @@ for (const d of decisions) {
   }
 }
 
+// ---------- Principle rollup and suggested order ----------
+const WEIGHT = { hard: 3, medium: 2, easy: 1 };
+for (const { n, im } of Object.values(impls)) {
+  const ps = (im.implements || []).map(id => D[id]?.principle).filter(Boolean);
+  if (!ps.length) continue;
+  const count = ps.reduce((a, p) => ((a[p] = (a[p] || 0) + 1), a), {});
+  im.principle = Object.entries(count).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en', { numeric: true }))[0][0];
+}
+const score = n => decisions.filter(d => d.introducedIn === n && d.decidedBy === 'agent' && d.mark !== 'refuse')
+  .reduce((a, d) => a + (WEIGHT[d.difficulty] || 1) * (1 + (leverage[d.id] || 0)), 0);
+const order = [], placed = new Set();
+const ready = n => ((videos[n]?.implementation?.dependsOn) || []).every(dep => placed.has(Number(dep.slice(2))));
+while (order.length < 50) {
+  const cand = cur.videos.map(v => v.n).filter(n => !placed.has(n) && ready(n));
+  if (!cand.length) { err('order', 'implementation dependencies leave videos unplaceable'); break; }
+  cand.sort((a, b) => score(b) - score(a) || a - b);
+  const pick = cand[0]; order.push({ n: pick, score: score(pick) }); placed.add(pick);
+}
+
 // ---------- Report ----------
 const challenges = decisions.flatMap(d => (d.touchedBy || []).filter(t => t.challenge).map(t => `${d.id} challenged by video ${t.n}: ${t.note}`));
 console.log(`decisions ${decisions.length}  videos filled ${filled}/50  implementations ${Object.keys(impls).length}  challenges ${challenges.length}`);
@@ -146,7 +190,7 @@ if (errors.length) { console.log(`${errors.length} errors. Nothing written.`); p
 if (checkOnly) { console.log('Check passed.'); process.exit(0); }
 
 // ---------- Write ----------
-const bundle = { curriculum: cur, decisions, videos, builtAt: new Date().toISOString().slice(0, 10) };
+const bundle = { curriculum: cur, principles, decisions, videos, leverage, suggestedOrder: order, builtAt: new Date().toISOString().slice(0, 10) };
 writeFileSync(join(W, 'data.js'), `// Generated by workbook/build.mjs from workbook/data/. Do not edit by hand.\nwindow.WORKBOOK = ${JSON.stringify(bundle)};\n`);
 const shell = n => `<!doctype html>
 <html lang="en">
@@ -163,6 +207,7 @@ const shell = n => `<!doctype html>
 <main class="sheet" id="sheet"></main>
 <script src="../data.js"></script>
 <script src="../common.js"></script>
+<script src="../flow.js"></script>
 <script src="../video.js"></script>
 </body>
 </html>
